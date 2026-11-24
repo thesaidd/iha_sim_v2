@@ -1032,6 +1032,23 @@ def _run_flight(args):
                 next_r += 10.0
                 _log(f"uav1 hazır bekleniyor (arm={node.mode.flag_armed if node.mode else '?'}, "
                      f"irtifa={(-p.z if p else 0):.0f} m, nav={nav.name()})")
+        if yer and getattr(args, "baslat_dosya", None):
+            # 2026-11-24 görev demosu: kamikaze, keşif İHA indikten ve disarm olduktan SONRA kalkar. Orkestratör
+            # dosyayı oluşturana dek yerde, disarmed beklenir; bu sürede gelen raporlar node.hedef'i günceller.
+            _log(f"kalkış izni bekleniyor: {args.baslat_dosya} (keşif İHA inişi); raporlar bu sürede de alınıyor")
+            t_izin = time.monotonic(); nxt_izin = t_izin
+            while not os.path.exists(args.baslat_dosya):
+                rclpy.spin_once(node, timeout_sec=0.2)
+                if os.path.exists(args.abort_file):
+                    _log("abort-file — kalkış izni beklenirken durduruldu (uav1 YERDE, KALKMADI)"); return 2
+                if node.mode is not None and node.mode.flag_armed:
+                    _log("HATA: kalkış izni beklenirken uav1 beklenmedik biçimde arm oldu"); return 2
+                if time.monotonic() - t_izin > args.baslat_asimi:
+                    _log(f"HATA: {args.baslat_asimi:.0f} sn içinde kalkış izni gelmedi — uav1 YERDE, KALKMADI"); return 1
+                if time.monotonic() >= nxt_izin:
+                    nxt_izin += 30.0
+                    _log(f"kalkış izni bekleniyor (uav1 yerde, disarmed; {node.hedef_sayac} rapor alındı)")
+            _log(f"KALKIŞ İZNİ alındı ({args.baslat_dosya}); şimdiye dek {node.hedef_sayac} rapor")
         p = node.pos
         if yer and args.hedef is not None:              # bilinen hedef (uav0 NED) — role beklenmez (Aşama 2)
             node.hedef = uav1_hedef(args.hedef[0], args.hedef[1], args.kaynak_fark_n, args.kaynak_fark_e)
@@ -1157,8 +1174,9 @@ def _run_flight(args):
             alt = -p.z
             # mesaj zaman aşımı: ekstrapolasyon yok, son hedefe devam; 2× → dur
             yas = (time.monotonic() - node.son_mesaj_t) if node.son_mesaj_t else 0.0
-            if yas > 2 * args.zaman_asimi:
-                _log(f"role {yas:.1f} s gelmedi (2×{args.zaman_asimi}) → dur, Hold")
+            za = zaman_asimi(args)
+            if yas > 2 * za:
+                _log(f"role {yas:.1f} s gelmedi (2×{za}) → dur, Hold")
                 res["durma_nedeni"] = "role zaman aşımı"; durdu = True; break
             dirn, dire = node.hedef[0] - p.x, node.hedef[1] - p.y
             L = math.hypot(dirn, dire) or 1.0
@@ -1245,6 +1263,13 @@ def _run_flight(args):
         rclpy.shutdown()
 
 
+def zaman_asimi(args):
+    """Role mesaj zaman aşımı [s]: paket modunda (duty sınırlı LoRa) --zaman-asimi-paket, json modunda --zaman-asimi."""
+    if getattr(args, "girdi", "json") == "paket":
+        return getattr(args, "zaman_asimi_paket", 10.0)
+    return args.zaman_asimi
+
+
 def build_parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--uav", type=int, default=1)
@@ -1266,6 +1291,14 @@ def build_parser():
     ap.add_argument("--min-irtifa", type=float, default=8.0, help="güvenlik tabanı; altına inince pull-up [m]")
     ap.add_argument("--hiz", type=float, default=15.0, help="yaklaşma hızı [m/s]")
     ap.add_argument("--zaman-asimi", type=float, default=3.0, help="role mesaj zaman aşımı [s] (2× → dur)")
+    # 2026-11-24: paket modunda LoRa duty %1 (868 MHz g1) → rapor ≈ 6,7 s'de bir; 3 s'lik json-mod eşiği duz profilini
+    # her aralıkta durdururdu. Paket modunda bu eşik kullanılır (dalis profili hedefi plan anında kilitler, etkilenmez).
+    ap.add_argument("--zaman-asimi-paket", type=float, default=10.0,
+                    help="--girdi paket iken role mesaj zaman aşımı [s] (2× → dur; duty %%1 aralığı ≈ 6,7 s)")
+    ap.add_argument("--baslat-dosya", default=None,
+                    help="[yer] bu dosya oluşana dek uav1 yerde, disarmed bekler (ör. keşif İHA inip disarm olunca "
+                         "orkestratör oluşturur); raporlar bu sürede de alınır, plan en yeni rapora göre kurulur")
+    ap.add_argument("--baslat-asimi", type=float, default=3600.0, help="[yer] --baslat-dosya bekleme sınırı [s]")
     ap.add_argument("--rtf-min", type=float, default=0.5,
                     help="etkin RTF (sim/real Δ, 5 sn) eşiği; yaklaşma NPFG ile zamandan bağımsız → qr_watch'tan (0,7) gevşek")
     ap.add_argument("--devralma-bekleme", type=float, default=15.0,

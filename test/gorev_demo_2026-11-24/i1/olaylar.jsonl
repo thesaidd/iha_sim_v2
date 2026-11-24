@@ -1,0 +1,3 @@
+{"t": 1795542731.108, "faz": "kesif_donus", "aciklama": "tırmanış 160 m (Hold merkezi -17, 230) → iniş deseni, iniş yönü 300°", "kaynak": "kesif_inis"}
+{"t": 1795542843.957, "faz": "kesif_inis", "aciklama": "son yaklaşma: 28 m, Td'ye 295 m", "kaynak": "kesif_inis"}
+{"t": 1795542907.388, "faz": "kesif_disarm", "aciklama": "keşif İHA indi ve disarm: kalkış noktasına 46.4 m", "kaynak": "kesif_inis", "kalkis_noktasina_m": 46.4}
