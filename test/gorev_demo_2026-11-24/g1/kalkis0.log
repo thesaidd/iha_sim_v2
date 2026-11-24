@@ -1,0 +1,61 @@
+20:57:02  [uav0] Bağlanılıyor: udpin:0.0.0.0:14540 (sysid 1), GCS kalp atışı 1 Hz gönderiliyor
+20:57:03  [uav0] PX4 kalp atışı alındı — irtifa=    0.0 m  mod=LOITER       disarmed hava_hızı=  6.8 m/s  gz_RSS=504 MB
+20:57:03  [uav0] FD_ESCS_EN = 0 (zaten ayarlı)
+20:57:03  [uav0] ASPD_DO_CHECKS = 0 (zaten ayarlı)
+20:57:03  [uav0] ASPD_SCALE_APPLY = 0 (zaten ayarlı)
+20:57:03  [uav0] NAV_DLL_ACT = 0 (zaten ayarlı)
+20:57:03  [uav0] EKF2_IMU_CTRL = 5 (zaten ayarlı)
+20:57:03  [uav0] COM_DISARM_LAND = 10.0 (zaten ayarlı)
+20:57:03  [uav0] FW_LAUN_DETCN_ON = 1 (zaten ayarlı)
+20:57:03  [uav0] FW_LAUN_AC_THLD = 20.0 (zaten ayarlı)
+20:57:03  [uav0] FW_LAUN_AC_T: 0.05000000074505806 → 0.05000000074505806
+20:57:03  [uav0] FW_LAUN_MOT_DEL: 0.30000001192092896 → 0.30000001192092896
+20:57:03  [uav0] RWTO_TKOFF = 0 (zaten ayarlı)
+20:57:03  [uav0] FW_AIRSPD_TRIM = 15.0 (zaten ayarlı)
+20:57:03  [uav0] FW_AIRSPD_MIN = 11.0 (zaten ayarlı)
+20:57:04  [uav0] FW_AIRSPD_MAX = 24.0 (zaten ayarlı)
+20:57:04  [uav0] FW_THR_TRIM: 0.36000001430511475 → 0.36000001430511475
+20:57:04  [uav0] FW_THR_MAX: 0.8999999761581421 → 0.8999999761581421
+20:57:04  [uav0] FW_THR_MIN: 0.05000000074505806 → 0.05000000074505806
+20:57:04  [uav0] FW_PSP_OFF = -2.0 (zaten ayarlı)
+20:57:04  [uav0] FW_TKO_PITCH_MIN = 10.0 (zaten ayarlı)
+20:57:04  [uav0] FW_P_LIM_MAX = 22.0 (zaten ayarlı)
+20:57:04  [uav0] FW_PR_I: 0.10000000149011612 → 0.10000000149011612
+20:57:04  [uav0] FW_RR_I: 0.05000000074505806 → 0.05000000074505806
+20:57:04  [uav0] FW_RR_P: 0.07999999821186066 → 0.07999999821186066
+20:57:04  [uav0] FW_RR_FF: 0.11999999731779099 → 0.11999999731779099
+20:57:04  [uav0] FW_R_LIM = 35.0 (zaten ayarlı)
+20:57:07  [uav0] MIS_TAKEOFF_ALT = 100.0 (zaten ayarlı)
+20:57:09  [uav0] PX4 [sev 6]: Armed by external command	
+20:57:09  [uav0] Deneme 1: NAV_TAKEOFF → MAV_RESULT_ACCEPTED, ARM → MAV_RESULT_ACCEPTED
+20:57:09  [uav0] PX4 [sev 6]: Using default takeoff altitude: 100.0 m	
+20:57:11  [uav0] PX4 [sev 6]: Takeoff detected	
+20:57:11  [uav0] el fırlatma: ışınlama tamam, darbe a=40.0 m/s² (hedef v=12.0 m/s), sim süresi 0.304 s (duvar 0.343 s)
+20:57:11  [uav0] irtifa=    0.0 m  mod=TAKEOFF      ARMED    hava_hızı= 12.8 m/s  gz_RSS=509 MB
+20:57:16  [uav0] irtifa=   26.6 m  mod=TAKEOFF      ARMED    hava_hızı= 18.2 m/s  gz_RSS=514 MB
+20:57:21  [uav0] irtifa=   56.0 m  mod=TAKEOFF      ARMED    hava_hızı= 16.1 m/s  gz_RSS=514 MB
+20:57:29  [uav0] irtifa=   84.2 m  mod=TAKEOFF      ARMED    hava_hızı= 18.0 m/s  gz_RSS=518 MB
+20:57:34  [uav0] irtifa=  105.2 m  mod=LOITER       ARMED    hava_hızı= 10.0 m/s  gz_RSS=518 MB
+20:57:34  Turlama başladı (23 sn sonra) — 20 sn izleniyor
+20:57:39  [uav0] irtifa=   97.7 m  mod=LOITER       ARMED    hava_hızı=  9.8 m/s  gz_RSS=523 MB
+20:57:44  [uav0] irtifa=   98.2 m  mod=LOITER       ARMED    hava_hızı= 15.9 m/s  gz_RSS=523 MB
+20:57:49  [uav0] irtifa=   97.5 m  mod=LOITER       ARMED    hava_hızı= 15.9 m/s  gz_RSS=527 MB
+20:57:54  [uav0] irtifa=   98.6 m  mod=LOITER       ARMED    hava_hızı= 17.0 m/s  gz_RSS=527 MB
+20:57:54  İzleme tamamlandı. Kalp atışı sürüyor (durdurmak için SIGTERM / Ctrl+C); 30 sn'de bir durum.
+20:58:27  [uav0] irtifa=   99.5 m  mod=LOITER       ARMED    hava_hızı= 15.5 m/s  gz_RSS=541 MB
+20:59:00  [uav0] irtifa=   99.6 m  mod=OFFBOARD     ARMED    hava_hızı= 11.5 m/s  gz_RSS=555 MB
+20:59:33  [uav0] irtifa=  100.0 m  mod=OFFBOARD     ARMED    hava_hızı= 15.5 m/s  gz_RSS=573 MB
+21:00:06  [uav0] irtifa=  100.4 m  mod=OFFBOARD     ARMED    hava_hızı= 16.7 m/s  gz_RSS=587 MB
+21:00:39  [uav0] irtifa=   99.8 m  mod=OFFBOARD     ARMED    hava_hızı= 15.9 m/s  gz_RSS=600 MB
+21:01:12  [uav0] irtifa=   99.8 m  mod=OFFBOARD     ARMED    hava_hızı= 18.7 m/s  gz_RSS=614 MB
+21:01:46  [uav0] irtifa=  100.8 m  mod=OFFBOARD     ARMED    hava_hızı= 12.5 m/s  gz_RSS=626 MB
+21:02:18  [uav0] irtifa=  100.0 m  mod=LOITER       ARMED    hava_hızı= 11.9 m/s  gz_RSS=640 MB
+21:02:51  [uav0] irtifa=   99.9 m  mod=LOITER       ARMED    hava_hızı= 16.1 m/s  gz_RSS=654 MB
+21:03:24  [uav0] irtifa=   99.9 m  mod=LOITER       ARMED    hava_hızı= 16.1 m/s  gz_RSS=667 MB
+21:03:57  [uav0] irtifa=   99.9 m  mod=LOITER       ARMED    hava_hızı= 16.1 m/s  gz_RSS=681 MB
+21:04:30  [uav0] irtifa=   99.9 m  mod=LOITER       ARMED    hava_hızı= 16.1 m/s  gz_RSS=695 MB
+21:05:00  [uav0] irtifa=   99.9 m  mod=LOITER       ARMED    hava_hızı= 16.1 m/s  gz_RSS=713 MB
+21:05:33  [uav0] irtifa=   99.9 m  mod=LOITER       ARMED    hava_hızı= 16.1 m/s  gz_RSS=727 MB
+21:06:06  [uav0] irtifa=   99.9 m  mod=LOITER       ARMED    hava_hızı= 16.1 m/s  gz_RSS=740 MB
+21:06:31  [uav0] PX4 [sev 6]: Landing detected	
+21:06:32  Durduruldu — kalp atışı kesildi

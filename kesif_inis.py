@@ -231,11 +231,20 @@ def ucus(args, desen, res):
             return 0
         # i1: PX4 FW yer algılayıcısı gövde inişinden sonra "Landing/Takeoff detected" arasında gidip geliyor (sim hava
         # hızı gürültüsü) → COM_DISARM_LAND sayacı dolmuyor. Uçak durmuşsa (yer hızı < 0,5) 8 sn sonra DISARM komutu.
-        if (t_yer is not None and time.time() - t_yer > 8.0 and "disarm_komut" not in ins
-                and math.hypot(p.vx, p.vy) < 0.5 and alt < 2.0):
+        # g1: o anda PX4 "Takeoff detected" dediği için normal DISARM reddedildi (ack 1) → yer_gorevi kuralı: araç
+        # YERDEYSE (irtifa < 1 m, |vz| < 0,5, yer hızı < 0,5) ZORLA DISARM (21196); havadayken asla.
+        duruyor = math.hypot(p.vx, p.vy) < 0.5 and abs(p.vz) < yg.YERDE_VZ and alt < yg.YERDE_IRTIFA
+        if t_yer is not None and time.time() - t_yer > 8.0 and "disarm_komut" not in ins and duruyor:
             ins["disarm_komut"] = arac.command(yg.MAV_CMD_COMPONENT_ARM_DISARM, 0)
             log(f"yer algılandı, uçak durdu, 8 sn'de otomatik disarm yok → DISARM komutu (ack {ins['disarm_komut']})")
-        if t_yer is not None and time.time() - t_yer > 40.0:
+            if ins["disarm_komut"] != 0:
+                time.sleep(1.0)
+                p = _mesaj(arac, "LOCAL_POSITION_NED")
+                if math.hypot(p.vx, p.vy) < 0.5 and abs(p.vz) < yg.YERDE_VZ and -p.z < yg.YERDE_IRTIFA:
+                    ins["disarm_zorla"] = arac.command(yg.MAV_CMD_COMPONENT_ARM_DISARM, 0, yg.ZORLA_DISARM)
+                    log(f"DISARM reddedildi (PX4 yer algılayıcısı kararsız) → araç yerde ve duruyor: ZORLA DISARM "
+                        f"(ack {ins['disarm_zorla']})")
+        if t_yer is not None and time.time() - t_yer > 40.0:      # zorla disarm da olmadı
             res["sonuc"] = "indi_disarm_yok"; return 4
         if t_yer is None and arac.mode not in ("MISSION", "LAND") and time.time() - t1 > 5.0:
             ins["hata"] = f"görev modu bırakıldı ({arac.mode})"

@@ -1,0 +1,26 @@
+[INFO] [1795543020.602992503] [gorev_durum]: [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, kamikaze (uav1) üste (N 200, E −950) yerde
+[INFO] [1795543020.603517485] [gorev_durum]: [kesif_kalkis] keşif İHA el fırlatma → 100 m
+[INFO] [1795543081.601404558] [gorev_durum]: [tarama] R = 100 m halka içinde kameradan şeritli tarama, 100 m
+[INFO] [1795543302.163638260] [gorev_durum]: [tespit] keşif kamerası ARUCO-0 buldu: kenar 33.0 px, ilk kestirim N -60.8 E -59.9 m
+[INFO] [1795543302.891961902] [gorev_durum]: [rapor_gonderildi] LoRa raporu kamikazeye ulaştı: id 0, (47.3974242, 8.5453687), σ 1.26/1.24 m, n=2
+[INFO] [1795543341.085432002] [gorev_durum]: [kesif_donus] tırmanış 160 m (Hold merkezi 199, -169) → iniş deseni, iniş yönü 300°
+[INFO] [1795543510.585908509] [gorev_durum]: [kesif_inis] son yaklaşma: 28 m, Td'ye 304 m
+[INFO] [1795543589.585570733] [gorev_durum]: [hata] keşif inişi başarısız (kod 4, kesif_inis.log) — kamikaze kalkmıyor
+Traceback (most recent call last):
+  File "/home/bap/sim/iha_sim_v2/gorev_durum.py", line 213, in <module>
+    main()
+  File "/home/bap/sim/iha_sim_v2/gorev_durum.py", line 203, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 793, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException

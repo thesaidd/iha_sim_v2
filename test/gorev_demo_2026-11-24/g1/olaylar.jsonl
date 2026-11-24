@@ -1,0 +1,8 @@
+{"t": 1795543020.340142893, "faz": "hazirlik", "aciklama": "simülasyon hazır: keşif (Tulpar, uav0) orijinde, kamikaze (uav1) üste (N 200, E −950) yerde", "kaynak": "gorev.sh"}
+{"t": 1795543020.345854327, "faz": "kesif_kalkis", "aciklama": "keşif İHA el fırlatma → 100 m", "kaynak": "gorev.sh"}
+{"t": 1795543081.416812973, "faz": "tarama", "aciklama": "R = 100 m halka içinde kameradan şeritli tarama, 100 m", "kaynak": "gorev.sh"}
+{"t": 1795543302.163, "faz": "tespit", "aciklama": "keşif kamerası ARUCO-0 buldu: kenar 33.0 px, ilk kestirim N -60.8 E -59.9 m", "kaynak": "aruco_geolocator"}
+{"t": 1795543302.891, "faz": "rapor_gonderildi", "aciklama": "LoRa raporu kamikazeye ulaştı: id 0, (47.3974242, 8.5453687), σ 1.26/1.24 m, n=2", "kaynak": "lora_relay"}
+{"t": 1795543340.755, "faz": "kesif_donus", "aciklama": "tırmanış 160 m (Hold merkezi 199, -169) → iniş deseni, iniş yönü 300°", "kaynak": "kesif_inis"}
+{"t": 1795543510.467, "faz": "kesif_inis", "aciklama": "son yaklaşma: 28 m, Td'ye 304 m", "kaynak": "kesif_inis"}
+{"t": 1795543589.178089053, "faz": "hata", "aciklama": "keşif inişi başarısız (kod 4, kesif_inis.log) — kamikaze kalkmıyor", "kaynak": "gorev.sh"}
