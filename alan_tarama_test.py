@@ -354,4 +354,268 @@ dogrula(kod == 0 and res["tespit"] is not None and res["tespit"]["ucus_sirasi"] 
         and res["ucular_hat"] == len(plan.sira) and res["dur_nedeni"] == "tüm hatlar uçuldu",
         f"--tam-tarama: tespit {res['tespit']['ucus_sirasi']}. hatta kaydedildi, tarama {res['ucular_hat']}/{len(plan.sira)} hat sürdü")
 
+# ══ 9. Uzak görev çemberi (2026-12-14, gorev-cember): enlem/boylam girişi, transit, üsse yönlü çıkış ══════════
+import json
+import os
+import tempfile
+import time
+
+import gorev_alani as ga
+
+REF = (47.397971, 8.546164)                       # PX4 SITL varsayılan ev (uav0 EKF referansı)
+MERKEZ = (450.0, -300.0)                          # senaryo varsayılanı NED (+450, −300)
+KAMI = (200.0, -950.0)                            # kamikaze üssü (uav0 NED)
+# 9a) PX4 map_projection: gidiş-dönüş ve bapp bap_geo.geodesy ile birebirlik
+en_buyuk = 0.0
+for _ in range(500):
+    n, e = rng.uniform(-3000, 3000), rng.uniform(-3000, 3000)
+    la, lo = ga.ne_to_latlon(n, e, *REF)
+    en_buyuk = max(en_buyuk, math.dist(ga.latlon_to_ne(la, lo, *REF), (n, e)))
+dogrula(en_buyuk < 1e-6, f"map_projection gidiş-dönüş (±3 km, 500 nokta): en büyük hata {en_buyuk:.1e} m")
+try:
+    sys.path.insert(0, os.path.expanduser("~/bapp"))
+    from bap_geo.geodesy import MapProjection
+    mp = MapProjection(*REF)
+    fark = 0.0
+    for _ in range(300):
+        n, e = rng.uniform(-3000, 3000), rng.uniform(-3000, 3000)
+        la, lo = mp.reproject(n, e)
+        la2, lo2 = ga.ne_to_latlon(n, e, *REF)
+        fark = max(fark, math.dist(mp.project(la, lo), ga.latlon_to_ne(la, lo, *REF)),
+                   math.dist(ga.latlon_to_ne(la2, lo2, *REF), ga.latlon_to_ne(la, lo, *REF)))
+    dogrula(fark < 1e-6, f"bapp bap_geo.geodesy.MapProjection ile birebir (300 nokta, en büyük fark {fark:.1e} m)")
+except ImportError as hata:
+    dogrula(True, f"bapp geodesy içe aktarılamadı ({hata}) — karşılaştırma ATLANDI")
+LAT, LON = ga.ne_to_latlon(*MERKEZ, *REF)
+
+
+# 9b) Senaryo: yalnız "gorev" okunur; "gercek" eksik/bozuk/zehirli olsa da çalışır ve plana hiçbir yoldan girmez
+def senaryo_yaz(td, ad, metin):
+    yol = os.path.join(td, ad)
+    with open(yol, "w") as f:
+        f.write(metin)
+    return yol
+
+
+GOREV = {"lat": LAT, "lon": LON, "yaricap_m": 100.0, "merkez_ned": list(MERKEZ)}
+ZEHIR = 987654.321                                 # "gercek" bölümüne konan işaret değeri
+td = tempfile.mkdtemp(prefix="gorev_cember_test_")
+s_tam = senaryo_yaz(td, "tam.json", json.dumps({"gorev": GOREV, "gercek": {"marker_ned": [ZEHIR, -ZEHIR], "lat": ZEHIR}}))
+s_yok = senaryo_yaz(td, "yok.json", json.dumps({"gorev": GOREV}))
+s_baska = senaryo_yaz(td, "baska.json", json.dumps({"gercek": {"marker_ned": [10.0, 10.0]}, "gorev": GOREV}))
+s_bozuk = senaryo_yaz(td, "bozuk.json", '{"gercek": {"marker_ned": [1, 2,, ZEHIR}, "gorev": ' + json.dumps(GOREV) + "}")
+s_tip = senaryo_yaz(td, "tip.json", json.dumps({"gorev": GOREV, "gercek": "bu bir nesne değil"}))
+s_gorevsiz = senaryo_yaz(td, "gorevsiz.json", json.dumps({"gercek": {"marker_ned": [0, 0]}}))
+s_kotu = senaryo_yaz(td, "kotu.json", json.dumps({"gorev": dict(GOREV, lat="yok")}))
+okunan = {a: ga.senaryo_gorev_oku(y) for a, y in (("tam", s_tam), ("yok", s_yok), ("baska", s_baska), ("bozuk", s_bozuk),
+                                                   ("tip", s_tip))}
+dogrula(all(set(g) <= set(ga.GOREV_ALANLARI) and abs(g["lat"] - LAT) < 1e-12 and g["yaricap_m"] == 100.0
+            for g in okunan.values()),
+        "senaryo: yalnız gorev alanları döner — gercek tam / yok / farklı / sözdizimi BOZUK / yanlış tipte iken aynı sonuç")
+hatalar = 0
+for y in (s_gorevsiz, s_kotu):
+    try:
+        ga.senaryo_gorev_oku(y)
+    except ga.SenaryoHatasi:
+        hatalar += 1
+dogrula(hatalar == 2, "senaryo: gorev bölümü yok / lat geçersiz → SenaryoHatasi (sessizce varsayılana düşmez)")
+
+
+def kuru_plan(senaryo=None, ref=REF, bas=(60.0, 280.0), **kw):
+    a = arg(serit_kamera=KJ, alt=100.0, kenar_px=15.0, uzatma=60.0, senaryo=senaryo, **kw)
+    lat, lon, gorev = at.gorev_oku(a, kayit=lambda m: None)
+    merkez, kaynak = at.gorev_merkezi(a, lat, lon, gorev, ref, kayit=lambda m: None)
+    p_ = at.param_olustur(a, kayit=lambda m: None, merkez=merkez, transit_maliyet=True if lat is not None else None)
+    return a, p_, at.plan_kur(p_, a, bas, kayit=lambda m: None), kaynak
+
+
+planlar_s = {ad: kuru_plan(y) for ad, y in (("tam", s_tam), ("yok", s_yok), ("bozuk", s_bozuk), ("baska", s_baska))}
+imza = {ad: (pl.p.merkez, pl.sira, pl.g0, pl.p.psi0, pl.hatlar, a.daire) for ad, (a, _, pl, _) in planlar_s.items()}
+dogrula(len({repr(v) for v in imza.values()}) == 1,
+        "senaryo: 'gercek' bölümü değişse/bozulsa/silinse de plan (merkez, yön, sıra, hatlar) BİREBİR aynı")
+a_t, p_t, pl_t, kaynak_t = planlar_s["tam"]
+dogrula(str(ZEHIR) not in repr(vars(a_t)) + repr(p_t) + repr(pl_t.ozet()) + repr(pl_t.ilkeller())
+        and "987654" not in repr(vars(a_t)) + repr(p_t),
+        "senaryo: 'gercek' işaret değeri argümanlara / parametrelere / plana sızmadı")
+dogrula(math.dist(p_t.merkez, MERKEZ) < 0.01 and a_t.daire == 100.0 and "EKF" in kaynak_t,
+        f"enlem/boylam → NED uçağın referansıyla: ({p_t.merkez[0]:.3f}, {p_t.merkez[1]:.3f}), R {a_t.daire:g} (senaryodan)")
+g_yanlis = senaryo_yaz(td, "ned_yanlis.json", json.dumps({"gorev": dict(GOREV, merkez_ned=[0.0, 0.0])}))
+_, p_y, _, _ = kuru_plan(g_yanlis)
+_, p_k, _, kaynak_k = kuru_plan(g_yanlis, ref=None)
+dogrula(math.dist(p_y.merkez, MERKEZ) < 0.01 and p_k.merkez == (0.0, 0.0) and "kuru" in kaynak_k,
+        "merkez_ned yalnız referans YOKKEN (kuru) kullanılır; referans varken enlem/boylam esas (merkez_ned yok sayılır)")
+_, p_l, _, _ = kuru_plan(None, merkez_lat=LAT, merkez_lon=LON, daire=100.0)
+dogrula(math.dist(p_l.merkez, MERKEZ) < 0.01 and p_l.transit_maliyet, "--merkez-lat/--merkez-lon girişi; transit maliyeti açık")
+try:
+    kuru_plan(None, merkez_lat=LAT, merkez_lon=LON, daire=100.0, merkez_n=5.0)
+    catisma = False
+except SystemExit:
+    catisma = True
+dogrula(catisma, "--merkez-n/e ile --merkez-lat/lon birlikte → hata")
+src = "".join(open(os.path.join(os.path.dirname(os.path.abspath(at.__file__)), f), encoding="utf-8").read()
+              for f in ("alan_tarama.py", "tarama_plan.py", "kesif_inis.py", "gorev_alani.py"))
+dogrula(not any(k in src for k in ('["gercek"]', "['gercek']", 'get("gercek"', "get('gercek'", ".sdf", "gz_gercek_poz",
+                                    "gercek_poz.csv", "aruco_hedef")),
+        "kaynak denetimi: keşif modülleri 'gercek' bölümüne / dünya dosyasına / gz gerçek pozuna erişmiyor")
+
+# 9c) Uzak plan: alan sınırı merkezle taşınır, transit engel denetimli, hatlar koridoru kesmiyor
+pl_u = pl_t
+o_u = pl_u.ozet()
+ty = pl_u.transit((60.0, 280.0))
+dogrula(not pl_u.dogrula() and o_u["geometrik_kapsama"] >= 0.98 and o_u["hat_direk_min_m"] >= 200
+        and o_u["donus_direk_min_m"] >= p_t.donus_payi,
+        f"uzak çember (450, −300) R 100: {o_u['hat_sayisi']} hat, kapsama %{100 * o_u['geometrik_kapsama']:.1f}, toplam "
+        f"{o_u['toplam_m']} m ≈ {o_u['sure_sn']} sn; direk: hat ≥ {o_u['hat_direk_min_m']}, dönüş ≥ {o_u['donus_direk_min_m']} m")
+dogrula(ty is not None and ty["direk_m"] >= 65 and all(q.leg_ok(a, b, 65.0) for a, b in zip(ty["noktalar"], ty["noktalar"][1:])),
+        f"transit (60, 280) → H {ty['noktalar'][-1][0]:.0f}, {ty['noktalar'][-1][1]:.0f}: {ty['uzunluk']:.0f} m, "
+        f"{ty['ara_nokta']} ara nokta, direğe ≥ {ty['direk_m']:.0f} m (≥ 40 + iz payı 25), koridor dışı")
+dogrula(not any(tp.hat_uygun(p_t, c)[2] for c in pl_u.hatlar),
+        "uzak çemberde hiçbir hat kalkış koridorunu kesmiyor → --koridor-yok bu senaryoda etkisiz (gereksiz)")
+p_eskisinir = tp.Param(**{**vars(p_t), "merkez": (0.0, 0.0)})
+dogrula(not any(tp.alan_siniri_disinda(p_eskisinir, x) for x in [(0, 0), (520, -520), (-520, 520)])
+        and tp.alan_siniri_disinda(p_eskisinir, (600, 0)) and not tp.alan_siniri_disinda(p_t, (900, -300)),
+        "alan sınırı: orijin merkezde eski ±520 kutu; uzak merkezde kutu çemberle taşınır")
+p_x = tp.Param(**{**vars(p_t), "transit_maliyet": False})
+pl_x, _ = tp.planla_yon_sec(p_x, range(0, 180, 15), (60.0, 280.0))
+t_u, t_x = pl_u.transit((60, 280))["uzunluk"] + o_u["toplam_m"], pl_x.transit((60, 280))["uzunluk"] + pl_x.ozet()["toplam_m"]
+dogrula(t_u <= t_x + 1e-6, f"transit maliyetli yön seçimi: taşıma + tarama {t_u:.0f} m ≤ maliyetsiz {t_x:.0f} m "
+        f"(yön {pl_u.p.psi0:.0f}° / {pl_x.p.psi0:.0f}°)")
+bas_ok = 0
+for aci in range(0, 360, 30):
+    b = (300 * math.cos(math.radians(aci)), 300 * math.sin(math.radians(aci)))
+    if tp.pylon_dist(b) < 145:
+        continue
+    _, _, pl_b, _ = kuru_plan(s_tam, bas=b)
+    tyb = pl_b.transit(b) if pl_b else None
+    bas_ok += bool(pl_b and not pl_b.dogrula() and tyb and tyb["direk_m"] >= 65)
+dogrula(bas_ok == 12, f"orijin çevresinde 12 farklı Hold başlangıcından (r 300 m) plan + engel denetimli transit var ({bas_ok}/12)")
+
+# 9d) Üsse yönlü çıkış: her hat × yön × marker konumunda yol var, engel/ayrılma/kamikaze koşulları
+uc = at.us_cikis_ayari(arg(kamikaze_us=list(KAMI)), p_t)
+dogrula(uc is not None and uc["us"] == (0.0, 0.0) and at.us_cikis_ayari(arg(), plan.p) is None
+        and at.us_cikis_ayari(arg(cikis="hat"), p_t) is None,
+        "--cikis auto: uzak çemberde 'us', orijin merkezli eski planda 'hat' (eski davranış)")
+istat, sureler = [], []
+for k in range(len(pl_u.sira)):
+    c_, g = pl_u.hatlar[pl_u.sira[k]], pl_u.yon(k)
+    d_ = p_t.d(g)
+    for t_ in (-90.0, -45.0, 0.0, 45.0, 90.0):
+        for dc in (-30.0, 0.0, 30.0):
+            T = p_t.nokta(g * t_, c_ + dc)
+            if math.dist(T, p_t.merkez) > p_t.daire:
+                continue
+            S = (T[0] + 60 * d_[0], T[1] + 60 * d_[1])
+            t0 = time.perf_counter()
+            cc = tp.us_cikisi(p_t, S, math.atan2(d_[1], d_[0]), T, (0.0, 0.0), 250.0, KAMI, 150.0)
+            sureler.append(time.perf_counter() - t0)
+            istat.append((k, t_, dc, T, cc))
+yok = [x for x in istat if x[4] is None]
+dogrula(not yok, f"üsse çıkış: {len(istat)} durumun (hat × yön × marker konumu) hepsinde uygun yol var")
+il_ok = True
+for _, _, _, T, cc in istat:
+    il = cc["ilkeller"]
+    for a1, b1 in zip(il, il[1:]):
+        n1, e1, h1 = tp.ilkel_nokta(a1, a1["uzunluk"])
+        n2, e2, h2 = tp.ilkel_nokta(b1, 0.0)
+        il_ok &= math.hypot(n1 - n2, e1 - e2) < 1e-6 and abs(math.remainder(h1 - h2, 2 * math.pi)) < 1e-6
+    il_ok &= math.dist(tp.ilkel_nokta(il[-1], il[-1]["uzunluk"])[:2], cc["P"]) < 1e-6
+    il_ok &= all(pr["R"] >= p_t.r_min for pr in il if pr["tur"] == "yay")
+    il_ok &= tp.yol_uygun(p_t, il, p_t.donus_payi)[0] and min(tp.pylon_dist(cc["P"]), tp.pylon_dist(cc["M"])) - 80 >= 65
+dogrula(il_ok, "üsse çıkış yolları sürekli (konum + yön), P'de biter, yay R ≥ 80, direk/koridor/alan denetimli, Hold çemberleri ≥ 65 m")
+ayr = [cc["ayrilma_yolu_m"] + 60.0 for *_, cc in istat]
+dogrula(all(math.dist(cc["M"], T) - 80 >= 250 and math.dist(cc["P"], T) >= 250 for *_, T, cc in istat)
+        and max(ayr) / 15.0 <= 60.0,
+        f"ayrılma: Hold çemberleri marker kestiriminden ≥ 250 m; tespitten (marker'ı 60 m geçiş dahil) 250 m'ye yol "
+        f"medyan {sorted(ayr)[len(ayr) // 2]:.0f} m, en çok {max(ayr):.0f} m ≈ {max(ayr) / 15:.0f} sn (≤ 60 sn)")
+kmin = min(cc["kamikaze_min_m"] for *_, cc in istat)
+dogrula(all(cc["kamikaze_ok"] and cc["geri_donmez"] for *_, cc in istat),
+        f"kamikaze üs (200, −950) → marker hattına: 250 m ötesindeki yol ve Hold'lar ≥ 150 m (en küçük {kmin:.0f} m); "
+        f"ayrıldıktan sonra marker'a geri yaklaşma yok")
+dogrula(max(sureler) < 0.2, f"üsse çıkış planlama süresi en çok {1000 * max(sureler):.0f} ms (< 200 ms; OFFBOARD akışı kesilmez)")
+
+
+# 9e) Uçtan uca (sahte uçak): transit → tarama → tespit → üsse çıkış → Hold; olay dosyası
+def uzak_kos(hedef, bas=(60.0, 280.0), kamikaze=KAMI, **kw):
+    u_ = SahteUcak(bas[0], bas[1], alt=100.0, hedef_qr=hedef, W=pl_u.p.W)
+    olay = os.path.join(td, f"olay_{hedef[0]:.0f}_{hedef[1]:.0f}.jsonl")
+    res_, kayit_ = {}, []
+    a = arg(serit_kamera=KJ, alt=100.0, kenar_px=15.0, uzatma=60.0, olay_dosya=olay,
+            kamikaze_us=None if kamikaze is None else list(kamikaze), **kw)
+    kod_ = at.ucus(u_, pl_u, a, None, spin=u_.spin, saat=u_.clock, res=res_, kayit=kayit_.append)
+    olaylar = [json.loads(x) for x in open(olay)] if os.path.exists(olay) else []
+    return kod_, res_, u_, olaylar, kayit_
+
+
+sonuclar = []
+for hedef in ((450.0, -300.0), (500.0, -260.0), (400.0, -350.0), (470.0, -230.0), (380.0, -280.0)):
+    kod, res, u, olaylar, kayit = uzak_kos(hedef)
+    T = (res["tespit"]["x_kuzey"], res["tespit"]["y_dogu"]) if res.get("tespit") else None
+    t_tes = u.tespitler[0]["damga_sim"] if u.tespitler else None
+    sonra = [r for r in u.iz if t_tes is not None and r[0] >= t_tes]
+    t250 = next((r[0] - t_tes for r in sonra if math.dist((r[1], r[2]), T) >= 250), None)
+    k_min = min((ga.parca_uzakligi((r[1], r[2]), KAMI, T) for r in sonra if math.dist((r[1], r[2]), T) >= 250), default=None)
+    geri = min((math.dist((r[1], r[2]), T) for r in sonra if t250 is not None and r[0] - t_tes >= t250), default=None)
+    sonuclar.append((hedef, kod, res, u, olaylar, t250, k_min, geri, sonra))
+dogrula(all(kod == 0 and res["sonuc"] == "tespit" and res["cikis"]["mod"] == "us" and res["hold"]
+            and res["cikis_hold"]["merkez"] == [round(x) for x in res["cikis"]["M"]] for _, kod, res, *_ in sonuclar),
+        f"uçtan uca {len(sonuclar)} marker konumu: tespit → üsse yönlü çıkış → Hold ✔, çıkış Hold merkezi sonuçta (kesif_inis okur)")
+dogrula(all(t250 is not None and t250 <= 60.0 for *_, t250, _, _, _ in sonuclar),
+        "tespitten sonra marker kestiriminden ≥ 250 m: " + ", ".join(f"{s[5]:.0f}" for s in sonuclar) + " sn (≤ 60)")
+dogrula(all(k is not None and k >= 150.0 and g >= 240.0 for *_, k, g, _ in sonuclar),
+        "250 m ötesinde iz kamikaze üs→marker hattına ≥ 150 m (en küçük "
+        + f"{min(s[6] for s in sonuclar):.0f} m), marker'a geri dönüş yok (en küçük {min(s[7] for s in sonuclar):.0f} m)")
+dogrula(all(min(q.pylon_dist((r[1], r[2])) for r in s[8]) >= 37.0 for s in sonuclar)
+        and all(min(q.pylon_dist((r[1], r[2])) for r in s[3].iz) >= 37.0 for s in sonuclar),
+        "tüm uçuş (transit + tarama + çıkış) izi direklerden ≥ 37 m (model)")
+dogrula(all([o["faz"] for o in olaylar] == ["kesif_cikis", "kesif_cember_disi"]
+            and res["cember_disi"]["tespitten_sn"] <= 60.0 and res["cember_disi"]["marker_uzaklik_m"] >= 250
+            for _, _, res, _, olaylar, *_ in sonuclar),
+        "olay dosyası: kesif_cikis → kesif_cember_disi (kaynak alan_tarama); sonuçta cember_disi.tespitten_sn ≤ 60")
+kod, res, u, olaylar, kayit = uzak_kos((450.0, -300.0), cikis="hat")
+dogrula(kod == 0 and res["sonuc"] == "tespit" and res["cikis"] is None and res["cikis_modu"] == "hat",
+        "--cikis hat: uzak çemberde de eski çıkış (tespit edilen hat bitirilir) çalışıyor")
+kod, res, u, olaylar, kayit = uzak_kos((450.0, -300.0), kamikaze=None, koridor_yok=True)
+dogrula(kod == 0 and res["cikis"]["mod"] == "us" and res["cikis"]["kamikaze_min_m"] is None,
+        "kamikaze üssü verilmeden (yalnız ayrılma koşulu) ve --koridor-yok ile üsse çıkış çalışıyor")
+
+# 9f) senaryo.py varsayılan çemberi (360, −360) + gorev.ned_referansi (kuru plan referansı)
+LAT2, LON2 = ga.ne_to_latlon(360.0, -360.0, *REF)
+s_360 = senaryo_yaz(td, "s360.json", json.dumps({"gorev": {"lat": LAT2, "lon": LON2, "yaricap_m": 100.0,
+                                                           "merkez_ned": [0.0, 0.0],           # bilerek yanlış: kullanılmamalı
+                                                           "ned_referansi": {"lat": REF[0], "lon": REF[1]}},
+                                                 "gercek": {"ned": [ZEHIR, ZEHIR]}}))
+a2, p2, pl2, kaynak2 = kuru_plan(s_360, ref=None)
+dogrula(math.dist(p2.merkez, (360.0, -360.0)) < 0.01 and "ned_referansi" in kaynak2 and pl2 is not None and not pl2.dogrula()
+        and pl2.transit((60.0, 280.0)) is not None and pl2.transit((60.0, 280.0))["direk_m"] >= 65,
+        f"(360, −360): kuru planda referans senaryodaki ned_referansi'ndan (merkez_ned kullanılmadı); plan + transit "
+        f"{pl2.transit((60.0, 280.0))['uzunluk']:.0f} m uygun, toplam {pl2.ozet()['toplam_m']} m")
+say, kotu = 0, []
+for k in range(len(pl2.sira)):
+    c_, g = pl2.hatlar[pl2.sira[k]], pl2.yon(k)
+    d_ = p2.d(g)
+    for t_ in (-90.0, -45.0, 0.0, 45.0, 90.0):
+        for dc in (-30.0, 0.0, 30.0):
+            T = p2.nokta(g * t_, c_ + dc)
+            if math.dist(T, p2.merkez) > p2.daire:
+                continue
+            say += 1
+            cc = tp.us_cikisi(p2, (T[0] + 60 * d_[0], T[1] + 60 * d_[1]), math.atan2(d_[1], d_[0]), T, (0.0, 0.0), 250.0,
+                              KAMI, 150.0)
+            if cc is None or not (cc["kamikaze_ok"] and cc["geri_donmez"] and (cc["ayrilma_yolu_m"] + 60) / 15 <= 60):
+                kotu.append((k, t_, dc))
+dogrula(not kotu, f"(360, −360): {say} durumun hepsinde üsse çıkış ≤ 60 sn'de 250 m, kamikaze hattına ≥ 150 m ({kotu})")
+pl_u_yedek = pl_u
+pl_u = pl2
+ss = []
+for hedef in ((391.5, -316.1), (300.0, -400.0), (420.0, -330.0)):
+    kod, res, u, olaylar, kayit = uzak_kos(hedef)
+    T = (res["tespit"]["x_kuzey"], res["tespit"]["y_dogu"])
+    t_tes = u.tespitler[0]["damga_sim"]
+    t250 = next((r[0] - t_tes for r in u.iz if r[0] >= t_tes and math.dist((r[1], r[2]), T) >= 250), None)
+    ss.append((kod == 0 and res["sonuc"] == "tespit" and res["cikis"]["mod"] == "us" and t250 is not None and t250 <= 60
+               and min(q.pylon_dist((r[1], r[2])) for r in u.iz) >= 37.0, t250))
+pl_u = pl_u_yedek
+dogrula(all(x[0] for x in ss), "(360, −360) uçtan uca 3 marker: tespit → üsse çıkış → Hold; 250 m'ye "
+        + ", ".join(f"{x[1]:.0f}" for x in ss) + " sn; iz direklerden ≥ 37 m")
+
 print(f"\n{n_assert} doğrulama geçti")

@@ -33,8 +33,8 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String, UInt8MultiArray
 
-FAZLAR = ["hazirlik", "kesif_kalkis", "tarama", "tespit", "rapor_gonderildi", "kesif_donus", "kesif_inis",
-          "kesif_disarm", "kamikaze_kalkis", "yaklasma", "dalis", "okuma", "tirmanis", "kamikaze_donus",
+FAZLAR = ["hazirlik", "kesif_kalkis", "tarama", "tespit", "rapor_gonderildi", "kesif_cikis", "kesif_cember_disi",
+          "kesif_donus", "kesif_inis", "kesif_disarm", "kamikaze_kalkis", "yaklasma", "dalis", "okuma", "tirmanis", "kamikaze_donus",
           "kamikaze_inis", "kamikaze_disarm", "tamam"]
 LOG_FAZ = [("KALKIŞ KOMUTU", "kamikaze_kalkis"), ("KALKIŞ İRTİFASI", "yaklasma"), ("HAT GİRİŞİ", "dalis"),
            ("KAMİKAZE OKUDU", "okuma"), ("DURDU:", "tirmanis"), ("DÖNÜŞ bacağı 1", "kamikaze_donus"),

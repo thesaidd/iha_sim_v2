@@ -1,0 +1,11 @@
+{"t": 1797279786.124801795, "faz": "hazirlik", "aciklama": "simülasyon hazır: keşif (Tulpar, uav0) orijinde; arama çemberi R 100.0 m, merkez 47.401208516, 8.5413805414", "kaynak": "kesif.sh"}
+{"t": 1797279786.130278501, "faz": "kesif_kalkis", "aciklama": "keşif İHA el fırlatma → 100 m", "kaynak": "kesif.sh"}
+{"t": 1797279842.980241807, "faz": "tarama", "aciklama": "çembere transit + çim biçme taraması, 100 m (R 100.0 m)", "kaynak": "kesif.sh"}
+{"t": 1797280062.125, "faz": "tespit", "aciklama": "keşif kamerası ARUCO-0 buldu: kenar 34.3 px, ilk kestirim N 397.3 E -331.9 m", "kaynak": "aruco_geolocator"}
+{"t": 1797280062.29, "faz": "kesif_cikis", "aciklama": "tespit sonrası üsse yönlü çıkış: Hold (397, -7) → merkez (317, -8)", "kaynak": "alan_tarama", "cikis": {"mod": "us", "S": [402.2, -268.4], "P": [396.6, -6.9], "M": [316.6, -7.8], "yol_m": 499.3, "donus": "sol", "donus_deg": 14.3, "D_m": 325.0, "ayrilma_yolu_plan_m": 425.8, "direk_m": 96.7, "us_yonu_deg": 140.1, "kamikaze_min_m": null, "kamikaze_ok": true, "T_kestirim": [397.3, -331.9]}}
+{"t": 1797280062.506, "faz": "rapor_gonderildi", "aciklama": "LoRa raporu kamikazeye ulaştı: id 0, (47.4015440, 8.5417543), σ 1.58/1.59 m, n=1", "kaynak": "lora_relay"}
+{"t": 1797280080.313, "faz": "kesif_cember_disi", "aciklama": "keşif çemberden ayrıldı: marker kestirimine 250 m", "kaynak": "alan_tarama", "konum": [397.8, -81.7], "marker_uzaklik_m": 250.2}
+{"t": 1797280120.228, "faz": "kesif_donus", "aciklama": "seyir halinde tırmanış 160 m → (80, 330) (350 m, engel açıklığı 83 m) → iniş deseni, iniş yönü 270°", "kaynak": "kesif_inis"}
+{"t": 1797280249.825, "faz": "kesif_inis", "aciklama": "son yaklaşma: 28 m, Td'ye 225 m", "kaynak": "kesif_inis"}
+{"t": 1797280288.073, "faz": "kesif_disarm", "aciklama": "keşif İHA indi ve disarm: kalkış noktasına 2.1 m", "kaynak": "kesif_inis", "kalkis_noktasina_m": 2.1}
+{"t": 1797280288.510480046, "faz": "tamam", "aciklama": "keşif görevi tamamlandı: marker bulundu, konum LoRa ile raporlandı, keşif yerde disarmed", "kaynak": "kesif.sh"}

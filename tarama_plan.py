@@ -22,7 +22,7 @@ Yol ilkelleri (alan_tarama.py bunları PX4 Offboard yol setpoint'ine çevirir):
 import math
 from dataclasses import dataclass, field
 
-from qr_pass import LOITER_R, PYLONS, TRACK_MARGIN, in_corridor, pylon_dist
+from qr_pass import LOITER_R, PYLONS, TRACK_MARGIN, in_corridor, leg_ok, plan_via, pylon_dist, seg_clearance
 
 
 @dataclass
@@ -50,6 +50,10 @@ class Param:
     daire: float = 0.0           # > 0: arama alanı merkez çevresinde bu yarıçaplı DAİRE (yari = daire olur; hatlar
                                  # yanal [−R, R]'yi kaplar, her hat çapı boydan boya geçer, dönüşler daire dışında).
                                  # Kapsama / alan içi uzunluk daireye göre hesaplanır. 2026-11-20 (R = 100 m halka).
+    transit_maliyet: bool = False   # True: ilk hat / yön seçiminde başlangıçtan hizalama Hold'una TAŞIMA yolu da sayılır
+                                 # (qr_pass.transit'in planlayacağı yol: direk + iz payı + koridor, gerekirse ara nokta).
+                                 # Uzak arama çemberi (2026-12-14, gorev-cember). False: eski davranış (düz uzaklık).
+    transit_payi: float = 40.0 + TRACK_MARGIN   # taşıma bacakları – direk [m] (qr_pass.transit: clear 40 + iz payı 25)
 
     @property
     def T(self):
@@ -231,6 +235,34 @@ def alan_icinde(p, n, e, pay=0.0):
     return abs(t) <= p.yari + pay and abs(c) <= p.yari + pay
 
 
+def alan_siniri_disinda(p, q, ek=0.0):
+    """q, iki sınır kutusunun da (orijin çevresi ±alan_siniri ve arama alanı merkezi çevresi ±alan_siniri) dışında mı.
+    Merkez orijindeyken eski tek kutu (±520) ile aynı; uzak arama çemberinde kutu çemberle birlikte taşınır (2026-12-14)."""
+    s = p.alan_siniri + ek
+    if abs(q[0]) <= s and abs(q[1]) <= s:
+        return False
+    return not (abs(q[0] - p.merkez[0]) <= s and abs(q[1] - p.merkez[1]) <= s)
+
+
+def transit_yolu(p, bas, H):
+    """Hold'daki uçağın (bas) hizalama Hold merkezine (H) taşınma yolu — qr_pass.transit'in uçuşta planlayacağı yol
+    (her bacak direklerden ≥ transit_payi, koridor dışı; düz yol kapalıysa tek ara nokta, plan_via). Uçuşta yol
+    uçağın gerçek konumundan yeniden planlanır; bu yalnız seçim/rapor içindir.
+    Dönüş: {"uzunluk", "noktalar", "direk_m", "ara_nokta"} ya da None (H çemberi direğe yakın / yol yok)."""
+    if pylon_dist(H) - LOITER_R < p.transit_payi - TRACK_MARGIN:
+        return None
+    if leg_ok(bas, H, p.transit_payi):
+        nk = [tuple(bas), tuple(H)]
+    else:
+        try:
+            w = plan_via(bas, H, p.transit_payi)
+        except RuntimeError:
+            return None
+        nk = [tuple(bas), w, tuple(H)]
+    return {"uzunluk": sum(math.dist(a, b) for a, b in zip(nk, nk[1:])), "noktalar": nk,
+            "direk_m": min(seg_clearance(a, b) for a, b in zip(nk, nk[1:])), "ara_nokta": len(nk) - 2}
+
+
 # ── Dönüş bağlantıları ──────────────────────────────────────────────────────────────────────────
 def u_donus(S, psi, y, R, ek=0.0):
     """S noktasına psi yönünde gelen uçağı, yanal y (sağ +) ötedeki paralel hatta ters yönde çıkaran yol.
@@ -292,7 +324,7 @@ def yol_uygun(p, ilkeller, pay, koridor_yasak=True):
             return False, d1, f"direğe {d1:.0f} m (< {pay:.0f})"
     if koridor_yasak and any(in_corridor(*q) for q in nk):
         return False, dm, "kalkış koridoruna giriyor"
-    if any(abs(q[0]) > p.alan_siniri or abs(q[1]) > p.alan_siniri for q in nk):
+    if any(alan_siniri_disinda(p, q) for q in nk):
         return False, dm, f"alan sınırı ±{p.alan_siniri:.0f} m dışına çıkıyor"
     return True, dm, ""
 
@@ -349,10 +381,117 @@ def cikis(p, c, g):
             cember = [(mk[0] + (LOITER_R + TRACK_MARGIN) * math.cos(a), mk[1] + (LOITER_R + TRACK_MARGIN) * math.sin(a))
                       for a in [i * math.pi / 18 for i in range(36)]]
             ok = ok and pylon_dist(mk) - LOITER_R >= p.hold_payi and not any(in_corridor(*q) for q in cember + [mk])
-            ok = ok and all(abs(q[0]) <= p.alan_siniri + 60 and abs(q[1]) <= p.alan_siniri + 60 for q in cember)
+            ok = ok and not any(alan_siniri_disinda(p, q, 60.0) for q in cember)
         if ok:
             return {"P": P, "M": M, "L": L, "direk_m": min(pylon_dist(P), pylon_dist(M)) - LOITER_R}
     return None
+
+
+def _hold_cemberi_uygun(p, mk, koridor_yasak=True):
+    """Hold çemberi (merkez mk, yarıçap 80 + iz payı) direklerden ≥ hold_payi, koridor dışı, alan sınırı içinde mi."""
+    cember = [(mk[0] + (LOITER_R + TRACK_MARGIN) * math.cos(a), mk[1] + (LOITER_R + TRACK_MARGIN) * math.sin(a))
+              for a in [i * math.pi / 18 for i in range(36)]]
+    return (pylon_dist(mk) - LOITER_R >= p.hold_payi
+            and not (koridor_yasak and any(in_corridor(*q) for q in cember + [mk]))
+            and not any(alan_siniri_disinda(p, q, 60.0) for q in cember))
+
+
+def _teget_aci(S, psi, s, R, P):
+    """S'den psi yönünde s (+1 sağ / −1 sol) yönlü R yarıçaplı dönüşte rotanın P'ye baktığı (P'ye teğet) dönüş açısı
+    [rad, 0 … 2π). P dönüş çemberinin içindeyse (teğet yok) None. Analitik: C dönüş merkezi, γ = açı(P − C),
+    α = acos(R / |P − C|); teğet noktası açısı β = γ − s·α; dönüş = s·(β − β0) mod 2π."""
+    rr = _sag(psi)
+    C = (S[0] + s * R * rr[0], S[1] + s * R * rr[1])
+    d = math.dist(C, P)
+    if d <= R + 1.0:
+        return None
+    g = math.atan2(P[1] - C[1], P[0] - C[0])
+    b0 = math.atan2(S[1] - C[1], S[0] - C[0])
+    th = (s * (g - s * math.acos(R / d) - b0)) % (2 * math.pi)
+    return 0.0 if th > 2 * math.pi - 1e-9 else th
+
+
+def us_cikisi(p, S, psi, T, U, ayrilma=250.0, kamikaze=None, kamikaze_pay=150.0, koridor_yasak=True,
+              D_listesi=None, sapma_listesi=(0.0, 25.0, -25.0, 50.0, -50.0), min_duz=60.0, tum_adaylar=False):
+    """Tespit sonrası ÜSSE YÖNLÜ ÇIKIŞ (2026-12-14, uzak arama çemberi): keşif çemberden hemen ayrılır, kamikazenin
+    üs → hedef hattından uzak durur. S, psi: çıkışın başladığı nokta ve rota (hat üzerinde marker'ı gecis_payi m
+    geçtikten sonra ya da dönüşte o anki nokta). T: marker KESTİRİMİ (geolocator; gerçek değil). U: keşif üssü.
+    Yol: yay (R = r_donus, sağa ya da sola) → düz bacak P'ye. P = T + D·(T → U yönü, ± sapma°): üs yönünde, direk
+    bölgesinden kaçmak için ±25/50° yelpaze. P'de Hold, sonra açık merkez M = P + 80·sağ (tarama çıkışıyla aynı desen;
+    kesif_inis buradan devralır).
+    Koşullar: yay + düz direklerden (donus_payi / uçlarda hat_payi), koridor, alan sınırı (yol_uygun); P ve M Hold
+    çemberleri direklerden ≥ hold_payi, koridor/alan (cikis ile aynı); |P − T| ≥ ayrilma ve M çemberinin T'ye en yakın
+    noktası ≥ ayrilma. kamikaze = (N, E) üs verilirse: P/M çemberleri ve yolun T'den ayrilma m ötesindeki kısmı
+    üs → T parçasından ≥ kamikaze_pay (sağlanamazsa en iyisi seçilir, 'kamikaze_ok' False).
+    Seçim: önce kamikaze_ok, sonra ayrıldıktan sonra marker'a (ayrilma − 10) m'den fazla yaklaşmayan ('geri_donmez'),
+    sonra en küçük maliyet = (T'den ayrilma m'ye ulaşma yolu) + 0,5·(çıkış yolu + M → üs):
+    birincil amaç çabuk ayrılmak, ikincil üsse yakın Hold. Dönüş: {"ilkeller", "P", "M", "L", "direk_m", "s", "D", "sapma_deg", "donus_deg", "ayrilma_yolu_m",
+    "kamikaze_min_m", "kamikaze_ok", "us_yonu_deg"} ya da None (uygun çıkış yok → çağıran eski çıkışa döner)."""
+    from gorev_alani import parca_uzakligi
+    UT = math.dist(U, T)
+    if UT < 1.0:
+        return None
+    u0 = math.atan2(U[1] - T[1], U[0] - T[0])
+    R = p.r_donus
+    if D_listesi is None:
+        D_listesi = [ayrilma + 25.0 * k for k in range(13)]          # ayrilma … ayrilma + 300
+    adaylar = []
+    for sap in sapma_listesi:
+        a = u0 + math.radians(sap)
+        for D in D_listesi:
+            P = (T[0] + D * math.cos(a), T[1] + D * math.sin(a))
+            if pylon_dist(P) - LOITER_R < p.hold_payi or math.dist(P, T) < ayrilma:
+                continue
+            for s in (1, -1):
+                th = _teget_aci(S, psi, s, R, P)
+                if th is None:
+                    continue
+                il = []
+                Q = S
+                if th > 1e-3:
+                    y, Q, _ = yay(S, psi, s, th, R)
+                    il.append(y)
+                if math.dist(Q, P) < min_duz:
+                    continue
+                il.append(hat(Q, P))
+                h = il[-1]["psi"]
+                M = (P[0] + LOITER_R * _sag(h)[0], P[1] + LOITER_R * _sag(h)[1])
+                if math.dist(M, T) - LOITER_R < ayrilma:
+                    continue
+                if not (_hold_cemberi_uygun(p, P, koridor_yasak) and _hold_cemberi_uygun(p, M, koridor_yasak)):
+                    continue
+                ok, dm, _ = yol_uygun(p, il, p.donus_payi, koridor_yasak)
+                if not ok:
+                    continue
+                nk = ornekle(il, 2.0)
+                yol_m, ayr_m = 0.0, None
+                for q0, q1 in zip(nk, nk[1:]):
+                    if math.dist(q0, T) >= ayrilma:
+                        ayr_m = yol_m
+                        break
+                    yol_m += math.dist(q0, q1)
+                if ayr_m is None:
+                    ayr_m = yol_m
+                sonra = [math.dist(q, T) for q in nk]
+                i0 = next((i for i, dq in enumerate(sonra) if dq >= ayrilma), len(sonra) - 1)
+                geri_min = min(sonra[i0:])                  # ayrılmadan sonra marker'a en çok yaklaşma
+                kmin = math.inf
+                if kamikaze is not None:
+                    kmin = min([parca_uzakligi(q, kamikaze, T) for q in nk[::5] if math.dist(q, T) >= ayrilma]
+                               + [parca_uzakligi(mk, kamikaze, T) - LOITER_R for mk in (P, M)])
+                L = uzunluk(il)
+                adaylar.append({"ilkeller": il, "P": P, "M": M, "L": L, "s": s, "D": D, "sapma_deg": sap,
+                                "donus_deg": math.degrees(th),
+                                "direk_m": min(dm, min(pylon_dist(P), pylon_dist(M)) - LOITER_R),
+                                "ayrilma_yolu_m": ayr_m, "kamikaze_min_m": kmin, "kamikaze_ok": kmin >= kamikaze_pay,
+                                "ayrilma_sonrasi_min_m": geri_min, "geri_donmez": geri_min >= ayrilma - 10.0,
+                                "us_yonu_deg": math.degrees(u0) % 360.0})
+    if tum_adaylar:
+        return adaylar
+    if not adaylar:
+        return None
+    return min(adaylar, key=lambda c: (not c["kamikaze_ok"], not c["geri_donmez"],
+                                       c["ayrilma_yolu_m"] + 0.5 * (c["L"] + math.dist(c["M"], U))))
 
 
 def hat_uygun(p, c):
@@ -365,8 +504,8 @@ def hat_uygun(p, c):
 # ── Sıra ────────────────────────────────────────────────────────────────────────────────────────
 def sira_bul(p, hatlar, baslangic=None, sirali=False, ilk=None):
     """Uçuş sırası: hatların her biri bir kez, yön her hatta değişir (tek yönlü boustrophedon), toplam dönüş
-    uzunluğu en küçük. Katmanlı arama (durum = (uçulan küme, son hat)); n ≤ ~13'te tam, üstünde ışın genişliği
-    ile kırpılır — metasezgisel değil, deterministik. sirali=True: numara sırası (karşılaştırma için).
+    uzunluğu en küçük (transit_maliyet: + başlangıçtan taşıma yolu). Katmanlı arama (durum = (uçulan küme, son
+    hat)); n ≤ ~13'te tam, üstünde ışın genişliği ile kırpılır — metasezgisel değil, deterministik. sirali=True: numara sırası (karşılaştırma için).
     Dönüş: (sıra [hat indeksi], ilk yön g0, bağlantılar) ya da None."""
     n = len(hatlar)
     bag = {}
@@ -394,6 +533,9 @@ def sira_bul(p, hatlar, baslangic=None, sirali=False, ilk=None):
             if gi is None or not cik(i, g0):
                 continue
             m0 = 0.0 if baslangic is None else math.dist(baslangic, gi["H"])
+            if baslangic is not None and p.transit_maliyet:
+                ty = transit_yolu(p, baslangic, gi["H"])
+                m0 = ty["uzunluk"] if ty else m0 + 1e5          # taşıma yolu yoksa en sona (uçuşta transit reddeder)
             katman[(1 << i, i)] = (m0, (i,))
         for k in range(1, n):
             g = g0 if (k - 1) % 2 == 0 else -g0            # az önce uçulan hattın yönü = dönüşün yapıldığı uç
@@ -469,6 +611,11 @@ class Plan:
                 out += self.baglar[k]["ilkeller"]
         return out
 
+    def transit(self, baslangic):
+        """Başlangıçtan ilk hattın hizalama Hold'una taşıma yolu (transit_yolu)."""
+        gi = self.giris()
+        return None if gi is None or baslangic is None else transit_yolu(self.p, baslangic, gi["H"])
+
     def ozet(self):
         p = self.p
         n = len(self.sira)
@@ -539,7 +686,9 @@ def planla(p, baslangic=None, sirali=False, ad="", sec=None, ilk=None):
 def planla_yon_sec(p, yonler, baslangic=None, sirali=False, ad=""):
     """Hat yönünü adaylar arasından seç: doğrulanmış planlar içinde geometrik kapsaması en büyük, eşitlikte (±%0,5)
     toplam yolu en kısa olan. Daire modunda yön serbest (direkler eksenlerde, merkezden 140 m; K–G/D–B hatların
-    uzantısı direk payına giriyor ve merkez şerit boş kalıyordu). Dönüş: (Plan, [(yön, kapsama, toplam, hata)])."""
+    uzantısı direk payına giriyor ve merkez şerit boş kalıyordu). p.transit_maliyet ve başlangıç verilmişse toplama
+    başlangıçtan hizalama Hold'una taşıma yolu da eklenir (uzak çember: giriş tarafı transit yönüne göre seçilir).
+    Dönüş: (Plan, [(yön, kapsama, toplam, hata)])."""
     import dataclasses
     aday = []
     for y in yonler:
@@ -549,7 +698,11 @@ def planla_yon_sec(p, yonler, baslangic=None, sirali=False, ad=""):
             aday.append((y, None, None, "plan yok"))
             continue
         o, h = pl.ozet(), pl.dogrula()
-        aday.append((y, o["geometrik_kapsama"], o["toplam_m"], "; ".join(h)))
+        top = o["toplam_m"]
+        if p.transit_maliyet and baslangic is not None:
+            ty = pl.transit(baslangic)
+            top = top + (round(ty["uzunluk"]) if ty else 100000)
+        aday.append((y, o["geometrik_kapsama"], top, "; ".join(h)))
     uygun = [a for a in aday if a[1] is not None and not a[3]]
     if not uygun:
         return None, aday

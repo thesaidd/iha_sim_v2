@@ -1,0 +1,29 @@
+[INFO] [1797278879.996676894] [gorev_durum]: [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde; arama çemberi R 100.0 m, merkez 47.401208516, 8.5413805414
+[INFO] [1797278879.997161578] [gorev_durum]: [kesif_kalkis] keşif İHA el fırlatma → 100 m
+[INFO] [1797278935.486643120] [gorev_durum]: [tarama] çembere transit + çim biçme taraması, 100 m (R 100.0 m)
+[INFO] [1797279059.869579955] [gorev_durum]: [tespit] keşif kamerası ARUCO-0 buldu: kenar 32.7 px, ilk kestirim N 448.6 E -390.2 m
+[INFO] [1797279060.128425913] [gorev_durum]: [kesif_cikis] tespit sonrası üsse yönlü çıkış: Hold (317, -93) → merkez (243, -125)
+[INFO] [1797279060.129065191] [gorev_durum]: [rapor_gonderildi] LoRa raporu kamikazeye ulaştı: id 0, (47.4020052, 8.5409792), σ 1.22/1.21 m, n=2
+[INFO] [1797279079.983455772] [gorev_durum]: [kesif_cember_disi] keşif çemberden ayrıldı: marker kestirimine 250 m
+[INFO] [1797279115.482345012] [gorev_durum]: [kesif_donus] seyir halinde tırmanış 160 m → (80, 330) (414 m, engel açıklığı 16 m) → iniş deseni, iniş yönü 270°
+[INFO] [1797279248.482521686] [gorev_durum]: [kesif_inis] son yaklaşma: 28 m, Td'ye 264 m
+[INFO] [1797279289.982586445] [gorev_durum]: [kesif_disarm] keşif İHA indi ve disarm: kalkış noktasına 4.0 m
+[INFO] [1797279289.982884150] [gorev_durum]: [tamam] keşif görevi tamamlandı: marker bulundu, konum LoRa ile raporlandı, keşif yerde disarmed
+Traceback (most recent call last):
+  File "/home/bap/sim/iha_sim_v2/gorev_durum.py", line 213, in <module>
+    main()
+  File "/home/bap/sim/iha_sim_v2/gorev_durum.py", line 203, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 793, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException

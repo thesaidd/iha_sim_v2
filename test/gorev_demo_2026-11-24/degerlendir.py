@@ -2,7 +2,9 @@
 """
 Görev demosu değerlendirmesi (gz gerçeğine karşı): faz zamanları, tespit, son rapor hatası / σ95, keşif inişi (kalkış
 noktasına uzaklık, devrilme), kamikaze en yakın geçiş + okuma (zincir_degerlendir.py), kamikaze iniş, RTF.
-Kullanım (SIM klasöründen, bapp .venv-ros python ile): python degerlendir.py <çıktı_klasörü>
+Kullanım (SIM klasöründen, bapp .venv-ros python ile): python degerlendir.py <çıktı_klasörü> [--senaryo senaryo.json]
+Senaryo (senaryo.py): --senaryo verilmezse <klasör>/senaryo.json varsa o kullanılır; gerçek hedef senaryonun "gercek"
+bölümünden (enlem/boylam gz NavSat ile tutarlı). Senaryo yoksa eski sabit hedef ENU (−60, −60), eski (naif) dönüşüm.
 Çıktı: stdout özet + <klasör>/degerlendirme.json
 """
 import csv
@@ -58,6 +60,12 @@ def gercek(K, ad):
 
 def main():
     K = os.path.abspath(sys.argv[1])
+    sen = sys.argv[sys.argv.index("--senaryo") + 1] if "--senaryo" in sys.argv else os.path.join(K, "senaryo.json")
+    sen = os.path.abspath(sen) if os.path.exists(sen) else None
+    S = None
+    if sen:
+        import senaryo as sn
+        S = sn.oku(sen)
     out = {"klasor": K, "durum": open(os.path.join(K, "DURUM")).read().strip() if os.path.exists(os.path.join(K, "DURUM")) else None}
     # fazlar
     ol = oku_jsonl(os.path.join(K, "olaylar.jsonl"))
@@ -67,6 +75,11 @@ def main():
         if o.get("faz") not in fz and t0 is not None:
             fz[o["faz"]] = round(o["t"] - t0, 1)
     out["faz_sn"] = fz
+    if S:
+        g = S["gercek"]
+        out["senaryo"] = {"dosya": sen, "tohum": g["tohum"], "cember_merkez_ned": S["gorev"]["merkez_ned"],
+                          "yaricap_m": S["gorev"]["yaricap_m"], "marker_ned": g["ned"], "marker_yaw_deg": g["yaw_ned_deg"],
+                          "marker_merkeze_m": g["merkeze_r_m"]}
     out["toplam_sn"] = round(max(o["t"] for o in ol) - t0, 1) if ol and t0 else None
     # son rapor hatası / σ95 (geolocator NED'inde, gerçek hedef)
     w0 = dunya_orijini(os.path.join(SIM, "gz_worlds/iha_arena_aruco.sdf"))
@@ -74,7 +87,10 @@ def main():
     rp = os.path.join(K, "aruco_log/rapor.csv")
     if os.path.exists(gr) and os.path.exists(rp):
         ref = json.load(open(gr))
-        lat_t, lon_t = MapProjection(w0[0], w0[1]).reproject(HEDEF_ENU[1], HEDEF_ENU[0])
+        if S:
+            lat_t, lon_t = S["gercek"]["lat"], S["gercek"]["lon"]
+        else:
+            lat_t, lon_t = MapProjection(w0[0], w0[1]).reproject(HEDEF_ENU[1], HEDEF_ENU[0])
         tn, te = MapProjection(ref["lat"], ref["lon"]).project(lat_t, lon_t)
         R = list(csv.DictReader(open(rp)))
         if R:
@@ -103,8 +119,8 @@ def main():
                                                                             "disarm_sn", "gorevden_sn")}}
     # kamikaze (zincir_degerlendir: gerçek en yakın geçiş, okuma)
     if os.path.exists(os.path.join(K, "sonuc.jsonl")):
-        r = subprocess.run([sys.executable, os.path.join(SIM, "zincir_degerlendir.py"), K], capture_output=True, text=True,
-                           cwd=SIM)
+        r = subprocess.run([sys.executable, os.path.join(SIM, "zincir_degerlendir.py"), K] + (["--senaryo", sen] if sen else []),
+                           capture_output=True, text=True, cwd=SIM)
         try:
             z = json.loads(r.stdout)
             out["kamikaze"] = {a: z.get(a) for a in ("en_yakin_3b_m", "en_yakin_yatay_m", "yatay_en_yakinda_irtifa_m",

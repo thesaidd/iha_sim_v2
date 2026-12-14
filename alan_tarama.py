@@ -22,9 +22,18 @@ Uçuş yöntemi (yalnız standart PX4 Offboard + TrajectorySetpoint; özel güd�
   5. Tespit ya da tarama bitişi: hat doğrultusunda çıkış noktasına düz uçulur, Hold (DO_SET_MODE AUTO_LOITER,
      akış mod değişene kadar sürer — qr_pass'te kanıtlı), sonra açık Hold merkezine DO_REPOSITION.
 
+Uzak görev çemberi (2026-12-14, dal gorev-cember): keşife yalnız çember merkezi (enlem/boylam) + yarıçap verilir
+(--merkez-lat/--merkez-lon ya da --senaryo → YALNIZ "gorev" bölümü; gorev_alani.py). Merkez uçağın EKF referansıyla
+(vehicle_local_position ref_lat/ref_lon, PX4 map_projection) NED'e çevrilir. Yön/ilk hat seçimine taşıma (transit)
+yolu da girer (tp.transit_yolu = qr_pass.transit'in planı). Tespitte --cikis us (uzak çemberde kendiliğinden):
+marker kestiriminin --gecis-payi m ötesinden yay + düz bacakla üs yönündeki Hold'a (marker'dan ≥ --ayrilma m,
+kamikaze üs→hedef hattından ≥ --kamikaze-pay m; tp.us_cikisi). Olaylar (--olay-dosya): kesif_cikis, kesif_cember_disi.
+
 Kullanım:
-  source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash
+  source /opt/ros/jazzy/setup.bash && source ~/ros2_ws/install/setup.bash
   python3 alan_tarama.py --yalniz-plan                       # planı yazdır, uçuş yok
+  python3 alan_tarama.py --yalniz-plan --senaryo S.json --ref-lat 47.397971 --ref-lon 8.546164 --baslangic 60 280 \
+      --alt 100 --serit-kamera kalibrasyon/w_nadir_10_sim.json --kenar-px 15 --uzatma 60 --kamikaze-us 200 -950
   python3 alan_tarama.py --done-file F --abort-file G --result R.jsonl
 Çıkış kodu: 0 = tarama bitti (tespit ya da tüm hatlar), 1 = hazırlık hatası, 2 = abort / OFFBOARD kaybı,
             3 = güvenli rota yok / ayrım nedeniyle başlanamadı.
@@ -38,6 +47,7 @@ import sys
 import time
 
 import ayrim as ayrim_mod
+import gorev_alani as ga
 import qr_pass as q
 import tarama_plan as tp
 
@@ -55,9 +65,17 @@ class Yurutucu:
     adim(n, e) → (konum, hız, ivme) setpoint'i. faz: "hat" | "donus" | "cikis" | "hold" (hold = setpoint'i
     çıkış hattı boyunca sürdür, çağıran Hold komutunu verir)."""
 
-    def __init__(self, plan, ayrim=None, koridor_serbest=None, kayit=log, tam_tarama=False):
+    def __init__(self, plan, ayrim=None, koridor_serbest=None, kayit=log, tam_tarama=False, us_cikis=None, olay=None):
         self.plan, self.p = plan, plan.p
         self.tam_tarama = tam_tarama           # True: tespit kaydedilir ama tarama tüm hatlar bitene dek sürer (haritalama)
+        # us_cikis: None = eski çıkış (tespit edilen hat bitirilir → hat doğrultusunda çıkış Hold'u). dict = tespitte
+        # ÜSSE YÖNLÜ ÇIKIŞ (tp.us_cikisi): {"us": (N, E), "ayrilma": m, "gecis_payi": m, "kamikaze": (N, E)|None,
+        # "kamikaze_pay": m, "koridor_yasak": bool}. 2026-12-14, uzak arama çemberi.
+        self.us_cikis = us_cikis
+        self.olay = olay or (lambda faz, aciklama, **ek: None)
+        self.cikis_bilgi = None                 # üsse yönlü çıkış özeti (sonuç dosyasına)
+        self.cember_disi = None                 # tespit sonrası keşifin çemberden ayrıldığı an (faz kesif_cember_disi)
+        self.son_t = 0.0                        # çağıranın saati (olay kayıtları için; ucus() günceller)
         self.ayrim, self.kayit = ayrim, kayit
         self.koridor_serbest = koridor_serbest or (lambda: True)
         self.kalan = list(plan.sira)            # henüz uçulmamış hatlar (plan sırasıyla)
@@ -149,9 +167,74 @@ class Yurutucu:
         if self.tespit is not None:
             return False
         self.tespit = dict(d, hat=self.hat_no, faz=self.faz, ucus_sirasi=len(self.ucuslar))
-        self.kayit(f"TESPİT: {d} — faz {self.faz}; " + ("tam tarama: kalan hatlar uçulacak" if self.tam_tarama
-                                                         else "uçulan hat bitirilip çıkış Hold'una gidilecek"))
+        self.kayit(f"TESPİT: {d} — faz {self.faz}; " + (
+            "tam tarama: kalan hatlar uçulacak" if self.tam_tarama
+            else "üsse yönlü çıkış planlanıyor" if self.us_cikis else "uçulan hat bitirilip çıkış Hold'una gidilecek"))
+        if self.us_cikis and not self.tam_tarama and self.faz in ("hat", "donus"):
+            self._us_cikisi_baslat()
         return True
+
+    def _us_cikisi_baslat(self):
+        """Tespit anında üsse yönlü çıkış: hattaysa marker kestiriminin gecis_payi m ötesine kadar (en çok hat sonuna)
+        düz devam (marker kadrajdan çıksın, gözlem sürsün), sonra yay + düz bacak → P'de Hold (tp.us_cikisi).
+        Dönüşteyse o anki noktadan. Uygun yol yoksa eski çıkış (hat bitirilir) — kaydedilir."""
+        uc = self.us_cikis
+        T = (float(self.tespit["x_kuzey"]), float(self.tespit["y_dogu"]))
+        pr = self.ilkeller[self.i]
+        if self.faz == "hat":
+            il_T = tp.ilkel_ilerleme(pr, *T)[0]
+            il_S = min(pr["uzunluk"], max(self.ilerleme + 1.0, il_T + uc["gecis_payi"]))
+            S = tp.ilkel_nokta(pr, il_S)[:2]
+            on = [tp.hat(pr["a"], S)] if il_S > 1e-6 else []
+            psi = pr["psi"]
+        else:
+            n, e, psi = tp.ilkel_nokta(pr, max(0.0, min(pr["uzunluk"], self.ilerleme)))
+            S, on = (n, e), []
+        c = tp.us_cikisi(self.p, S, psi, T, uc["us"], uc["ayrilma"], uc.get("kamikaze"), uc.get("kamikaze_pay", 150.0),
+                         uc.get("koridor_yasak", True))
+        if c is None:
+            self.kayit("ÜSSE YÖNLÜ ÇIKIŞ YOK (direk/koridor/alan/ayrılma koşulları) — eski çıkış: hat bitirilecek")
+            self.cikis_bilgi = {"mod": "hat", "neden": "üsse yönlü çıkış yolu bulunamadı"}
+            return
+        self.dur_nedeni = "tespit"
+        self.cikis = c
+        if self.faz == "hat":
+            self.ilkeller, self.i = on + c["ilkeller"], 0          # ilerleme aynı hattın başından sürer
+        else:
+            self.ilkeller, self.i, self.ilerleme = c["ilkeller"], 0, 0.0
+        self.faz = "cikis"
+        self.cikis_bilgi = {"mod": "us", "S": [round(S[0], 1), round(S[1], 1)], "P": [round(c["P"][0], 1), round(c["P"][1], 1)],
+                            "M": [round(c["M"][0], 1), round(c["M"][1], 1)], "yol_m": round(c["L"] + tp.uzunluk(on), 1),
+                            "donus": ("sağ" if c["s"] > 0 else "sol"), "donus_deg": round(c["donus_deg"], 1),
+                            "D_m": c["D"], "ayrilma_yolu_plan_m": round(c["ayrilma_yolu_m"] + tp.uzunluk(on), 1),
+                            "direk_m": round(c["direk_m"], 1), "us_yonu_deg": round(c["us_yonu_deg"], 1),
+                            "kamikaze_min_m": None if math.isinf(c["kamikaze_min_m"]) else round(c["kamikaze_min_m"], 1),
+                            "kamikaze_ok": c["kamikaze_ok"], "T_kestirim": [round(T[0], 1), round(T[1], 1)]}
+        self.kayit(f"ÜSSE YÖNLÜ ÇIKIŞ: {'hat ' + format(tp.uzunluk(on) - self.ilerleme, '.0f') + ' m daha, ' if on else ''}"
+                   f"{self.cikis_bilgi['donus']} dönüş {c['donus_deg']:.0f}° (R {self.p.r_donus:.0f}) → düz "
+                   f"{c['ilkeller'][-1]['uzunluk']:.0f} m → Hold ({c['P'][0]:.0f}, {c['P'][1]:.0f}), merkez "
+                   f"({c['M'][0]:.0f}, {c['M'][1]:.0f}); marker kestirimine {uc['ayrilma']:.0f} m'ye plan yolu "
+                   f"{self.cikis_bilgi['ayrilma_yolu_plan_m']:.0f} m; direk ≥ {c['direk_m']:.0f} m"
+                   + ("" if uc.get("kamikaze") is None else f"; kamikaze üs→hedef hattına ≥ {c['kamikaze_min_m']:.0f} m"
+                      + ("" if c["kamikaze_ok"] else f" (< {uc.get('kamikaze_pay', 150.0):.0f} m İSTENEN)")))
+        self.olay("kesif_cikis", f"tespit sonrası üsse yönlü çıkış: Hold ({c['P'][0]:.0f}, {c['P'][1]:.0f}) → merkez "
+                  f"({c['M'][0]:.0f}, {c['M'][1]:.0f})", cikis=self.cikis_bilgi)
+
+    def _cember_disi_denetle(self, n, e):
+        """Tespitten sonra keşif marker kestiriminden ≥ ayrilma m ve arama alanı dışında → bir kez kesif_cember_disi."""
+        if self.tespit is None or self.cember_disi is not None or self.tam_tarama:
+            return
+        T = (float(self.tespit["x_kuzey"]), float(self.tespit["y_dogu"]))
+        ayr = self.us_cikis["ayrilma"] if self.us_cikis else 250.0
+        dT = math.dist((n, e), T)
+        if dT >= ayr and not tp.alan_icinde(self.p, n, e):
+            self.cember_disi = {"konum": [round(n, 1), round(e, 1)], "marker_uzaklik_m": round(dT, 1),
+                                "merkez_uzaklik_m": round(math.dist((n, e), self.p.merkez), 1), "faz": self.faz,
+                                "t": round(self.son_t, 2)}
+            self.kayit(f"ÇEMBER DIŞI: marker kestirimine {dT:.0f} m (≥ {ayr:.0f}), çember merkezine "
+                       f"{self.cember_disi['merkez_uzaklik_m']:.0f} m — faz kesif_cember_disi")
+            self.olay("kesif_cember_disi", f"keşif çemberden ayrıldı: marker kestirimine {dT:.0f} m",
+                      konum=self.cember_disi["konum"], marker_uzaklik_m=self.cember_disi["marker_uzaklik_m"])
 
     # ── her döngü ──
     def adim(self, n, e):
@@ -174,6 +257,7 @@ class Yurutucu:
             dn_["x_son_m"] = round(x, 2)
             dn_["direk_min_m"] = round(min(dn_["direk_min_m"], q.pylon_dist((n, e))), 1)
         self.son_x = x
+        self._cember_disi_denetle(n, e)
         while self.faz != "hold" and self.ilerleme >= self.ilkeller[self.i]["uzunluk"] - 0.5:
             tasma = self.ilerleme - self.ilkeller[self.i]["uzunluk"]
             if self.i + 1 < len(self.ilkeller):
@@ -194,6 +278,32 @@ class Yurutucu:
         if self.faz == "hold":                     # çıkış hattının uzantısında en yakın nokta (akış sürsün)
             il = max(il, tp.ilkel_ilerleme(pr, n, e)[0])
         return tp.ilkel_setpoint(pr, il, self.p.hiz, self.p.irtifa)
+
+
+def olay_yaz(yol, faz, aciklama, kayit=log, **ek):
+    """Görev olay dosyasına (JSONL) faz kaydı — kesif_inis.olay ile aynı biçim (gorev_durum.py okur)."""
+    kayit(f"[faz] {faz}: {aciklama}")
+    if not yol:
+        return
+    with open(yol, "a") as f:
+        f.write(json.dumps({"t": round(time.time(), 3), "faz": faz, "aciklama": aciklama, "kaynak": "alan_tarama", **ek},
+                           ensure_ascii=False, default=str) + "\n")
+
+
+def us_cikis_ayari(args, p, kayit=print):
+    """--cikis: 'hat' eski çıkış; 'us' tespitte üsse yönlü çıkış; 'auto' (varsayılan): üs arama alanının ayrılma
+    mesafesi ötesindeyse 'us', değilse 'hat' (orijin merkezli eski demo → 'hat', davranış aynı). Dönüş: dict | None."""
+    mod = getattr(args, "cikis", "auto") or "auto"
+    us = tuple(getattr(args, "us", None) or (0.0, 0.0))
+    ayr = getattr(args, "ayrilma", 250.0)
+    if mod == "auto":
+        mod = "us" if math.dist(us, p.merkez) >= p.yari + ayr else "hat"
+    if mod != "us" or getattr(args, "tam_tarama", False):
+        return None
+    k = getattr(args, "kamikaze_us", None)
+    return {"us": us, "ayrilma": ayr, "gecis_payi": getattr(args, "gecis_payi", 60.0),
+            "kamikaze": None if k is None else tuple(k), "kamikaze_pay": getattr(args, "kamikaze_pay", 150.0),
+            "koridor_yasak": not getattr(args, "koridor_yok", False)}
 
 
 def tespit_gecerli(d, p, icerik):
@@ -224,8 +334,12 @@ def ucus(node, plan, args, ayr=None, spin=None, saat=time.monotonic, res=None, k
         dg = ayr.diger()
         return dg["tur"] in ("hold", "hareketli") and dg.get("irtifa", 0.0) > 30.0
 
-    yur = Yurutucu(plan, ayr, koridor_serbest, kayit, tam_tarama=getattr(args, "tam_tarama", False))
+    olay_dosya = getattr(args, "olay_dosya", None)
+    yur = Yurutucu(plan, ayr, koridor_serbest, kayit, tam_tarama=getattr(args, "tam_tarama", False),
+                   us_cikis=us_cikis_ayari(args, p, kayit),
+                   olay=lambda faz, aciklama, **ek: olay_yaz(olay_dosya, faz, aciklama, kayit, **ek))
     res["plan"] = plan.ozet()
+    res["cikis_modu"] = "us" if yur.us_cikis else "hat"
     # ── 0. İlk hat canlı denetimi (ayrım / koridor) ──
     c0 = plan.hatlar[plan.sira[0]]
     pr0 = tp.hat_ilkeli(p, c0, plan.g0)
@@ -301,6 +415,7 @@ def ucus(node, plan, args, ayr=None, spin=None, saat=time.monotonic, res=None, k
     islenen = 0
     while yur.faz != "hold":
         spin()
+        yur.son_t = saat() - t_tarama
         if (args.abort_file and os.path.exists(args.abort_file)) or not node.offboard():
             neden = "abort-file" if args.abort_file and os.path.exists(args.abort_file) else f"OFFBOARD kaybı (mod={node.mod_adi()})"
             kayit(f"DURDU: {neden} — setpoint akışı kesildi")
@@ -333,7 +448,12 @@ def ucus(node, plan, args, ayr=None, spin=None, saat=time.monotonic, res=None, k
             ayr.en_kucuk = onceki_ayrim              # genel özet (main) tüm koşunun en küçüğünü yazar
     res.update(tarama_sn=round(saat() - t_tarama, 1), donusler=yur.donusler, ucuslar=yur.ucuslar, ucular_hat=len(yur.ucuslar),
                tespit=yur.tespit, dur_nedeni=yur.dur_nedeni, atlanan={str(k): v for k, v in yur.atlanan.items()},
-               ucmayan_hat=[round(plan.hatlar[j], 1) for j in yur.kalan])
+               ucmayan_hat=[round(plan.hatlar[j], 1) for j in yur.kalan], cikis=yur.cikis_bilgi)
+    if yur.cember_disi is not None:
+        cd = dict(yur.cember_disi)
+        if yur.tespit and yur.tespit.get("tarama_sn") is not None:
+            cd["tespitten_sn"] = round(cd["t"] - yur.tespit["tarama_sn"], 1)
+        res["cember_disi"] = cd
     if iz is not None:
         iz.close()
     # ── 4. Hold (akış mod değişene kadar sürer) ──
@@ -397,13 +517,68 @@ def serit_kameradan(args, kayit=print):
     return W, d
 
 
-def param_olustur(args, kayit=print):
+def gorev_oku(args, kayit=print):
+    """Görev tanımı: --merkez-lat/--merkez-lon ya da --senaryo (YALNIZ "gorev" bölümü; "gercek" asla okunmaz).
+    Senaryodaki yaricap_m, --daire verilmemişse (0) arama yarıçapı olur. Dönüş: (lat, lon, gorev) — lat/lon yoksa
+    (None, None, gorev|None) ve merkez --merkez-n/--merkez-e'dir (eski davranış)."""
+    gorev = ga.senaryo_gorev_oku(args.senaryo) if getattr(args, "senaryo", None) else None
+    if (getattr(args, "merkez_lat", None) is None) != (getattr(args, "merkez_lon", None) is None):
+        raise SystemExit("HATA: --merkez-lat ve --merkez-lon birlikte verilmeli")
+    lat, lon = getattr(args, "merkez_lat", None), getattr(args, "merkez_lon", None)
+    if lat is None and gorev is not None:
+        lat, lon = gorev["lat"], gorev["lon"]
+    if gorev is not None and gorev.get("yaricap_m"):
+        if args.daire <= 0:
+            args.daire = gorev["yaricap_m"]
+        elif abs(args.daire - gorev["yaricap_m"]) > 1e-6:
+            kayit(f"UYARI: --daire {args.daire:g} senaryodaki yaricap_m {gorev['yaricap_m']:g} ile farklı — --daire kullanılıyor")
+    if lat is not None and (args.merkez_n or args.merkez_e):
+        raise SystemExit("HATA: --merkez-n/--merkez-e ile --merkez-lat/--merkez-lon (ya da --senaryo) birlikte verilmez")
+    return lat, lon, gorev
+
+
+def gorev_merkezi(args, lat, lon, gorev, ref=None, kayit=print):
+    """Arama merkezi (uav0 NED) ve kaynağı. lat/lon varsa uçağın EKF referansıyla (ref = vehicle_local_position
+    ref_lat/ref_lon; PX4 map_projection) çevrilir — uçuşta tek yol. Kuru planda ref yoksa --ref-lat/--ref-lon, o da
+    yoksa senaryodaki ned_referansi, o da yoksa merkez_ned (YALNIZ kuru/karşılaştırma) kullanılır."""
+    if lat is None:
+        return (args.merkez_n, args.merkez_e), "ned"
+    kaynak = "enlem/boylam → NED (uçağın EKF referansı)"
+    if ref is None:
+        if getattr(args, "ref_lat", None) is not None and getattr(args, "ref_lon", None) is not None:
+            ref, kaynak = (args.ref_lat, args.ref_lon), "enlem/boylam → NED (--ref-lat/--ref-lon; kuru)"
+        elif gorev is not None and gorev.get("ned_referansi"):
+            ref, kaynak = gorev["ned_referansi"], "enlem/boylam → NED (senaryo ned_referansi; YALNIZ kuru)"
+        elif gorev is not None and gorev.get("merkez_ned"):
+            m = gorev["merkez_ned"]
+            kayit(f"UYARI (kuru): EKF referansı yok → senaryodaki merkez_ned ({m[0]:.1f}, {m[1]:.1f}) kullanıldı; "
+                  "uçuşta merkez daima enlem/boylamdan uçağın referansıyla hesaplanır")
+            return (float(m[0]), float(m[1])), "merkez_ned (YALNIZ kuru)"
+        else:
+            raise SystemExit("HATA: enlem/boylam merkezi için referans yok (kuru planda --ref-lat/--ref-lon verin)")
+    n, e = ga.latlon_to_ne(lat, lon, ref[0], ref[1])
+    kayit(f"GÖREV: merkez ({lat:.7f}, {lon:.7f}), R {args.daire:g} m → NED ({n:.1f}, {e:.1f}) [{kaynak}; ref "
+          f"{ref[0]:.7f}, {ref[1]:.7f}]")
+    if gorev is not None and gorev.get("merkez_ned"):
+        m = gorev["merkez_ned"]
+        kayit(f"  karşılaştırma: senaryo merkez_ned ({m[0]:.1f}, {m[1]:.1f}) → fark {math.dist((n, e), m):.2f} m "
+              "(yalnız bilgi; kullanılmaz)")
+    return (n, e), kaynak
+
+
+def param_olustur(args, kayit=print, merkez=None, transit_maliyet=None):
+    """merkez: (N, E) verilirse --merkez-n/--merkez-e yerine (enlem/boylamdan çevrilmiş merkez). transit_maliyet None:
+    --transit-maliyet bayrağı ya da merkez enlem/boylamdan geldiyse (uzak görev çemberi) açık."""
     W, d = serit_kameradan(args, kayit)
     yari = args.daire if args.daire > 0 else args.kutu / 2
+    if transit_maliyet is None:
+        transit_maliyet = bool(getattr(args, "transit_maliyet", False))
     return tp.Param(psi0=args.yon if args.yon is not None else 0.0, yari=yari, daire=args.daire,
-                    merkez=(args.merkez_n, args.merkez_e), W=W, hat_araligi=d, r_min=args.r_min,
-                    r_donus=args.r_donus, uzatma=args.uzatma, hat_payi=args.hat_payi, donus_payi=args.donus_payi,
-                    hiz=args.speed, irtifa=args.alt, on_mesafe=args.on_mesafe)
+                    merkez=(args.merkez_n, args.merkez_e) if merkez is None else tuple(merkez), W=W, hat_araligi=d,
+                    r_min=args.r_min, r_donus=args.r_donus, uzatma=args.uzatma, hat_payi=args.hat_payi,
+                    donus_payi=args.donus_payi, hiz=args.speed, irtifa=args.alt, on_mesafe=args.on_mesafe,
+                    transit_maliyet=transit_maliyet,
+                    **({} if getattr(args, "alan_siniri", None) is None else {"alan_siniri": args.alan_siniri}))
 
 
 def plan_kur(p, args, baslangic, kayit=print):
@@ -414,7 +589,7 @@ def plan_kur(p, args, baslangic, kayit=print):
     sirali = sira == "cim"
     if p.daire > 0 and args.yon is None and not args.hat_sec and args.ilk_hat is None:
         plan, aday = tp.planla_yon_sec(p, range(0, 180, 15), baslangic, sirali)
-        kayit("  yön adayları (yön: kapsama, toplam m, hata): " + "; ".join(
+        kayit(f"  yön adayları (yön: kapsama, toplam m{' + taşıma' if p.transit_maliyet and baslangic else ''}, hata): " + "; ".join(
             f"{y}°: " + ("—" if k is None else f"%{100 * k:.1f}, {t}") + (f" [{h}]" if h else "") for y, k, t, h in aday))
         return plan
     if p.daire == 0 and p.psi0 not in (0.0, 90.0):
@@ -423,7 +598,7 @@ def plan_kur(p, args, baslangic, kayit=print):
     return tp.planla(p, baslangic, sirali, sec=args.hat_sec, ilk=args.ilk_hat)
 
 
-def plan_yazdir(plan, kayit=print):
+def plan_yazdir(plan, kayit=print, baslangic=None, us_cikis=None):
     p, o = plan.p, plan.ozet()
     kayit(f"PLAN ({o['alan']}): {o['hat_sayisi']} hat (aralık ≤ {p.hat_araligi:.1f} m, W {p.W:.1f} m), yön {p.psi0:.0f}°, "
           f"toplam {o['toplam_m']} m ≈ {o['sure_sn']} sn; geometrik kapsama %{100 * o['geometrik_kapsama']:.1f}, "
@@ -433,9 +608,47 @@ def plan_yazdir(plan, kayit=print):
                                                for k, i in enumerate(plan.sira)))
     gi = plan.giris()
     kayit(f"  giriş: hizalama Hold merkezi ({gi['H'][0]:.0f}, {gi['H'][1]:.0f}), hat başı ({gi['bas'][0]:.0f}, {gi['bas'][1]:.0f})")
+    if baslangic is not None:
+        ty = plan.transit(baslangic)
+        if ty is None:
+            kayit(f"  transit: ({baslangic[0]:.0f}, {baslangic[1]:.0f}) → H: planlanamadı (uçuşta qr_pass.transit reddeder)")
+        else:
+            from lora_yaklasma import ARENA_ENGELLER_UAV0
+            binalar = [g for g in ARENA_ENGELLER_UAV0 if not g[0].startswith("direk")]
+            tepe = max(g[3] for g in binalar)
+            kayit(f"  transit: ({baslangic[0]:.0f}, {baslangic[1]:.0f}) → H {ty['uzunluk']:.0f} m ≈ "
+                  f"{ty['uzunluk'] / p.hiz:.0f} sn, {ty['ara_nokta']} ara nokta "
+                  + " → ".join(f"({a:.0f}, {b:.0f})" for a, b in ty["noktalar"])
+                  + f"; direğe ≥ {ty['direk_m']:.0f} m (denetim ≥ {p.transit_payi:.0f} = 40 + iz payı); binalar dikeyde "
+                  f"ayrık (en yüksek {tepe:.0f} m + 15 < {p.irtifa:.0f} m)" + ("" if tepe + 15 < p.irtifa else " — DEĞİL!"))
+        o["transit_m"] = None if ty is None else round(ty["uzunluk"])
+    if us_cikis is not None:
+        ornek = cikis_ornekleri(plan, us_cikis)
+        for k, c in ornek:
+            kayit(f"  üsse çıkış (marker hat {k + 1}'in çember ortasında): " + (
+                "YOK — eski çıkış" if c is None else
+                f"{'sağ' if c['s'] > 0 else 'sol'} {c['donus_deg']:.0f}° + düz {c['ilkeller'][-1]['uzunluk']:.0f} m, "
+                f"Hold ({c['P'][0]:.0f}, {c['P'][1]:.0f}) → merkez ({c['M'][0]:.0f}, {c['M'][1]:.0f}); marker'dan "
+                f"{us_cikis['ayrilma']:.0f} m'ye {c['ayrilma_yolu_m'] + us_cikis['gecis_payi']:.0f} m ≈ "
+                f"{(c['ayrilma_yolu_m'] + us_cikis['gecis_payi']) / p.hiz:.0f} sn; direk ≥ {c['direk_m']:.0f} m"
+                + ("" if us_cikis.get("kamikaze") is None else f"; kamikaze hattına ≥ {c['kamikaze_min_m']:.0f} m")))
     hata = plan.dogrula()
     kayit("  doğrulama: " + ("uygun" if not hata else "HATA — " + "; ".join(hata)))
     return not hata
+
+
+def cikis_ornekleri(plan, uc):
+    """Kuru plan için: marker her hattın çember ortasında (yanal c, t = 0) tespit edilseydi üsse yönlü çıkış (tp.us_cikisi;
+    çıkış marker'ın gecis_payi m ötesinde başlar). Dönüş: [(uçuş sırası k, çıkış | None)]."""
+    p, out = plan.p, []
+    for k in range(len(plan.sira)):
+        c_, g = plan.hatlar[plan.sira[k]], plan.yon(k)
+        T = p.nokta(0.0, c_)
+        d = p.d(g)
+        S = (T[0] + uc["gecis_payi"] * d[0], T[1] + uc["gecis_payi"] * d[1])
+        out.append((k, tp.us_cikisi(p, S, math.atan2(d[1], d[0]), T, uc["us"], uc["ayrilma"], uc.get("kamikaze"),
+                                    uc.get("kamikaze_pay", 150.0), uc.get("koridor_yasak", True))))
+    return out
 
 
 def arguman():
@@ -443,6 +656,35 @@ def arguman():
     ap.add_argument("--kutu", type=float, default=300.0, help="Kare kutu kenarı [m]")
     ap.add_argument("--merkez-n", type=float, default=0.0)
     ap.add_argument("--merkez-e", type=float, default=0.0)
+    ap.add_argument("--merkez-lat", type=float, default=None,
+                    help="Arama çemberi merkezi enlemi [°] (--merkez-lon ile). NED'e uçağın EKF referansıyla "
+                         "(vehicle_local_position ref_lat/ref_lon, PX4 map_projection) çevrilir — gerçek uçuştaki gibi")
+    ap.add_argument("--merkez-lon", type=float, default=None, help="Arama çemberi merkezi boylamı [°]")
+    ap.add_argument("--senaryo", default=None, metavar="JSON",
+                    help="Senaryo dosyası: YALNIZ 'gorev' bölümü okunur (lat, lon, yaricap_m; merkez_ned yalnız kuru "
+                         "karşılaştırma). 'gercek' bölümü (marker gerçeği) asla okunmaz")
+    ap.add_argument("--ref-lat", type=float, default=None, help="Kuru plan (--yalniz-plan): EKF referans enlemi [°]")
+    ap.add_argument("--ref-lon", type=float, default=None, help="Kuru plan (--yalniz-plan): EKF referans boylamı [°]")
+    ap.add_argument("--alan-siniri", type=float, default=None,
+                    help="Dönüş/Hold alan sınırı yarı kenarı [m] (orijin ve arama merkezi çevresinde iki kutu; vars. 520)")
+    ap.add_argument("--transit-maliyet", action="store_true",
+                    help="Yön/ilk hat seçiminde başlangıçtan hizalama Hold'una taşıma yolunu da say (enlem/boylam "
+                         "merkezde kendiliğinden açık)")
+    ap.add_argument("--cikis", choices=("auto", "hat", "us"), default="auto",
+                    help="Tespit sonrası çıkış. hat: uçulan hat bitirilir, hat doğrultusunda çıkış Hold'u (eski). us: "
+                         "marker'ı --gecis-payi m geçince üsse (--us) dönülür, Hold marker kestiriminden ≥ --ayrilma m "
+                         "ötede, üs yönünde. auto: üs arama alanının --ayrilma m ötesindeyse us, değilse hat")
+    ap.add_argument("--us", type=float, nargs=2, default=(0.0, 0.0), metavar=("N", "E"),
+                    help="Keşif üssü (kalkış noktası), uav0 NED [m]")
+    ap.add_argument("--ayrilma", type=float, default=250.0,
+                    help="Üsse çıkış: çıkış Hold çemberinin marker kestirimine en az uzaklığı; kesif_cember_disi eşiği [m]")
+    ap.add_argument("--gecis-payi", type=float, default=60.0,
+                    help="Üsse çıkış: tespit hattında marker kestiriminin bu kadar ötesine düz devam (kadrajdan çıksın) [m]")
+    ap.add_argument("--kamikaze-us", type=float, nargs=2, default=None, metavar=("N", "E"),
+                    help="Kamikaze üssü, uav0 NED [m] (ör. 200 −950): çıkış yolu/Hold üs → marker kestirimi hattından uzak seçilir")
+    ap.add_argument("--kamikaze-pay", type=float, default=150.0,
+                    help="Çıkış Hold çemberleri ve ayrılma ötesindeki yol – kamikaze üs→hedef hattı en az uzaklık [m]")
+    ap.add_argument("--olay-dosya", default=None, help="Görev olayları JSONL (kesif_cikis, kesif_cember_disi fazları)")
     ap.add_argument("--yon", type=float, default=None,
                     help="Hat yönü [°] (0: K–G hatlar). Kutu: 0 ya da 90 (verilmezse 0). Daire: herhangi; verilmezse "
                          "0–165° (15° adım) arasından kapsaması en iyi, yolu en kısa doğrulanmış plan seçilir")
@@ -507,13 +749,21 @@ def arguman():
 
 def main() -> int:
     args = arguman().parse_args()
-    p = param_olustur(args, print if args.yalniz_plan else log)
+    if args.koridor_yok:
+        # 2026-12-14 k4: --koridor-yok eskiden yalnız hatları etkiliyordu; çembere transit (qr_pass.transit/plan_via)
+        # koridoru yine denetleyip uzak çembere ~1,3 km dolambaç seçti. Koridor tümden kapatılır.
+        q.KORIDOR_AKTIF = False
+    kayit0 = print if args.yalniz_plan else log
+    lat, lon, gorev = gorev_oku(args, kayit0)
     if args.yalniz_plan:
-        plan = plan_kur(p, args, tuple(args.baslangic) if args.baslangic else None)
+        merkez, _ = gorev_merkezi(args, lat, lon, gorev, None, print)
+        p = param_olustur(args, print, merkez=merkez, transit_maliyet=True if lat is not None else None)
+        bas = tuple(args.baslangic) if args.baslangic else None
+        plan = plan_kur(p, args, bas)
         if plan is None:
             print("PLAN YOK: bu parametrelerle uçulabilir hat/sıra bulunamadı")
             return 1
-        return 0 if plan_yazdir(plan) else 1
+        return 0 if plan_yazdir(plan, print, bas, us_cikis_ayari(args, p)) else 1
     for f in (args.done_file, args.abort_file):
         if not f:
             print("--done-file ve --abort-file gerekli (ya da --yalniz-plan)")
@@ -585,6 +835,13 @@ def main() -> int:
         if ps is None or node.mode is None:
             log("HATA: konum / mod alınamadı")
             return 1
+        if lat is not None and not ps.xy_global:
+            log("HATA: EKF global referansı yok (xy_global False) — enlem/boylam merkezi NED'e çevrilemez")
+            return 1
+        merkez, kaynak = gorev_merkezi(args, lat, lon, gorev, (ps.ref_lat, ps.ref_lon) if lat is not None else None, log)
+        p = param_olustur(args, log, merkez=merkez, transit_maliyet=True if lat is not None else None)
+        res["gorev"] = {"merkez_ned": [round(merkez[0], 2), round(merkez[1], 2)], "kaynak": kaynak, "yaricap_m": p.daire,
+                        **({} if lat is None else {"lat": lat, "lon": lon, "ref": [ps.ref_lat, ps.ref_lon]})}
         nav.wait_first(8.0)
         if not node.mode.flag_armed or node.landed or -ps.z < 30 or nav.nav != AUTO_LOITER:
             log(f"HATA: uçak hazır değil (arm={node.mode.flag_armed}, landed={node.landed}, irtifa={-ps.z:.1f}, "
@@ -631,8 +888,9 @@ def main() -> int:
             log("ayrım denetimi: " + (f"uav{args.diger_uav} {dg['tur']}, irtifa {dg.get('irtifa', float('nan')):.0f} m; "
                                       f"eşik 3B {args.min_ayrim:.0f} m" if ayr.goruldu
                                       else f"uav{args.diger_uav} verisi YOK — denetim kapalı (tek araç?)"))
-        plan = plan_kur(p, args, tuple(args.baslangic) if args.baslangic else (node.pos.x, node.pos.y), log)
-        if plan is None or not plan_yazdir(plan, log):
+        bas = tuple(args.baslangic) if args.baslangic else (node.pos.x, node.pos.y)
+        plan = plan_kur(p, args, bas, log)
+        if plan is None or not plan_yazdir(plan, log, bas):
             log("HATA: uygun plan yok")
             res.update(sonuc="plan_yok")
             return 1

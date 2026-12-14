@@ -24,12 +24,24 @@ Gazebo dünya çerçevesi ENU: x = Doğu, y = Kuzey (PX4 NED: N = y, E = x).
   - <gui>: kullanıcı gui.config eklentileri + güneybatıdan, 300 m'den merkeze bakan kamera
 Zemin görseli 500 → 700 m (ızgara ±300 m'yi kapsasın); çarpışma düzlemi zaten sonsuz.
 
+Senaryo dünyası (--senaryo senaryo.json, ../senaryo.py; 2026-12-14): görev arama çemberi + tohumlu rastgele ArUco.
+  - Hedef her zaman ArUco; zemin dokulu (--gercekci ile ortofoto karoları). Marker senaryodaki gz ENU konumu/yaw'ında,
+    poz MODEL düzeyinde (gz model -m arena_aruco_hedef -p doğrudan doğrular), z = senaryo (0,05: ızgara/halka üstü).
+  - Arama halkası çember merkezinde (model pozu = merkez). Eski merkez halkası KALDIRILIR: arama alanı artık orada
+    değil (yanıltıcı görsel ipucu olurdu) ve 60 varlık bütçesi yeni halkaya gider. Merkez diski (uav0 kalkış/iniş
+    noktası) kalır.
+  - Zemin karoları ve ızgara orijin bölgesi (±350 m) + çember (R + 150 m) + kamikaze üssü (±100 m) kutusunu kapsar
+    (350 m karolar, aynı ızgaraya hizalı). Izgara aralığı 100 m (varlık bütçesi; 50 m'de 150'yi aşar).
+  - Doku yolları çıktı dosyasının klasörüne göre GÖRELİ yazılır (gz SDF'nin yanına göre çözer).
+
 Kullanım: python3 make_iha_arena.py   → iha_arena.sdf (aynı klasör), varlık sayıları ekrana
           python3 make_iha_arena.py --zemin dokulu --hedef aruco   → iha_arena_aruco.sdf
+          python3 make_iha_arena.py --senaryo ../senaryo.json --out .senaryo_x.sdf   → senaryo dünyası
 PX4 kaynağı: $PX4_DIR (varsayılan ~/PX4-Autopilot)/Tools/simulation/gz/worlds/default.sdf
 """
 
 import argparse
+import json
 import math
 import os
 import re
@@ -69,6 +81,11 @@ GROUND_SIZE = 700.0
 GROUND_TILES = 2                         # 2×2 → 350 m karo; 2048 px doku ile 17 cm/texel
 GROUND_TEXTURE = os.path.join(HERE, "zemin_doku.png")
 TEXTURE_ABS = False                      # main(): --mutlak-yol
+OUT_DIR = HERE                           # main(): çıktı klasörü (göreli doku yolları buna göre)
+SENARYO_SEMA = "bap-senaryo/1"           # ../senaryo.py SEMA
+SENARYO_ZEMIN_PAYI = 150.0               # çember çevresi doku/ızgara payı [m] (kamera ayak izi ~83×61 m + tarama uzatması)
+SENARYO_US_PAYI = 100.0                  # kamikaze üssü çevresi [m]
+SENARYO_GRID_STEP = 100
 # --gercekci (iha_arena_gercek.sdf, 2026-11-21): ortofoto benzeri 2×2 benzersiz karo (make_zemin_gercek.py),
 # halka/ızgara/merkez diski yok, gerçek uçuş-engeli direkleri (beyaz gövde + kırmızı bant), sönük bina renkleri,
 # 8 km'lik çevre zemini (ufuk), gök mavisi arka plan. Engel konumları/boyutları DEĞİŞMEZ (planlayıcı aynı).
@@ -102,7 +119,7 @@ def cylinder_visual(name, x, y, z, radius, length, rgb):
 
 def tex_uri(path):
     """Doku URI'si: varsayılan göreli (SDF ile aynı klasör), --mutlak-yol ile mutlak."""
-    return path if TEXTURE_ABS else os.path.relpath(path, HERE)
+    return path if TEXTURE_ABS else os.path.relpath(path, OUT_DIR)
 
 
 def textured_plane_visual(name, x, y, z, size, texture):
@@ -124,20 +141,38 @@ def color_plane_visual(name, x, y, z, size, rgb):
             "</material></visual>")
 
 
-def static_model(name, visuals):
-    return (f"<model name='{name}'><static>true</static><link name='link'>"
+def static_model(name, visuals, pose=None):
+    poz = "" if pose is None else "<pose>" + " ".join(f"{v:.6f}" for v in pose) + "</pose>"
+    return (f"<model name='{name}'><static>true</static>{poz}<link name='link'>"
             + "".join(visuals) + "</link></model>")
 
 
-def build(hedef="qr"):
-    models = {}
+def senaryo_kutusu(s):
+    """Senaryo dünyasında zemin karosu/ızgaranın kapsadığı ENU kutusu (x0, x1, y0, y1), 350 m karolara hizalı."""
+    cx, cy = s["dunya"]["cember_enu_gz"]
+    R = s["gorev"]["yaricap_m"] + SENARYO_ZEMIN_PAYI
+    un, ue = s["duzen"]["kamikaze_us_ned"]
+    xs = [-GROUND_SIZE / 2, GROUND_SIZE / 2, cx - R, cx + R, ue - SENARYO_US_PAYI, ue + SENARYO_US_PAYI]
+    ys = [-GROUND_SIZE / 2, GROUND_SIZE / 2, cy - R, cy + R, un - SENARYO_US_PAYI, un + SENARYO_US_PAYI]
+    t = GROUND_SIZE / GROUND_TILES
+    return (math.floor(min(xs) / t) * t, math.ceil(max(xs) / t) * t, math.floor(min(ys) / t) * t, math.ceil(max(ys) / t) * t)
+
+
+def build(hedef="qr", senaryo=None):
+    """{model adı: [görseller]} ve {model adı: poz} (yalnız senaryo modelleri model düzeyinde pozlanır)."""
+    models, poses = {}, {}
     if GERCEKCI:
         models["arena_cevre"] = [color_plane_visual("cevre", 0.0, 0.0, -0.06, 8000.0, GERCEK_CEVRE)]
 
     seg = 2.0 * RING_RADIUS * math.sin(math.pi / RING_SEGMENTS) + 0.2
     if not GERCEKCI:
+        R = RING_RADIUS
+        if senaryo is not None:           # arama halkası çember merkezinde (model pozu), eski merkez halkası yok
+            R = senaryo["gorev"]["yaricap_m"]
+            seg = 2.0 * R * math.sin(math.pi / RING_SEGMENTS) + 0.2
+            poses["arena_halka"] = (*senaryo["dunya"]["cember_enu_gz"], 0.0, 0.0, 0.0, 0.0)
         models["arena_halka"] = [
-            box_visual(f"s{i}", RING_RADIUS * math.cos(a), RING_RADIUS * math.sin(a), 0.03, a + math.pi / 2,
+            box_visual(f"s{i}", R * math.cos(a), R * math.sin(a), 0.03, a + math.pi / 2,
                        seg, 1.2, 0.03, (1.0, 0.45, 0.0))
             for i, a in ((i, 2.0 * math.pi * i / RING_SEGMENTS) for i in range(RING_SEGMENTS))]
 
@@ -153,15 +188,31 @@ def build(hedef="qr"):
     models["arena_direkler"] = pylon_visuals
 
     grid = []
-    for v in ([] if GERCEKCI else range(-GRID_HALF, GRID_HALF + 1, GRID_STEP)):
-        grid.append(box_visual(f"x{v}", v, 0.0, 0.01, 0.0, 0.6, 2.0 * GRID_HALF, 0.02, (0.35, 0.35, 0.38)))
-        grid.append(box_visual(f"y{v}", 0.0, v, 0.012, 0.0, 2.0 * GRID_HALF, 0.6, 0.02, (0.35, 0.35, 0.38)))
+    if senaryo is None:
+        for v in ([] if GERCEKCI else range(-GRID_HALF, GRID_HALF + 1, GRID_STEP)):
+            grid.append(box_visual(f"x{v}", v, 0.0, 0.01, 0.0, 0.6, 2.0 * GRID_HALF, 0.02, (0.35, 0.35, 0.38)))
+            grid.append(box_visual(f"y{v}", 0.0, v, 0.012, 0.0, 2.0 * GRID_HALF, 0.6, 0.02, (0.35, 0.35, 0.38)))
+    elif not GERCEKCI:                    # kutuyu kapsayan ızgara (SENARYO_GRID_STEP katları)
+        x0, x1, y0, y1 = senaryo_kutusu(senaryo)
+        st = SENARYO_GRID_STEP
+        for v in range(math.ceil(x0 / st) * st, int(x1) + 1, st):
+            grid.append(box_visual(f"x{v}", v, 0.5 * (y0 + y1), 0.01, 0.0, 0.6, y1 - y0, 0.02, (0.35, 0.35, 0.38)))
+        for v in range(math.ceil(y0 / st) * st, int(y1) + 1, st):
+            grid.append(box_visual(f"y{v}", 0.5 * (x0 + x1), v, 0.012, 0.0, x1 - x0, 0.6, 0.02, (0.35, 0.35, 0.38)))
     if grid:
         models["arena_izgara"] = grid
 
     models["arena_binalar"] = [box_visual(n, x, y, h / 2, 0.0, sx, sy, h, rgb) for n, x, y, sx, sy, h, rgb in BUILDINGS]
 
-    if hedef == "qr":
+    if senaryo is not None:
+        g = senaryo["gercek"]
+        doku = ARUCO_TEXTURE if g["id"] == 0 else os.path.join(HERE, f"aruco_hedef_id{g['id']}.png")
+        if not os.path.isfile(doku):
+            raise SystemExit(f"ArUco dokusu yok: {doku} (make_aruco_hedef.py --id {g['id']} --out {doku})")
+        x, y, z = g["enu_gz"]
+        models["arena_aruco_hedef"] = [textured_plane_visual("levha", 0.0, 0.0, 0.0, g["levha_m"], doku)]
+        poses["arena_aruco_hedef"] = (x, y, z, 0.0, 0.0, g["yaw_gz_rad"])
+    elif hedef == "qr":
         if not os.path.isfile(QR_TEXTURE):
             raise SystemExit(f"QR dokusu yok: {QR_TEXTURE} (önce make_qr_hedef.py)")
         models["arena_qr_hedef01"] = [textured_plane_visual("levha", *QR_POS, QR_Z, QR_SIZE, QR_TEXTURE)]
@@ -169,12 +220,12 @@ def build(hedef="qr"):
         if not os.path.isfile(ARUCO_TEXTURE):
             raise SystemExit(f"ArUco dokusu yok: {ARUCO_TEXTURE} (önce make_aruco_hedef.py)")
         models["arena_aruco_hedef"] = [textured_plane_visual("levha", *ARUCO_POS, ARUCO_Z, ARUCO_SIZE, ARUCO_TEXTURE)]
-    return models
+    return models, poses
 
 
-def gui_block():
-    cx, cy, cz = CAMERA_POSE
-    tx, ty, tz = CAMERA_TARGET
+def gui_block(camera_pose=CAMERA_POSE, camera_target=CAMERA_TARGET):
+    cx, cy, cz = camera_pose
+    tx, ty, tz = camera_target
     yaw = math.atan2(ty - cy, tx - cx)
     pitch = math.atan2(cz - tz, math.hypot(tx - cx, ty - cy))      # + = aşağı bakış
     floating = ("<gz-gui><property key='resizable' type='bool'>false</property>"
@@ -218,31 +269,52 @@ def gui_block():
         "</gui>"), math.degrees(pitch), math.degrees(yaw)
 
 
-def ground_tiles():
+def ground_tiles(kutu=None):
+    """Zemin karoları. kutu (x0, x1, y0, y1; karo katı) verilirse onu kaplar: karo indeksi özgün 2×2 ızgaranın
+    devamıdır (−350 → 0), --gercekci dokusu (i mod 2, j mod 2) ile tekrarlanır (700 m'de bir dikiş)."""
     t = GROUND_SIZE / GROUND_TILES
     out = []
-    for i in range(GROUND_TILES):
-        for j in range(GROUND_TILES):
+    if kutu is None:
+        ii = jj = range(GROUND_TILES)
+    else:
+        ii = range(round((kutu[0] + GROUND_SIZE / 2) / t), round((kutu[1] + GROUND_SIZE / 2) / t))
+        jj = range(round((kutu[2] + GROUND_SIZE / 2) / t), round((kutu[3] + GROUND_SIZE / 2) / t))
+    for i in ii:
+        for j in jj:
             x, y = -GROUND_SIZE / 2 + (i + 0.5) * t, -GROUND_SIZE / 2 + (j + 0.5) * t
-            tex = os.path.join(HERE, f"zemin_gercek_{i}{j}.jpg") if GERCEKCI else GROUND_TEXTURE
-            out.append(textured_plane_visual(f"zemin_{i}{j}", x, y, 0.0, t, tex))
+            tex = os.path.join(HERE, f"zemin_gercek_{i % 2}{j % 2}.jpg") if GERCEKCI else GROUND_TEXTURE
+            out.append(textured_plane_visual(f"zemin_{i}{j}" if kutu is None else f"zemin_{i}_{j}", x, y, 0.0, t, tex))
     return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--zemin", choices=["duz", "dokulu"], default="duz",
+    ap.add_argument("--zemin", choices=["duz", "dokulu"], default=None,
                     help="duz = özgün gri zemin (iha_arena.sdf); dokulu = çim/toprak dokulu karolar (iha_arena_v2.sdf)")
-    ap.add_argument("--hedef", choices=["qr", "aruco"], default="qr",
+    ap.add_argument("--hedef", choices=["qr", "aruco"], default=None,
                     help="qr = 1 m QR (HEDEF-01); aruco = 2 m DICT_4X4_50 marker (aruco_hedef.png)")
     ap.add_argument("--gercekci", action="store_true",
                     help="ortofoto benzeri zemin + halka/ızgara yok + gök mavisi (iha_arena_gercek.sdf); --zemin dokulu sayılır")
     ap.add_argument("--mutlak-yol", action="store_true", help="doku yollarını mutlak yaz (eski davranış)")
     ap.add_argument("--out", default=None,
                     help="çıktı dosyası (varsayılan: iha_arena.sdf / iha_arena_v2.sdf; --hedef aruco → iha_arena_aruco.sdf)")
+    ap.add_argument("--senaryo", default=None,
+                    help="senaryo JSON'u (../senaryo.py): arama halkası + rastgele ArUco; --out gerekli, zemin dokulu")
     args = ap.parse_args()
-    global TEXTURE_ABS, GERCEKCI, EMISSIVE
+    global TEXTURE_ABS, GERCEKCI, EMISSIVE, OUT_DIR
     TEXTURE_ABS = args.mutlak_yol
+    senaryo = None
+    if args.senaryo:
+        senaryo = json.load(open(args.senaryo, encoding="utf-8"))
+        if senaryo.get("sema") != SENARYO_SEMA:
+            raise SystemExit(f"senaryo şeması {senaryo.get('sema')!r} ≠ {SENARYO_SEMA}")
+        if not args.out:
+            raise SystemExit("--senaryo ile --out gerekli (depodaki dünya dosyalarının üstüne yazılmasın)")
+        if args.hedef == "qr" or args.zemin == "duz":
+            raise SystemExit("--senaryo: hedef her zaman aruco, zemin dokulu (--hedef qr / --zemin duz verilemez)")
+        args.hedef, args.zemin = "aruco", "dokulu"
+    args.zemin = args.zemin or "duz"
+    args.hedef = args.hedef or "qr"
     if args.gercekci:
         GERCEKCI, EMISSIVE = True, 0.06
         args.zemin = "dokulu"
@@ -252,6 +324,7 @@ def main():
         out = args.out or OUT.replace("iha_arena.sdf", "iha_arena_aruco.sdf")
     else:
         out = args.out or (OUT if args.zemin == "duz" else OUT.replace("iha_arena.sdf", "iha_arena_v2.sdf"))
+    OUT_DIR = os.path.dirname(os.path.abspath(out))
     text = open(SRC, encoding="utf-8-sig").read()
     if "<world name=\"default\">" not in text:
         raise SystemExit("default.sdf beklenen <world name=\"default\"> içermiyor")
@@ -267,7 +340,7 @@ def main():
                       if GERCEKCI else [GROUND_TEXTURE]):
             if not os.path.isfile(dosya):
                 raise SystemExit(f"zemin dokusu yok: {dosya} (önce make_zemin_{'gercek' if GERCEKCI else 'doku'}.py)")
-        tiles = ground_tiles()
+        tiles = ground_tiles(senaryo_kutusu(senaryo) if senaryo else None)
         # ground_plane'in tek görseli (çarpışmadan sonraki <visual name="visual"> … </visual>) karolarla değişir
         text, n = re.subn(r"<visual name=\"visual\">.*?</visual>", lambda m: "\n        ".join(tiles), text, count=1, flags=re.S)
         if n != 1:
@@ -281,9 +354,14 @@ def main():
         text, n3 = re.subn(r"(<light name=\"sunUTC\".*?<diffuse>)[^<]*(</diffuse>)", r"\g<1>1.0 0.96 0.88 1\g<2>", text, count=1, flags=re.S)
         if (n1, n2, n3) != (1, 1, 1):
             raise SystemExit(f"sahne/güneş ayarı bulunamadı ({n1},{n2},{n3})")
-    models = build(args.hedef)
-    gui, pitch, yaw = gui_block()
-    extra = "\n    ".join(static_model(name, vis) for name, vis in models.items())
+    models, poses = build(args.hedef, senaryo)
+    if senaryo:   # genel bakış: orijin ile çember arasının güneydoğusundan, ikisini de görecek biçimde
+        cx, cy = senaryo["dunya"]["cember_enu_gz"]
+        mx, my = 0.5 * cx, 0.5 * cy
+        gui, pitch, yaw = gui_block((mx + 300.0, my - 300.0, 350.0), (mx, my, 30.0))
+    else:
+        gui, pitch, yaw = gui_block()
+    extra = "\n    ".join(static_model(name, vis, poses.get(name)) for name, vis in models.items())
     text = text.replace("  </world>", f"    {gui}\n    {extra}\n  </world>", 1)
     open(out, "w", encoding="utf-8").write(text)
 
@@ -296,7 +374,13 @@ def main():
           + (f" + {extra_visuals} ek zemin karosu" if extra_visuals else "") + f" = {total} varlık (sınır 150)")
     if total > 150:
         raise SystemExit("varlık sınırı (150) aşıldı")
-    print(f"kamera: {CAMERA_POSE} → hedef {CAMERA_TARGET}, eğim {pitch:.1f}° aşağı, yön {yaw:.1f}°")
+    if senaryo:
+        g = senaryo["gercek"]
+        print(f"senaryo: halka merkezi ENU {tuple(senaryo['dunya']['cember_enu_gz'])} R {senaryo['gorev']['yaricap_m']:g} m; "
+              f"marker (tohum {g['tohum']}) ENU {tuple(g['enu_gz'])}, yaw_gz {g['yaw_gz_rad']:.4f} rad; "
+              f"zemin/ızgara kutusu ENU {senaryo_kutusu(senaryo)}")
+    else:
+        print(f"kamera: {CAMERA_POSE} → hedef {CAMERA_TARGET}, eğim {pitch:.1f}° aşağı, yön {yaw:.1f}°")
     for label, ang in PYLONS.items():
         print(f"  direk {label}: ({PYLON_DIST*math.cos(math.radians(ang)):+7.1f}, {PYLON_DIST*math.sin(math.radians(ang)):+7.1f})")
 

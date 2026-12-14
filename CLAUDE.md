@@ -194,6 +194,16 @@ Uçak adı **Tulpar** (pusher twin-boom ters-V, yalnız uav0 tarama+tespit; uav1
 ## Görev demosu (2026-11-24, dal `gorev-demo`)
 Tek komut `GOR=1 GPU=1 bash test/gorev_demo_2026-11-24/gorev.sh <çıktı>` (ekransız: `GPU=1 bash …`): keşif Tulpar tarar → bapp tespit + LoRa (duty %1) → keşif `kesif_inis.py` ile KALKTIĞI YERE iner → `kamikaze_izin` → kamikaze `lora_yaklasma --baslat-dosya` ile kalkar, dalar, okur, üsse iner. Fazlar `gorev_durum.py` → `/gorev/durum` (String JSON) + `olaylar.jsonl` + `durum.json`; kancalar `PANEL_CMD`, `TAKIP_CMD`, `KAMERA_PENCERE=0`. g3 tamam (918 s). **Tuzaklar:** PX4 FW yer algılayıcısı Tulpar gövde inişinden sonra Landing/Takeoff arasında gidip geliyor → normal DISARM reddedilir, `kesif_inis` yerde + duruyorsa zorla disarm verir; Tulpar flare + kayma ≈ +74–78 m (Td 80 m geride); uav0 için 14540'ı tutan başka GCS (mavlink_takeoff --watch) kesif_inis sırasında kapalı olmalı (`--watch 20`). Sonuç `test/gorev_demo_2026-11-24/sonuc.md`.
 
+## Keşif — uzak arama çemberi (2026-12-14, dal `gorev-cember`)
+Keşife YALNIZ çember merkezi (enlem/boylam) + R verilir; marker `senaryo.py --tohum N` ile çember içinde tohumlu rastgele
+(`gorev` / `gercek` bölümleri; keşif kodu `gercek`'i okumaz). Tek komut `GOR=1 GPU=1 TOHUM=N bash
+test/kesif_cember_2026-12-14/kesif.sh <çıktı>` (uav1 yerde, uçmaz); tablolar `ozet.py`, figür `iz_ciz.py`; sonuç
+`test/kesif_cember_2026-12-14/ucussonuc.md` (k1b–k5b 5/5, son rapor hatası medyan 0,61 m). **Tuzaklar:** (1) gz ENU ≠ PX4 NED
+(WGS84 / küre, doğu %0,29) → değerlendiricilere `--senaryo` (WGS84); (2) uzak çemberde `alan_tarama --koridor-yok` şart
+(transit de koridoru denetler → `qr_pass.KORIDOR_AKTIF`); (3) görsel koşular arası panel/`gorev_durum` süreçleri kapanmazsa
+DDS kare kaybı (`kesif.sh` başta kapatır; `ozet.py` iletim < %75 koşuyu geçersiz sayar); (4) koşan bash betiğini düzenleme
+(bash dosyayı parça parça okur) — kopyadan çalıştır; (5) açık: tarama dönüşünde direk payı tükenebiliyor (k1b K'ye 40,9 m).
+
 ## Nereden devam edilecek (2026-11-16 13:15)
 **Yerden kalkış senaryosu Aşama 0–3 TAMAMLANDI** (bkz. yukarıdaki bölüm): a1 kalkış arızasının kök nedeni bulundu
 (spawn yaw ≠ 0 → model aerodinamiği), üs (200, −950) / pist 90°'ye taşındı, güvenli durdurma + MIS_TAKEOFF_ALT

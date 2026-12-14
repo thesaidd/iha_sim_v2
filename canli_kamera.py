@@ -9,7 +9,8 @@ Bilgi satırları: /hedef_konum (geolocator JSON: tahmin, σ95, gözlem sayısı
 hedefe yatay hatası da yazılır (yalnız sim değerlendirmesi).
 
 Pencere: OpenCV (WSLg). Tuşlar: q / Esc çıkış, s kareyi PNG kaydet, + / − ölçek.
-Kullanım: python3 canli_kamera.py [--olcek 0.6] [--gercek-ne -60 -60]
+Kullanım: python3 canli_kamera.py [--olcek 0.6] [--gercek-ne -60 -60 | --senaryo senaryo.json]
+--senaryo: gerçek hedef senaryonun "gercek" enlem/boylamı; hata tahminin enlem/boylamından (uav0 ve uav1 için aynı).
 """
 import argparse
 import json
@@ -40,8 +41,15 @@ def main():
     ap.add_argument("--marker-id", type=int, default=0)
     ap.add_argument("--gercek-ne", type=float, nargs=2, default=None, metavar=("N", "E"),
                     help="gerçek hedef (geolocator NED'i ≈ uav0 yerel NED) — yalnız sim")
+    ap.add_argument("--senaryo", default=None, help="senaryo JSON (senaryo.py): gerçek hedef enlem/boylamı — yalnız sim")
     ap.add_argument("--kayit-dizini", default="/tmp/canli_kamera")
     a = ap.parse_args()
+    hedef_mp = None
+    if a.senaryo:
+        import senaryo as sn
+        from bap_geo.geodesy import MapProjection
+        g = sn.oku(a.senaryo)["gercek"]
+        hedef_mp = MapProjection(g["lat"], g["lon"])
     a.goruntu = a.goruntu or f"/uav{a.uav}/camera/image_gs"
     fmu = "/fmu" if a.uav == 0 else "/px4_1/fmu"
     json_konu = "/hedef_konum" if a.uav == 0 else "/bap/uav1/okuma"
@@ -129,7 +137,9 @@ def main():
             if js is not None:
                 s = (f"TAHMIN N {js['x_kuzey']:7.2f}  E {js['y_dogu']:7.2f}   s95 {js.get('s95', float('nan')):.2f} m   "
                      f"n {js.get('n_obs', '?')}")
-                if a.gercek_ne:
+                if hedef_mp is not None and js.get("lat") is not None:
+                    s += f"   HATA {math.hypot(*hedef_mp.project(js['lat'], js['lon'])):.2f} m"
+                elif a.gercek_ne:
                     s += f"   HATA {math.hypot(js['x_kuzey'] - a.gercek_ne[0], js['y_dogu'] - a.gercek_ne[1]):.2f} m"
                 satirlar.append(s)
             satirlar.append(f"uav1'e ulasan LoRa raporu: {n_rapor}")

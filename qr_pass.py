@@ -74,11 +74,14 @@ def seg_clearance(a, b):
     return best
 
 
+KORIDOR_AKTIF = True     # False: doğu kalkış koridoru denetimi kapalı (alan_tarama --koridor-yok; öteki araç uzak üste)
+
+
 def in_corridor(n, e):
     """Doğu kalkış koridoru (uçuş izleri N −15…+17) + pay: 0 < E < 300, |N| < 40. Kalkış Hold'u E ≈ 500'de
     (koridorun ucu); 300 m ötesi arena dışı, oradan geçiş serbest (2026-10-30, 1. denemede kutu sınırsızdı ve
     uçak arenanın içinden 720 m dolaştırıldı)."""
-    return 0.0 < e < 300.0 and abs(n) < 40.0
+    return KORIDOR_AKTIF and 0.0 < e < 300.0 and abs(n) < 40.0
 
 
 def corridor_free(a, b, skip_start):

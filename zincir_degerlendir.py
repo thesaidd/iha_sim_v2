@@ -7,6 +7,8 @@ Hesap (dünya ENU, gz gerçeği): uav1 – hedef 3B ve yatay en yakın mesafe ve
 hedefin (rapor enlem/boylamı) gerçek hedefe yatay uzaklığı (= zincirin konum hatası: geolocator + LoRa kodlaması).
 
 Kullanım: python3 zincir_degerlendir.py <klasör> [--hedef-enu -60 -60] [--dunya gz_worlds/iha_arena_aruco.sdf]
+          python3 zincir_degerlendir.py <klasör> --senaryo senaryo.json   (hedef: senaryonun "gercek" bölümü; gz ENU
+          enu_gz, enlem/boylam gz NavSat ile tutarlı — "ENU metre = NED metre" varsayımı yok)
 """
 import argparse
 import csv
@@ -31,10 +33,18 @@ def main():
     ap.add_argument("--hedef-z", type=float, default=0.02)
     ap.add_argument("--dunya", default=os.path.join(here, "gz_worlds/iha_arena_aruco.sdf"))
     ap.add_argument("--model", default="advanced_plane_1")
+    ap.add_argument("--senaryo", default=None, help="senaryo JSON (senaryo.py); verilirse --hedef-enu/-z yok sayılır")
     a = ap.parse_args()
     K = a.klasor
     w0 = dunya_orijini(a.dunya)
-    T = np.array([a.hedef_enu[0], a.hedef_enu[1], a.hedef_z])
+    if a.senaryo:
+        import senaryo as sn
+        g = sn.oku(a.senaryo)["gercek"]
+        T = np.array(g["enu_gz"], float)
+        lat_t, lon_t = g["lat"], g["lon"]
+    else:
+        T = np.array([a.hedef_enu[0], a.hedef_enu[1], a.hedef_z])
+        lat_t, lon_t = MapProjection(w0[0], w0[1]).reproject(T[1], T[0])
     rows = [r for r in csv.DictReader(open(os.path.join(K, "aruco_log/gercek_poz.csv"))) if r["ad"] == a.model]
     t = np.array([float(r["t_sim"]) for r in rows])
     P = np.array([[float(r["x_e"]), float(r["y_n"]), float(r["z_u"])] for r in rows])
@@ -52,7 +62,6 @@ def main():
     out["durma"] = r.get("durma")
     rap = r.get("rapor")
     if rap:
-        lat_t, lon_t = MapProjection(w0[0], w0[1]).reproject(T[1], T[0])
         n, e = MapProjection(lat_t, lon_t).project(rap["lat"], rap["lon"])
         out["kullanilan_rapor"] = {k: rap[k] for k in ("marker_id", "n_obs", "sigma_n", "sigma_e", "sayac") if k in rap}
         out["rapor_hedef_hatasi_m"] = {"kuzey": round(n, 2), "dogu": round(e, 2), "yatay": round(math.hypot(n, e), 2)}
@@ -80,10 +89,11 @@ def main():
             fn = [(float(x["fused_n"]), float(x["fused_e"])) for x in kr if x.get("fused_n")]
             if fn and os.path.exists(gref):
                 g = json.load(open(gref))
-                lat_t, lon_t = MapProjection(w0[0], w0[1]).reproject(T[1], T[0])
                 tn, te = MapProjection(g["lat"], g["lon"]).project(lat_t, lon_t)
                 ok["kamikaze_kestirim_hatasi_m"] = round(math.hypot(fn[-1][0] - tn, fn[-1][1] - te), 2)
         out["kamikaze_okuma"] = ok
+    if a.senaryo:
+        out["senaryo"] = {"dosya": a.senaryo, "tohum": sn.oku(a.senaryo)["gercek"]["tohum"]}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     json.dump(out, open(os.path.join(K, "zincir_degerlendirme.json"), "w"), ensure_ascii=False, indent=1)
 

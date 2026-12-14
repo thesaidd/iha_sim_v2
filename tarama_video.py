@@ -32,20 +32,31 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--kosu", required=True)
     ap.add_argument("--dunya", default=os.path.join(here, "gz_worlds/iha_arena_aruco.sdf"))
-    ap.add_argument("--daire", type=float, default=100.0)
+    ap.add_argument("--daire", type=float, default=None, help="varsayılan senaryo yarıçapı ya da 100")
+    ap.add_argument("--merkez", type=float, nargs=2, default=None, metavar=("N", "E"), help="varsayılan senaryo merkezi ya da 0 0")
+    ap.add_argument("--senaryo", default=None, help="senaryo JSON (senaryo.py): gerçek hedef + arama dairesi; gz pozu WGS84 (NavSat) dönüşümüyle")
     ap.add_argument("--hedef-enu", type=float, nargs=2, default=(-60.0, -60.0))
     ap.add_argument("--kenar-px", type=float, default=15.0)
     ap.add_argument("--fps", type=float, default=8.0)
     ap.add_argument("--on-pay", type=float, default=20.0, help="taramadan önce / sonra eklenen süre [s]")
     a = ap.parse_args()
+    S = None
+    if a.senaryo:                 # senaryo: hedef/merkez/daire oradan (açıkça verilenler korunur)
+        import senaryo as sn
+        S = sn.oku(a.senaryo)
+    a.daire = a.daire if a.daire is not None else (S["gorev"]["yaricap_m"] if S else 100.0)
+    M = tuple(a.merkez) if a.merkez is not None else (tuple(S["gorev"]["merkez_ned"]) if S else (0.0, 0.0))
     K, L = os.path.join(a.kosu, "kareler"), os.path.join(a.kosu, "aruco_log")
     ref = json.load(open(os.path.join(L, "geo_ref.json")))
     ref = (ref["lat"], ref["lon"], ref["alt"])
     w0 = dunya_orijini(a.dunya)
-    gercek = Gercek(oku_csv(os.path.join(L, "gercek_poz.csv")), gz_ad(0), w0, ref)
+    gercek = Gercek(oku_csv(os.path.join(L, "gercek_poz.csv")), gz_ad(0), w0, ref, "wgs84" if S else "naif")
     kam = kg.Kamera.json_oku(os.path.join(L, "kamera.json"))
     zd = zemin_d(w0, ref)
-    lat, lon = MapProjection(w0[0], w0[1]).reproject(a.hedef_enu[1], a.hedef_enu[0])
+    if S:
+        lat, lon = S["gercek"]["lat"], S["gercek"]["lon"]
+    else:
+        lat, lon = MapProjection(w0[0], w0[1]).reproject(a.hedef_enu[1], a.hedef_enu[0])
     hedef = np.array(MapProjection(ref[0], ref[1]).project(lat, lon))
     t0, t1 = tarama_penceresi(os.path.join(a.kosu, "tarama.log"), os.path.join(L, "saat.csv"))
     t0, t1 = t0 - a.on_pay, t1 + a.on_pay
@@ -56,11 +67,11 @@ def main():
 
     def hp(ne):
         ne = np.asarray(ne, float)
-        return np.stack([(ne[..., 1] + ext) / g, (ext - ne[..., 0]) / g], -1)
+        return np.stack([(ne[..., 1] - M[1] + ext) / g, (ext - (ne[..., 0] - M[0])) / g], -1)
 
     taban = np.full((S, S, 3), 245, np.uint8)
     th = np.linspace(0, 2 * math.pi, 361)
-    cv2.polylines(taban, [hp(np.stack([R * np.cos(th), R * np.sin(th)], -1)).astype(np.int32)], True, (60, 60, 60), 2)
+    cv2.polylines(taban, [hp(np.stack([M[0] + R * np.cos(th), M[1] + R * np.sin(th)], -1)).astype(np.int32)], True, (60, 60, 60), 2)
     for v in range(-300, 301, 50):
         x = int(hp([0, v])[0])
         y = int(hp([v, 0])[1])
@@ -113,7 +124,7 @@ def main():
         mavi = kaps.astype(bool)
         harita[mavi] = (0.55 * harita[mavi] + 0.45 * np.array([230, 150, 60])).astype(np.uint8)
         harita[alan & ~mavi] = (0.8 * harita[alan & ~mavi] + 0.2 * np.array([80, 80, 230])).astype(np.uint8)
-        cv2.polylines(harita, [hp(np.stack([R * np.cos(th), R * np.sin(th)], -1)).astype(np.int32)], True, (60, 60, 60), 2)
+        cv2.polylines(harita, [hp(np.stack([M[0] + R * np.cos(th), M[1] + R * np.sin(th)], -1)).astype(np.int32)], True, (60, 60, 60), 2)
         iz.append(hp(c[:2]))
         if len(iz) > 1:
             cv2.polylines(harita, [np.array(iz, np.int32)], False, (0, 120, 255), 2)

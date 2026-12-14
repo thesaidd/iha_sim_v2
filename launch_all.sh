@@ -65,6 +65,11 @@
 #                              Alt düğmeler GERCEKCI=1'de varsayılan 1; tek tek 0 verilebilir ya da GERCEKCI olmadan açılabilir.
 #                              Model kopyaları /tmp/iha_gercekci/ (kaynak modellere dokunulmaz). bapp raporlanan σ'sı için
 #                              sim bias σ'ları VERİLMEZ (bapp gerçek uçak varsayılanları; yalnız --heading-beta0-deg).
+#   SENARYO=senaryo.json (CAM=W10 ARUCO=1 ile) → görev senaryosu dünyası (2026-12-14): `python3 senaryo.py --tohum N
+#                              --out senaryo.json` ile üretilen arama çemberi (halka) + çember içinde tohumlu rastgele
+#                              ArUco; dünya gz_worlds/.senaryo_<ad>.sdf'ye üretilir (make_iha_arena.py --senaryo). Zemin
+#                              dokulu (WORLD=iha_arena_gercek → ortofoto). Verilmezse davranış AYNI. Keşife yalnız
+#                              senaryonun "gorev" bölümü verilmeli; "gercek" bölümü yalnız değerlendirme içindir.
 #   GPU=1 ./launch_all.sh    → WSLg'de Windows GPU'su (Mesa D3D12; GPU_ADI=NVIDIA|AMD); varsayılan yazılım render.
 #   Birleştirilebilir:  GUI=1 VIZ=1 WORLD=iha_arena ./launch_all.sh
 #   ./launch_all.sh stop     → hepsini durdur
@@ -309,6 +314,26 @@ if [[ -n $WORLD && $WORLD != default ]]; then
     export PX4_GZ_NO_FOLLOW=1   # px4-rc.gzsim pencere kamerasını uçağa kilitlemesin
 else
     WORLD_FILE=$PX4_GZ_WORLDS/default.sdf
+fi
+# SENARYO=<senaryo.json> (senaryo.py, 2026-12-14): arama çemberi + tohumlu ArUco dünyası üretilir ve O kullanılır
+# (gz_worlds/.senaryo_<json adı>.sdf, git'e girmez; doku yolları göreli). WORLD=iha_arena_gercek → ortofoto zemin
+# (--gercekci); başka WORLD yok sayılır. Dünya adı "default" kalır. SENARYO verilmezse davranış AYNI.
+if [[ -n ${SENARYO:-} ]]; then
+    if [[ ! -f $SENARYO ]]; then
+        echo "HATA: senaryo dosyası yok: $SENARYO"
+        exit 1
+    fi
+    [[ $CAM != W10 ]] && echo "  UYARI: SENARYO ArUco hedefli dünya üretir; ArUco tespiti için CAM=W10 gerekir (CAM=${CAM:-yok})"
+    sn_args=""
+    [[ ${WORLD:-} == iha_arena_gercek ]] && sn_args="--gercekci"
+    WORLD_FILE=$ARENA_WORLDS/.senaryo_$(basename "$SENARYO" .json).sdf
+    if ! python3 "$ARENA_WORLDS/make_iha_arena.py" --senaryo "$SENARYO" $sn_args --out "$WORLD_FILE" > /tmp/senaryo_dunya.log 2>&1; then
+        echo "HATA: senaryo dünyası üretilemedi (/tmp/senaryo_dunya.log)"
+        exit 1
+    fi
+    export GZ_SIM_RESOURCE_PATH=$GZ_SIM_RESOURCE_PATH:$ARENA_WORLDS
+    export PX4_GZ_NO_FOLLOW=1
+    echo "Senaryo: $SENARYO${sn_args:+ ($sn_args)} → $WORLD_FILE"
 fi
 # GERCEKCI_RUZGAR: dünyaya sabit rüzgâr (<wind>; gz LiftDrag/AdvancedLiftDrag bağıl hava hızını buna göre hesaplar).
 # Kopya aynı klasörde (dokular göreli yolla bulunsun), gizli dosya; kaynak dünya değişmez.
