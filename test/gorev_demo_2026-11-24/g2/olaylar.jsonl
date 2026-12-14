@@ -1,0 +1,3 @@
+{"t": 1795543668.849510422, "faz": "hazirlik", "aciklama": "simülasyon hazır: keşif (Tulpar, uav0) orijinde, kamikaze (uav1) üste (N 200, E −950) yerde", "kaynak": "gorev.sh"}
+{"t": 1795543668.854847517, "faz": "kesif_kalkis", "aciklama": "keşif İHA el fırlatma → 100 m", "kaynak": "gorev.sh"}
+{"t": 1795543998.767820408, "faz": "hata", "aciklama": "keşif İHA 100 m Hold'a çıkmadı (kalkis0.log)", "kaynak": "gorev.sh"}

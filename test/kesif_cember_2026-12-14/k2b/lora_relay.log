@@ -1,0 +1,24 @@
+23:59:10  lora_relay (paket) hazır: /bap/hedef_rapor → /bap/hedef_rapor_role | SF7 BW125 kHz CR4/5 → 24+4 B için ToA 66.8 ms | duty %1 | kayıp %3
+00:03:00  istatistik: {"alinan": 1, "gonderilen": 1, "kayip": 0, "ezilen_mesgul": 0, "gecikme_ort_ms": 75.92, "gecikme_min_ms": 75.92, "gecikme_maks_ms": 75.92}
+00:03:10  istatistik: {"alinan": 11, "gonderilen": 2, "kayip": 0, "ezilen_mesgul": 8, "gecikme_ort_ms": 75.17, "gecikme_min_ms": 74.41, "gecikme_maks_ms": 75.92}
+00:03:20  istatistik: {"alinan": 21, "gonderilen": 3, "kayip": 0, "ezilen_mesgul": 17, "gecikme_ort_ms": 75.09, "gecikme_min_ms": 74.41, "gecikme_maks_ms": 75.92}
+00:03:30  istatistik: {"alinan": 31, "gonderilen": 5, "kayip": 0, "ezilen_mesgul": 25, "gecikme_ort_ms": 74.0, "gecikme_min_ms": 71.66, "gecikme_maks_ms": 75.92}
+00:03:40  istatistik: {"alinan": 41, "gonderilen": 6, "kayip": 0, "ezilen_mesgul": 34, "gecikme_ort_ms": 75.0, "gecikme_min_ms": 71.66, "gecikme_maks_ms": 80.01}
+00:03:50  istatistik: {"alinan": 51, "gonderilen": 8, "kayip": 0, "ezilen_mesgul": 42, "gecikme_ort_ms": 75.95, "gecikme_min_ms": 71.66, "gecikme_maks_ms": 80.01}
+00:04:00  istatistik: {"alinan": 61, "gonderilen": 9, "kayip": 0, "ezilen_mesgul": 51, "gecikme_ort_ms": 75.78, "gecikme_min_ms": 71.66, "gecikme_maks_ms": 80.01}
+00:04:10  istatistik: {"alinan": 71, "gonderilen": 11, "kayip": 0, "ezilen_mesgul": 59, "gecikme_ort_ms": 76.02, "gecikme_min_ms": 71.66, "gecikme_maks_ms": 80.01}
+00:04:20  istatistik: {"alinan": 81, "gonderilen": 12, "kayip": 0, "ezilen_mesgul": 68, "gecikme_ort_ms": 76.45, "gecikme_min_ms": 71.66, "gecikme_maks_ms": 81.1}
+00:04:30  istatistik: {"alinan": 91, "gonderilen": 14, "kayip": 0, "ezilen_mesgul": 76, "gecikme_ort_ms": 76.27, "gecikme_min_ms": 71.66, "gecikme_maks_ms": 81.1}
+00:04:40  istatistik: {"alinan": 101, "gonderilen": 15, "kayip": 0, "ezilen_mesgul": 85, "gecikme_ort_ms": 76.04, "gecikme_min_ms": 71.66, "gecikme_maks_ms": 81.1}
+00:04:50  istatistik: {"alinan": 111, "gonderilen": 17, "kayip": 0, "ezilen_mesgul": 93, "gecikme_ort_ms": 75.42, "gecikme_min_ms": 70.43, "gecikme_maks_ms": 81.1}
+00:05:00  istatistik: {"alinan": 121, "gonderilen": 18, "kayip": 0, "ezilen_mesgul": 102, "gecikme_ort_ms": 75.55, "gecikme_min_ms": 70.43, "gecikme_maks_ms": 81.1}
+00:05:10  istatistik: {"alinan": 131, "gonderilen": 20, "kayip": 0, "ezilen_mesgul": 110, "gecikme_ort_ms": 75.37, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}
+00:05:20  istatistik: {"alinan": 141, "gonderilen": 21, "kayip": 0, "ezilen_mesgul": 119, "gecikme_ort_ms": 75.35, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}
+00:05:30  istatistik: {"alinan": 151, "gonderilen": 23, "kayip": 0, "ezilen_mesgul": 127, "gecikme_ort_ms": 75.67, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}
+00:05:40  istatistik: {"alinan": 161, "gonderilen": 24, "kayip": 0, "ezilen_mesgul": 136, "gecikme_ort_ms": 75.78, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}
+00:05:50  istatistik: {"alinan": 171, "gonderilen": 26, "kayip": 0, "ezilen_mesgul": 144, "gecikme_ort_ms": 75.66, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}
+00:06:00  istatistik: {"alinan": 181, "gonderilen": 27, "kayip": 0, "ezilen_mesgul": 153, "gecikme_ort_ms": 75.82, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}
+00:06:10  istatistik: {"alinan": 191, "gonderilen": 29, "kayip": 0, "ezilen_mesgul": 161, "gecikme_ort_ms": 75.6, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}
+00:06:20  istatistik: {"alinan": 201, "gonderilen": 30, "kayip": 0, "ezilen_mesgul": 170, "gecikme_ort_ms": 75.51, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}
+00:06:30  istatistik: {"alinan": 211, "gonderilen": 32, "kayip": 0, "ezilen_mesgul": 178, "gecikme_ort_ms": 75.71, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}
+00:06:40  istatistik: {"alinan": 221, "gonderilen": 33, "kayip": 0, "ezilen_mesgul": 187, "gecikme_ort_ms": 75.63, "gecikme_min_ms": 70.29, "gecikme_maks_ms": 81.1}

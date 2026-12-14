@@ -1,0 +1,28 @@
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="tulpar"]/link[@name="base_link"]/sensor[@name="imu_sensor"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_tulpar/W10/tulpar/model.sdf:L117]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="tulpar"]/link[@name="base_link"]/sensor[@name="air_pressure_sensor"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_tulpar/W10/tulpar/model.sdf:L176]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="tulpar"]/link[@name="base_link"]/sensor[@name="magnetometer_sensor"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_tulpar/W10/tulpar/model.sdf:L189]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="tulpar"]/link[@name="base_link"]/sensor[@name="navsat_sensor"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_tulpar/W10/tulpar/model.sdf:L215]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="tulpar"]/link[@name="airspeed_link"]/sensor[@name="air_speed"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_tulpar/W10/tulpar/model.sdf:L261]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="advanced_plane"]/link[@name="base_link"]/sensor[@name="imu_sensor"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_cam_hw/W_nadir_10/advanced_plane/model.sdf:L55]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="advanced_plane"]/link[@name="base_link"]/sensor[@name="air_pressure_sensor"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_cam_hw/W_nadir_10/advanced_plane/model.sdf:L114]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="advanced_plane"]/link[@name="base_link"]/sensor[@name="magnetometer_sensor"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_cam_hw/W_nadir_10/advanced_plane/model.sdf:L185]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="advanced_plane"]/link[@name="base_link"]/sensor[@name="navsat_sensor"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_cam_hw/W_nadir_10/advanced_plane/model.sdf:L211]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="advanced_plane"]/link[@name="lidar_sensor_link"]/sensor[@name="lidar"]/gz_frame_id:/home/bap/sim/iha_sim_v2/gz_models_cam_hw/W_nadir_10/advanced_plane/model.sdf:L493]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+terminate called after throwing an instance of 'zmq::error_t'
+  what():  Interrupted system call
+Stack trace (most recent call last) in thread 63020:
+#13   Object "[0xffffffffffffffff]", at 0xffffffffffffffff, in 
+#12   Object "/lib/x86_64-linux-gnu/libc.so.6", at 0x77908c929e8b, in 
+#11   Object "/lib/x86_64-linux-gnu/libc.so.6", at 0x77908c89cb63, in 
+#10   Object "/lib/x86_64-linux-gnu/libstdc++.so.6", at 0x779087cecdb3, in 
+#9    Object "/lib/x86_64-linux-gnu/libgz-transport13.so.13", at 0x77908736bef7, in gz::transport::v13::NodeShared::RunReceptionTask()
+#8    Object "/lib/x86_64-linux-gnu/libgz-transport13.so.13", at 0x779087345d7b, in 
+#7    Object "/lib/x86_64-linux-gnu/libgz-transport13.so.13", at 0x7790873485b2, in 
+#6    Object "/lib/x86_64-linux-gnu/libstdc++.so.6", at 0x779087cbb390, in __cxa_throw
+#5    Object "/lib/x86_64-linux-gnu/libstdc++.so.6", at 0x779087ca5a54, in std::terminate()
+#4    Object "/lib/x86_64-linux-gnu/libstdc++.so.6", at 0x779087cbb0d9, in 
+#3    Object "/lib/x86_64-linux-gnu/libstdc++.so.6", at 0x779087ca5ff4, in 
+#2    Object "/lib/x86_64-linux-gnu/libc.so.6", at 0x77908c8288fe, in abort
+#1    Object "/lib/x86_64-linux-gnu/libc.so.6", at 0x77908c84527d, in gsignal
+#0    Object "/lib/x86_64-linux-gnu/libc.so.6", at 0x77908c89ebec, in pthread_kill
+Aborted (Signal sent by tkill() 63003 1000)

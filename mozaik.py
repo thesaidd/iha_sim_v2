@@ -38,23 +38,33 @@ def main():
     ap.add_argument("--dunya", default=os.path.join(here, "gz_worlds/iha_arena_aruco.sdf"))
     ap.add_argument("--model", default=gz_ad(0))
     ap.add_argument("--t-body-cam", type=float, nargs=3, default=kamera_kol_frd(0))
-    ap.add_argument("--daire", type=float, default=100.0)
-    ap.add_argument("--merkez", type=float, nargs=2, default=(0.0, 0.0))
+    ap.add_argument("--daire", type=float, default=None, help="varsayılan senaryo yarıçapı ya da 100")
+    ap.add_argument("--merkez", type=float, nargs=2, default=None, help="N E; varsayılan senaryo merkezi ya da 0 0")
+    ap.add_argument("--senaryo", default=None, help="senaryo JSON (senaryo.py): gerçek hedef + arama dairesi; gz pozu WGS84 (NavSat) dönüşümüyle")
     ap.add_argument("--hedef-enu", type=float, nargs=2, default=(-60.0, -60.0))
     ap.add_argument("--gsd", type=float, default=0.10, help="mozaik çözünürlüğü [m/px]")
     ap.add_argument("--max-roll", type=float, default=8.0, help="bundan çok yatık kareler mozaiğe girmez [°]")
     ap.add_argument("--cift", type=int, default=6, help="komşu geçiş çifti başına sınanan kare çifti")
     ap.add_argument("--cikis", required=True)
     a = ap.parse_args()
+    S = None
+    if a.senaryo:                 # senaryo: hedef/merkez/daire oradan (açıkça verilenler korunur)
+        import senaryo as sn
+        S = sn.oku(a.senaryo)
+    a.daire = a.daire if a.daire is not None else (S["gorev"]["yaricap_m"] if S else 100.0)
+    a.merkez = tuple(a.merkez) if a.merkez is not None else (tuple(S["gorev"]["merkez_ned"]) if S else (0.0, 0.0))
     os.makedirs(a.cikis, exist_ok=True)
 
     ref = json.load(open(os.path.join(a.log, "geo_ref.json")))
     ref = (ref["lat"], ref["lon"], ref["alt"])
     w0 = dunya_orijini(a.dunya)
-    gercek = Gercek(oku_csv(os.path.join(a.log, "gercek_poz.csv")), a.model, w0, ref)
+    gercek = Gercek(oku_csv(os.path.join(a.log, "gercek_poz.csv")), a.model, w0, ref, "wgs84" if S else "naif")
     kam = kg.Kamera.json_oku(os.path.join(a.log, "kamera.json"))
     zd = zemin_d(w0, ref)
-    lat, lon = MapProjection(w0[0], w0[1]).reproject(a.hedef_enu[1], a.hedef_enu[0])
+    if S:
+        lat, lon = S["gercek"]["lat"], S["gercek"]["lon"]
+    else:
+        lat, lon = MapProjection(w0[0], w0[1]).reproject(a.hedef_enu[1], a.hedef_enu[0])
     hedef = np.array(MapProjection(ref[0], ref[1]).project(lat, lon))
     pen = tarama_penceresi(a.tarama_log, os.path.join(a.log, "saat.csv")) if a.tarama_log else (-math.inf, math.inf)
     tbc = np.array(a.t_body_cam)

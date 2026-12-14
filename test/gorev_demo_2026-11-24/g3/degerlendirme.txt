@@ -1,0 +1,124 @@
+{
+ "klasor": "/home/bap/sim/iha_sim_v2/test/gorev_demo_2026-11-24/g3",
+ "durum": "TAMAM",
+ "faz_sn": {
+  "hazirlik": 0.0,
+  "kesif_kalkis": 0.0,
+  "tarama": 58.0,
+  "tespit": 289.2,
+  "rapor_gonderildi": 289.7,
+  "kesif_donus": 330.4,
+  "kesif_inis": 498.6,
+  "kesif_disarm": 550.3,
+  "kamikaze_kalkis": 551.2,
+  "yaklasma": 565.2,
+  "dalis": 622.2,
+  "okuma": 640.7,
+  "tirmanis": 644.7,
+  "kamikaze_donus": 681.7,
+  "kamikaze_inis": 822.7,
+  "kamikaze_disarm": 914.2,
+  "tamam": 918.3
+ },
+ "toplam_sn": 918.3,
+ "rapor": {
+  "n": 596,
+  "son_hata_m": 1.23,
+  "son_s95_m": 1.817,
+  "son_n_obs": 18,
+  "s95_icinde_oran": 1.0
+ },
+ "tespitli_kare": 18,
+ "kesif_inis_gercek": {
+  "kalkis_enu": [
+   -0.0,
+   -0.0,
+   0.02
+  ],
+  "son_enu": [
+   5.07,
+   -4.04,
+   0.02
+  ],
+  "kalkis_noktasina_yatay_m": 6.5,
+  "son_roll_deg": 0.0,
+  "son_pitch_deg": 0.0,
+  "devrildi": false
+ },
+ "kesif_inis_px4": {
+  "sonuc": "indi",
+  "inis_yonu": 300.0,
+  "boyuna_m": 73.6,
+  "yanal_m": -1.0,
+  "kalkis_noktasina_m": 6.4,
+  "disarm_sn": 10.1,
+  "gorevden_sn": 182.5
+ },
+ "kamikaze": {
+  "en_yakin_3b_m": 13.92,
+  "en_yakin_yatay_m": 0.7,
+  "yatay_en_yakinda_irtifa_m": 13.9,
+  "sonuc": "indi",
+  "durma": {
+   "3b_m": 19.91,
+   "yatay_m": 13.23,
+   "irtifa_m": 14.89,
+   "s_m": -13.2,
+   "x_m": 0.02
+  },
+  "rapor_hedef_hatasi_m": {
+   "kuzey": -0.52,
+   "dogu": -1.12,
+   "yatay": 1.24
+  },
+  "plan_hedefi_hatasi_m": 1.25,
+  "okuma": {
+   "n": 20,
+   "ilk": {
+    "t_sim": 544.8000000000001,
+    "mesafe_3b_m": 67.9,
+    "irtifa_m": 21.5,
+    "kenar_px": 16.07,
+    "id": "ARUCO-0",
+    "kestirim_hedef_farki_m": 0.98,
+    "n_obs": 1
+   },
+   "son": {
+    "t_sim": 547.9000000000001,
+    "mesafe_3b_m": 25.9,
+    "irtifa_m": 15.9,
+    "kenar_px": 81.46,
+    "id": "ARUCO-0",
+    "kestirim_hedef_farki_m": 1.12,
+    "n_obs": 20
+   }
+  },
+  "inis_px4": {
+   "boyuna_m": 56.3,
+   "yanal_m": -0.1,
+   "ustten_m": 6.2,
+   "disarm_sn": 2.3
+  },
+  "inis_gercek": {
+   "kalkis_enu": [
+    -950.0,
+    200.0,
+    0.12
+   ],
+   "son_enu": [
+    -943.69,
+    200.12,
+    0.12
+   ],
+   "kalkis_noktasina_yatay_m": 6.3,
+   "son_roll_deg": -0.0,
+   "son_pitch_deg": -0.0
+  }
+ },
+ "rtf": {
+  "n": 168,
+  "ort": 0.874,
+  "p05": 0.844,
+  "min": 0.761
+ }
+}

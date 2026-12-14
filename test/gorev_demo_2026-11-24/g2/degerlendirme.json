@@ -1,0 +1,50 @@
+{
+ "klasor": "/home/bap/sim/iha_sim_v2/test/gorev_demo_2026-11-24/g2",
+ "durum": "KALKIS YOK",
+ "faz_sn": {
+  "hazirlik": 0.0,
+  "kesif_kalkis": 0.0,
+  "hata": 329.9
+ },
+ "toplam_sn": 329.9,
+ "tespitli_kare": 0,
+ "kesif_inis_gercek": {
+  "kalkis_enu": [
+   -0.0,
+   -0.0,
+   0.02
+  ],
+  "son_enu": [
+   -0.0,
+   -0.0,
+   0.02
+  ],
+  "kalkis_noktasina_yatay_m": 0.0,
+  "son_roll_deg": 0.0,
+  "son_pitch_deg": 0.0,
+  "devrildi": false
+ },
+ "kamikaze": {
+  "inis_gercek": {
+   "kalkis_enu": [
+    -950.0,
+    200.0,
+    0.12
+   ],
+   "son_enu": [
+    -950.0,
+    200.0,
+    0.12
+   ],
+   "kalkis_noktasina_yatay_m": 0.0,
+   "son_roll_deg": -0.0,
+   "son_pitch_deg": 0.0
+  }
+ },
+ "rtf": {
+  "n": 2,
+  "ort": 0.865,
+  "p05": 0.855,
+  "min": 0.854
+ }
+}

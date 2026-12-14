@@ -6,6 +6,9 @@ Girdi (--log dizini; aruco_geolocator --log + gz_gercek_poz.py çıktıları):
   kareler.csv, rapor.csv, kamera.json, geo_ref.json, gercek_poz.csv
 Gerçek hedef: dünya ENU (--hedef-enu, varsayılan −60 −60; z = --hedef-z) → enlem/boylam (dünya
 spherical_coordinates, --dunya SDF'inden) → geolocator NED'i (geo_ref = uav0 EKF origin).
+--senaryo JSON (senaryo.py): hedef enlem/boylam/z/yaw/boyut senaryonun "gercek" bölümünden, gz gerçek pozu
+WGS84 teğet düzlemle (gz NavSat ile aynı) çevrilir. Eski (naif) dönüşüm ENU metresini PX4 NED metresi sayar:
+PX4 küresi ↔ WGS84 ölçek farkı doğuda %0,29 → (−60, −60)'ta ~0,18 m, 500 m'de ~1,5 m yapay fark (--gz-donusum).
 
 Hata ayrıştırması (kare başına):
   - tahmin hatası: ray-cast / PnP / füzyon − gerçek (yatay, m),
@@ -63,17 +66,21 @@ def dunya_orijini(sdf):
 
 
 class Gercek:
-    """gercek_poz.csv → sim zamanında enterpolasyonlu NED/FRD poz (geolocator NED'inde)."""
+    """gercek_poz.csv → sim zamanında enterpolasyonlu NED/FRD poz (geolocator NED'inde).
+    donusum: "naif" (eski: ENU metre → PX4 map_projection ters, ölçek farkı yok sayılır) | "wgs84" (gz NavSat ile aynı
+    teğet düzlem → enlem/boylam; PX4/geolocator NED'iyle tutarlı; senaryo.enu_latlon)."""
 
-    def __init__(self, rows, ad, w0, ref):
+    def __init__(self, rows, ad, w0, ref, donusum="naif"):
         rows = [r for r in rows if r["ad"] == ad]
         self.t = np.array([f(r["t_sim"]) for r in rows])
         enu = np.array([[f(r["x_e"]), f(r["y_n"]), f(r["z_u"])] for r in rows])
         self.q = np.array([[f(r["qw"]), f(r["qx"]), f(r["qy"]), f(r["qz"])] for r in rows])
         mw, mr = MapProjection(w0[0], w0[1]), MapProjection(ref[0], ref[1])
         ned = []
+        if donusum == "wgs84":
+            import senaryo as sn
         for e, n, u in enu:
-            lat, lon = mw.reproject(n, e)
+            lat, lon = sn.enu_latlon(e, n, 0.0, w0)[:2] if donusum == "wgs84" else mw.reproject(n, e)
             x, y = mr.project(lat, lon)
             ned.append((x, y, ref[2] - (w0[2] + u)))
         self.p = np.array(ned)
@@ -115,6 +122,9 @@ def main():
     ap.add_argument("--model", default=gz_ad(0))
     ap.add_argument("--t-body-cam", type=float, nargs=3, default=kamera_kol_frd(0))
     ap.add_argument("--marker-size", type=float, default=2.0)
+    ap.add_argument("--senaryo", default=None, help="senaryo JSON (senaryo.py): gerçek hedef 'gercek' bölümünden")
+    ap.add_argument("--gz-donusum", choices=("naif", "wgs84"), default=None,
+                    help="gz ENU → NED dönüşümü (varsayılan: --senaryo ile wgs84, yoksa naif = eski davranış)")
     ap.add_argument("--md", default=None, help="özet Markdown dosyası")
     ap.add_argument("--csv", default=None, help="kare başına değerlendirme CSV (varsayılan <log>/degerlendirme.csv)")
     a = ap.parse_args()
@@ -129,10 +139,20 @@ def main():
     R_bc = R_body_cam_mount(tilt, roll, yaw)
     t_bc = np.asarray(a.t_body_cam, float)
     w0 = dunya_orijini(a.dunya)
-    lat_t, lon_t = MapProjection(w0[0], w0[1]).reproject(a.hedef_enu[1], a.hedef_enu[0])
+    donusum = a.gz_donusum or ("wgs84" if a.senaryo else "naif")
+    if a.senaryo:
+        import senaryo as sn
+        g = sn.oku(a.senaryo)["gercek"]
+        lat_t, lon_t = g["lat"], g["lon"]
+        a.hedef_enu, a.hedef_z, a.hedef_yaw, a.marker_size = tuple(g["enu_gz"][:2]), g["enu_gz"][2], g["yaw_ned_deg"], g["boyut_m"]
+    elif donusum == "wgs84":
+        import senaryo as sn
+        lat_t, lon_t = sn.enu_latlon(a.hedef_enu[0], a.hedef_enu[1], 0.0, w0)[:2]
+    else:
+        lat_t, lon_t = MapProjection(w0[0], w0[1]).reproject(a.hedef_enu[1], a.hedef_enu[0])
     n_t, e_t = MapProjection(ref[0], ref[1]).project(lat_t, lon_t)
     hedef = np.array([n_t, e_t, ref[2] - (w0[2] + a.hedef_z)])
-    gercek = Gercek(oku_csv(os.path.join(L, "gercek_poz.csv")), a.model, w0, ref)
+    gercek = Gercek(oku_csv(os.path.join(L, "gercek_poz.csv")), a.model, w0, ref, donusum)
     kareler = oku_csv(os.path.join(L, "kareler.csv"))
     rapor = oku_csv(os.path.join(L, "rapor.csv")) if os.path.exists(os.path.join(L, "rapor.csv")) else []
     corners_t = marker_corners_ned(hedef, a.marker_size, math.radians(a.hedef_yaw))
@@ -201,7 +221,9 @@ def main():
     bek = [r for r in rows if r.get("beklenen")]
     lines = [f"# ArUco simülasyon değerlendirmesi — {L}", ""]
     lines += [f"- Gerçek hedef: ENU {tuple(a.hedef_enu)} → ({lat_t:.7f}, {lon_t:.7f}); geolocator NED "
-              f"({hedef[0]:.2f}, {hedef[1]:.2f}, {hedef[2]:.2f}); EKF origin {ref[0]:.7f}, {ref[1]:.7f}, {ref[2]:.2f} m",
+              f"({hedef[0]:.2f}, {hedef[1]:.2f}, {hedef[2]:.2f}); EKF origin {ref[0]:.7f}, {ref[1]:.7f}, {ref[2]:.2f} m"
+              + (f"; senaryo {a.senaryo} (yaw {a.hedef_yaw:.1f}°)" if a.senaryo else "")
+              + (f"; gz→NED dönüşümü {donusum}" if a.senaryo or a.gz_donusum else ""),
               f"- Kare: {len(rows)} işlenen, {len(bek)} beklenen (marker tam görüntüde), {len(det)} tespitli; "
               f"sahte tespit (beklenmezken): {sum(1 for r in det if r.get('beklenen') is False)}",
               f"- Zaman hizası: PX4–gerçek yatay konum farkını en küçükleyen gecikme {lag_best * 1e3:+.0f} ms "

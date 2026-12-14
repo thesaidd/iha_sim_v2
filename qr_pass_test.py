@@ -310,4 +310,36 @@ dogrula(kod == 0 and not bilgi.get("yerinde_irtifa") and d.komutlar[-1][1] == H,
         "uav1 160 m'de (dikey ayrım 50 m): bacak doğrudan kabul, gereksiz ret yok")
 d, kod, bilgi, den = ayrimli(100.0, uav1="hareketli", replan_wait=20.0)
 dogrula(kod == q.EXIT_ROUTE_REJECTED and d.komutlar == [], "uav1 hareketli (Hold'da değil), aynı irtifa bandı: RET, komut yok")
+# ── 10. Uzak arama çemberine transit, koridor kapalı (2026-12-14 k4: --koridor-yok transite işlemiyordu) ──
+# k4: el fırlatma Hold'u (merkez ≈ (−30, 240); yakın iki merkez daha) → hizalama Hold'u H (295, −57); koridor açıkken tek açık ara nokta (−78, −443),
+# ~1,3 km dolambaç. KORIDOR_AKTIF False iken her başlangıçtan transit başarılı ve kısa olmalı.
+H_UZAK = (295.0, -57.0)
+
+
+def uzak_tarama():
+    rng_u = random.Random(1)
+    yollar, basari = [], 0
+    for merkez in ((-30.0, 240.0), (0.0, 280.0), (-20.0, 260.0)):
+        for k in range(72):
+            for varis in ("duz", "rastgele"):
+                a = math.radians(5 * k)
+                d = SahteDugum(merkez[0] + 80 * math.cos(a), merkez[1] + 80 * math.sin(a), varis=varis, rng=rng_u)
+                d.hedef = merkez
+                for _ in range(3):
+                    d.spin()
+                kod, _ = q.transit(d, H_UZAK, 100.0, CLEAR, spin=d.spin, clock=d.clock)
+                basari += kod == 0 and bacaklar_guvenli(d)
+                yollar.append(sum(math.dist(x, y) for x, y in d.komutlar))
+    return basari, max(yollar), sum(y > 900 for y in yollar)
+
+
+b_acik, enuzun_acik, uzun_acik = uzak_tarama()
+dogrula(uzun_acik > 0, f"koridor açık (varsayılan, eski davranış aynı): {uzun_acik}/432 başlangıçta > 900 m dolambaç "
+        f"(en uzun {enuzun_acik:.0f} m) — k4 hatası yeniden üretildi")
+q.KORIDOR_AKTIF = False
+b_kapali, enuzun_kapali, uzun_kapali = uzak_tarama()
+q.KORIDOR_AKTIF = True
+dogrula(b_kapali == 432 and uzun_kapali == 0 and enuzun_kapali < 800,
+        f"koridor kapalı: 432/432 başlangıçtan transit başarılı ({b_kapali}), bacaklar denetimli, en uzun komut yolu "
+        f"{enuzun_kapali:.0f} m < 800")
 print(f"\nTAMAM: {n_assert} doğrulama geçti")

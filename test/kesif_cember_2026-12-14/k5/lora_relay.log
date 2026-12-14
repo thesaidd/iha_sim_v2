@@ -1,0 +1,25 @@
+23:32:25  lora_relay (paket) hazır: /bap/hedef_rapor → /bap/hedef_rapor_role | SF7 BW125 kHz CR4/5 → 24+4 B için ToA 66.8 ms | duty %1 | kayıp %3
+23:35:25  istatistik: {"alinan": 5, "gonderilen": 1, "kayip": 0, "ezilen_mesgul": 3, "gecikme_ort_ms": 73.74, "gecikme_min_ms": 73.74, "gecikme_maks_ms": 73.74}
+23:35:35  istatistik: {"alinan": 15, "gonderilen": 3, "kayip": 0, "ezilen_mesgul": 11, "gecikme_ort_ms": 72.84, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:35:45  istatistik: {"alinan": 25, "gonderilen": 4, "kayip": 0, "ezilen_mesgul": 20, "gecikme_ort_ms": 71.71, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:35:55  istatistik: {"alinan": 35, "gonderilen": 6, "kayip": 0, "ezilen_mesgul": 29, "gecikme_ort_ms": 72.12, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:36:05  istatistik: {"alinan": 45, "gonderilen": 7, "kayip": 0, "ezilen_mesgul": 37, "gecikme_ort_ms": 72.77, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:36:15  istatistik: {"alinan": 55, "gonderilen": 9, "kayip": 0, "ezilen_mesgul": 46, "gecikme_ort_ms": 72.7, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:36:25  istatistik: {"alinan": 65, "gonderilen": 10, "kayip": 0, "ezilen_mesgul": 54, "gecikme_ort_ms": 72.81, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:36:35  istatistik: {"alinan": 75, "gonderilen": 11, "kayip": 0, "ezilen_mesgul": 63, "gecikme_ort_ms": 73.11, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:36:45  istatistik: {"alinan": 85, "gonderilen": 13, "kayip": 0, "ezilen_mesgul": 71, "gecikme_ort_ms": 73.44, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:36:55  istatistik: {"alinan": 95, "gonderilen": 14, "kayip": 0, "ezilen_mesgul": 80, "gecikme_ort_ms": 73.37, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:37:05  istatistik: {"alinan": 105, "gonderilen": 16, "kayip": 0, "ezilen_mesgul": 88, "gecikme_ort_ms": 73.45, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:37:15  istatistik: {"alinan": 115, "gonderilen": 17, "kayip": 0, "ezilen_mesgul": 97, "gecikme_ort_ms": 73.42, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 77.73}
+23:37:25  istatistik: {"alinan": 125, "gonderilen": 19, "kayip": 0, "ezilen_mesgul": 105, "gecikme_ort_ms": 73.92, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.68}
+23:37:35  istatistik: {"alinan": 135, "gonderilen": 20, "kayip": 0, "ezilen_mesgul": 114, "gecikme_ort_ms": 73.92, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.68}
+23:37:45  istatistik: {"alinan": 145, "gonderilen": 22, "kayip": 0, "ezilen_mesgul": 122, "gecikme_ort_ms": 73.97, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.68}
+23:37:55  istatistik: {"alinan": 155, "gonderilen": 23, "kayip": 0, "ezilen_mesgul": 131, "gecikme_ort_ms": 73.99, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.68}
+23:38:05  istatistik: {"alinan": 165, "gonderilen": 24, "kayip": 0, "ezilen_mesgul": 140, "gecikme_ort_ms": 73.84, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.68}
+23:38:15  istatistik: {"alinan": 175, "gonderilen": 26, "kayip": 0, "ezilen_mesgul": 148, "gecikme_ort_ms": 73.91, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.68}
+23:38:25  istatistik: {"alinan": 185, "gonderilen": 27, "kayip": 0, "ezilen_mesgul": 157, "gecikme_ort_ms": 73.95, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.68}
+23:38:35  istatistik: {"alinan": 195, "gonderilen": 29, "kayip": 0, "ezilen_mesgul": 165, "gecikme_ort_ms": 74.29, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.75}
+23:38:45  istatistik: {"alinan": 205, "gonderilen": 30, "kayip": 0, "ezilen_mesgul": 174, "gecikme_ort_ms": 74.29, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.75}
+23:38:55  istatistik: {"alinan": 215, "gonderilen": 32, "kayip": 0, "ezilen_mesgul": 182, "gecikme_ort_ms": 74.27, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.75}
+23:39:05  istatistik: {"alinan": 225, "gonderilen": 33, "kayip": 0, "ezilen_mesgul": 191, "gecikme_ort_ms": 74.26, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.75}
+23:39:15  istatistik: {"alinan": 235, "gonderilen": 35, "kayip": 0, "ezilen_mesgul": 199, "gecikme_ort_ms": 74.33, "gecikme_min_ms": 67.04, "gecikme_maks_ms": 79.75}
