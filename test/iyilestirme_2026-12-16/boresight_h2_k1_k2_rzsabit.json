@@ -1,0 +1,39 @@
+{
+ "boresight_deg": [
+  0.8451371577472504,
+  0.39596744912433934,
+  0.0
+ ],
+ "jackknife_sigma_deg": [
+  0.1960993418885608,
+  0.1990357221973076,
+  0.0
+ ],
+ "artik_rms_m": 1.6471195875272484,
+ "kare": 495,
+ "yon_yayilim_R": 0.11308072182537518,
+ "ucus_ofset_m": [
+  [
+   1.957945074716407,
+   1.2477633317113488
+  ],
+  [
+   -0.06837778536477361,
+   -0.008144107690341185
+  ],
+  [
+   -0.5952008314004688,
+   -0.1497309871692638
+  ]
+ ],
+ "log": [
+  "/home/bap/sim/iha_sim_v2/test/aruco_tulpar_2026-11-24/h2/aruco_log",
+  "/home/bap/sim/iha_sim_v2/test/iyilestirme_2026-12-16/kalibrasyon/k1/aruco_log",
+  "/home/bap/sim/iha_sim_v2/test/iyilestirme_2026-12-16/kalibrasyon/k2/aruco_log"
+ ],
+ "marker_latlon": [
+  47.3974315,
+  8.5453666
+ ],
+ "rz_sabit": true
+}

@@ -1,0 +1,76 @@
+00:43:34  [geçiş 4] hedef (-60, -60), ψ=315°, irtifa 100 m, V 15 m/s, bias +0.0 m; hizalama Hold merkezi H=(-463, 456); uçak (-258, 43, 102 m)
+00:43:41  ayrım denetimi: uav1 duruyor, irtifa 0 m; eşik 3B 40 m
+00:43:41  bekleme: (-187, -33)'den düz yol kapalı (direk 58 m < 65 m); direklerden uzak ara nokta bulunamadı — Hold çemberinde uygun an bekleniyor (en fazla 60 sn)
+00:43:51  DO_REPOSITION → ara nokta (-225, 268), 100 m: kabul (1. deneme); uçaktan yol–direk mesafesi 65 m (denetlendi ≥ 40 + iz payı 25), koridor serbest; rota farkı -36°; ayrım: bacak: öteki araç duruyor, en kötü durum yatay boşluk 1004 m, dikey boşluk 89 m → 3B 1008 m ≥ 40 m
+00:44:01  DO_REPOSITION → H (-463, 456), 100 m: kabul (1. deneme); uçaktan yol–direk mesafesi 172 m (denetlendi ≥ 40 + iz payı 25), koridor serbest; rota farkı -34°; ayrım: bacak: öteki araç duruyor, en kötü durum yatay boşluk 1151 m, dikey boşluk 89 m → 3B 1154 m ≥ 40 m
+00:44:01  ayrım: taşıma komutlarına kadar gerçekleşen en küçük 3B {'3b_m': 984.5, 'yatay_m': 979.5, 'dikey_m': 98.9, 'saat': '00:43:44'}
+00:44:01  hizalama: H'ye   420 m  s=  -230  x= +97.0 m  rota hatası=+147.9°  irtifa= 99.2 m  yer_hızı=15.6 m/s  mod=AUTO
+00:44:06  hizalama: H'ye   349 m  s=  -303  x=+111.2 m  rota hatası=-171.2°  irtifa= 99.8 m  yer_hızı=15.6 m/s  mod=AUTO
+00:44:11  hizalama: H'ye   272 m  s=  -379  x=+105.3 m  rota hatası=-174.6°  irtifa= 99.6 m  yer_hızı=15.6 m/s  mod=AUTO
+00:44:16  hizalama: H'ye   195 m  s=  -456  x= +98.6 m  rota hatası=-174.2°  irtifa= 99.8 m  yer_hızı=15.4 m/s  mod=AUTO
+00:44:21  hizalama: H'ye   121 m  s=  -531  x= +98.8 m  rota hatası=+167.1°  irtifa=100.5 m  yer_hızı=14.4 m/s  mod=AUTO
+00:44:26  hizalama: H'ye    82 m  s=  -593  x=+138.2 m  rota hatası=+143.3°  irtifa= 99.9 m  yer_hızı=14.6 m/s  mod=AUTO
+00:44:31  hizalama: H'ye    79 m  s=  -667  x=+156.8 m  rota hatası=-166.9°  irtifa= 99.4 m  yer_hızı=16.2 m/s  mod=AUTO
+00:44:36  hizalama: H'ye    80 m  s=  -727  x=+104.4 m  rota hatası=-106.8°  irtifa=100.4 m  yer_hızı=18.0 m/s  mod=AUTO
+00:44:40  hizalama: H'ye    80 m  s=  -705  x= +21.6 m  rota hatası= -44.1°  irtifa=100.2 m  yer_hızı=18.2 m/s  mod=AUTO
+00:44:42  DO_SET_MODE → OFFBOARD (deneme 1): s=-673 m, x=+3.8 m, rota hatası=-14.8°
+00:44:42  OFFBOARD ✔ (42 sn hizalama): s=-673 m, x=+3.7 m, irtifa=99.5 m, nav_state=AUTO_LOITER
+00:44:42  hat: s= -672.9 m  x= +3.73 m  irtifa= 99.55 m  yer_hızı=17.21  hava_hızı=15.16 m/s
+00:44:43  hat: s= -656.3 m  x= +1.17 m  irtifa= 99.68 m  yer_hızı=16.52  hava_hızı=14.86 m/s
+00:44:44  hat: s= -639.6 m  x= +0.80 m  irtifa=100.05 m  yer_hızı=16.03  hava_hızı=16.06 m/s
+00:44:45  hat: s= -624.1 m  x= +0.71 m  irtifa=100.46 m  yer_hızı=15.56  hava_hızı=12.44 m/s
+00:44:46  hat: s= -608.7 m  x= +0.12 m  irtifa=100.76 m  yer_hızı=15.36  hava_hızı=15.96 m/s
+00:44:47  hat: s= -593.3 m  x= -0.82 m  irtifa=100.70 m  yer_hızı=15.61  hava_hızı=15.29 m/s
+00:44:48  hat: s= -578.3 m  x= -1.47 m  irtifa=100.41 m  yer_hızı=15.98  hava_hızı=16.08 m/s
+00:44:49  hat: s= -562.4 m  x= -1.44 m  irtifa=100.33 m  yer_hızı=15.84  hava_hızı=14.97 m/s
+00:44:50  hat: s= -547.2 m  x= -0.92 m  irtifa=100.43 m  yer_hızı=15.74  hava_hızı=17.77 m/s
+00:44:51  hat: s= -531.8 m  x= -0.29 m  irtifa=100.60 m  yer_hızı=15.95  hava_hızı=13.39 m/s
+00:44:52  hat: s= -515.9 m  x= +0.03 m  irtifa=100.53 m  yer_hızı=16.20  hava_hızı=13.58 m/s
+00:44:53  hat: s= -499.8 m  x= -0.07 m  irtifa=100.65 m  yer_hızı=15.92  hava_hızı=19.74 m/s
+00:44:54  hat: s= -484.7 m  x= -0.35 m  irtifa=100.84 m  yer_hızı=15.45  hava_hızı=14.75 m/s
+00:44:55  hat: s= -469.8 m  x= -0.54 m  irtifa=100.78 m  yer_hızı=15.59  hava_hızı= 6.02 m/s
+00:44:56  hat: s= -454.5 m  x= -0.33 m  irtifa=100.70 m  yer_hızı=15.88  hava_hızı=15.41 m/s
+00:44:57  hat: s= -439.3 m  x= -0.03 m  irtifa=100.41 m  yer_hızı=16.13  hava_hızı=15.85 m/s
+00:44:58  hat: s= -423.9 m  x= +0.24 m  irtifa=100.46 m  yer_hızı=15.90  hava_hızı=16.01 m/s
+00:44:59  hat: s= -408.7 m  x= +0.16 m  irtifa=100.65 m  yer_hızı=15.62  hava_hızı=17.52 m/s
+00:45:00  hat: s= -393.6 m  x= -0.16 m  irtifa=100.72 m  yer_hızı=15.35  hava_hızı=12.96 m/s
+00:45:01  hat: s= -378.8 m  x= -0.38 m  irtifa=100.57 m  yer_hızı=15.47  hava_hızı=16.01 m/s
+00:45:02  hat: s= -364.0 m  x= -0.35 m  irtifa=100.39 m  yer_hızı=15.66  hava_hızı=15.54 m/s
+00:45:03  hat: s= -349.0 m  x= -0.09 m  irtifa=100.36 m  yer_hızı=15.63  hava_hızı=21.09 m/s
+00:45:04  hat: s= -334.4 m  x= +0.09 m  irtifa=100.41 m  yer_hızı=15.41  hava_hızı=15.36 m/s
+00:45:05  hat: s= -319.7 m  x= +0.12 m  irtifa=100.48 m  yer_hızı=15.26  hava_hızı=14.87 m/s
+00:45:06  hat: s= -304.5 m  x= -0.04 m  irtifa=100.52 m  yer_hızı=15.36  hava_hızı=18.80 m/s
+00:45:07  hat: s= -290.3 m  x= -0.18 m  irtifa=100.40 m  yer_hızı=15.54  hava_hızı=16.60 m/s
+00:45:08  hat: s= -275.0 m  x= -0.23 m  irtifa=100.20 m  yer_hızı=15.70  hava_hızı=13.36 m/s
+00:45:09  hat: s= -259.4 m  x= -0.14 m  irtifa=100.20 m  yer_hızı=15.75  hava_hızı=14.25 m/s
+00:45:10  hat: s= -243.6 m  x= -0.06 m  irtifa=100.24 m  yer_hızı=15.66  hava_hızı=17.77 m/s
+00:45:11  hat: s= -229.1 m  x= -0.02 m  irtifa=100.42 m  yer_hızı=15.43  hava_hızı=16.58 m/s
+00:45:12  hat: s= -214.1 m  x= -0.11 m  irtifa=100.49 m  yer_hızı=15.70  hava_hızı=18.08 m/s
+00:45:13  hat: s= -198.5 m  x= -0.14 m  irtifa=100.18 m  yer_hızı=15.79  hava_hızı=16.34 m/s
+00:45:14  hat: s= -182.7 m  x= -0.13 m  irtifa=100.35 m  yer_hızı=15.73  hava_hızı=16.42 m/s
+00:45:15  hat: s= -168.1 m  x= -0.04 m  irtifa=100.38 m  yer_hızı=15.86  hava_hızı=16.42 m/s
+00:45:16  hat: s= -154.1 m  x= +0.01 m  irtifa=100.34 m  yer_hızı=15.96  hava_hızı=15.12 m/s
+00:45:17  hat: s= -138.7 m  x= +0.02 m  irtifa=100.32 m  yer_hızı=16.04  hava_hızı=13.66 m/s
+00:45:18  hat: s= -123.3 m  x= +0.04 m  irtifa=100.44 m  yer_hızı=15.84  hava_hızı=19.22 m/s
+00:45:19  hat: s= -108.2 m  x= -0.07 m  irtifa=100.60 m  yer_hızı=15.56  hava_hızı=16.75 m/s
+00:45:20  hat: s=  -93.8 m  x= -0.19 m  irtifa=100.59 m  yer_hızı=15.24  hava_hızı=15.63 m/s
+00:45:21  hat: s=  -79.5 m  x= -0.27 m  irtifa=100.51 m  yer_hızı=15.08  hava_hızı=14.53 m/s
+00:45:22  hat: s=  -64.7 m  x= -0.25 m  irtifa=100.44 m  yer_hızı=15.13  hava_hızı=15.64 m/s
+00:45:23  hat: s=  -49.5 m  x= -0.11 m  irtifa=100.29 m  yer_hızı=15.24  hava_hızı=14.39 m/s
+00:45:24  hat: s=  -34.9 m  x= +0.05 m  irtifa=100.33 m  yer_hızı=15.22  hava_hızı=15.91 m/s
+00:45:25  hat: s=  -20.5 m  x= +0.10 m  irtifa=100.43 m  yer_hızı=15.27  hava_hızı=14.99 m/s
+00:45:26  hat: s=   -6.1 m  x= +0.04 m  irtifa=100.42 m  yer_hızı=15.52  hava_hızı=17.82 m/s
+00:45:26  HEDEF ÜSTÜ: yanal +0.02 m, dikey +0.38 m, yer hızı 15.6 m/s, hava hızı 15.8 m/s
+00:45:27  hat: s=   +9.3 m  x= +0.02 m  irtifa=100.36 m  yer_hızı=15.57  hava_hızı=13.40 m/s
+00:45:28  hat: s=  +24.7 m  x= +0.03 m  irtifa=100.42 m  yer_hızı=15.26  hava_hızı=12.66 m/s
+00:45:29  hat: s=  +39.9 m  x= -0.02 m  irtifa=100.53 m  yer_hızı=15.05  hava_hızı=14.50 m/s
+00:45:30  hat: s=  +54.0 m  x= -0.10 m  irtifa=100.53 m  yer_hızı=15.11  hava_hızı=14.96 m/s
+00:45:31  hat: s=  +67.8 m  x= -0.06 m  irtifa=100.41 m  yer_hızı=15.48  hava_hızı=16.71 m/s
+00:45:32  hat: s=  +83.1 m  x= +0.13 m  irtifa=100.18 m  yer_hızı=15.89  hava_hızı=15.49 m/s
+00:45:33  hat: s=  +98.3 m  x= +0.27 m  irtifa=100.24 m  yer_hızı=15.82  hava_hızı=14.71 m/s
+00:45:34  hat: s= +113.5 m  x= +0.26 m  irtifa=100.44 m  yer_hızı=15.95  hava_hızı=16.86 m/s
+00:45:35  hat: s= +128.8 m  x= +0.19 m  irtifa=100.34 m  yer_hızı=15.76  hava_hızı=17.41 m/s
+00:45:36  hat: s= +144.1 m  x= +0.12 m  irtifa=100.55 m  yer_hızı=15.45  hava_hızı=13.44 m/s
+00:45:36  Hold: ✔ (DO_SET_MODE kabul, nav_state=AUTO_LOITER; akış mod değişene kadar sürdü) — nav_state değişimleri: OFFBOARD → AUTO_LOITER
+00:45:36  ÖZET geçiş 4: hedef üstü {'x_m': 0.02, 'dikey_m': 0.38, 'yer_hizi': 15.56, 'hava_hizi': 15.77}; s∈[−400, +150] {'ornek': 3994, 'x_ort': -0.04, 'x_std': 0.15, 'x_maks_abs': 0.41, 'x_min_abs': 0.0, 'dikey_ort': 0.4, 'dikey_maks_abs': 0.73, 'yer_hizi_ort': 15.54, 'hava_hizi_ort': 15.33}; kayıt penceresi {'ornek': 2545, 'x_ort': -0.04, 'x_std': 0.11, 'x_maks_abs': 0.28, 'x_min_abs': 0.0, 'dikey_ort': 0.39, 'dikey_maks_abs': 0.6, 'yer_hizi_ort': 15.51, 'hava_hizi_ort': 15.28}
+00:45:36  AYRIM ÖZETİ: bu koşuda uav1 ile gerçekleşen en küçük 3B ayrım {'3b_m': 803.9, 'yatay_m': 797.6, 'dikey_m': 100.1, 'saat': '00:45:36'} (eşik 40 m)
