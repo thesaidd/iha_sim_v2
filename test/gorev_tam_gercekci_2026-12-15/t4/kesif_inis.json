@@ -1,0 +1,142 @@
+{
+ "baslangic_saat": "23:29:47",
+ "arg": {
+  "uav": 0,
+  "inis_yonu": null,
+  "td_uzaklik": 80.0,
+  "yaklasma": 250.0,
+  "giris_irtifa": 25.0,
+  "yaricap": 80.0,
+  "transit_irtifa": 160.0,
+  "direk_pay": 30.0,
+  "hedef": null,
+  "hedef_pay": 60.0,
+  "hold_merkez": null,
+  "tarama_sonuc": "/home/bap/sim/iha_sim_v2/test/gorev_tam_gercekci_2026-12-15/t4/tarama_sonuc.jsonl",
+  "inis_asimi": 600.0,
+  "tirmanis": "seyir",
+  "seyir_pay": 65.0,
+  "yon_tercihi": "kisa",
+  "min_aciklik": 30.0,
+  "kamikaze_us": [
+   200.0,
+   -950.0
+  ],
+  "kamikaze_pay": 150.0,
+  "marker_ayrilma": 250.0,
+  "abort_file": "/home/bap/sim/iha_sim_v2/test/gorev_tam_gercekci_2026-12-15/t4/abort",
+  "olay_dosya": "/home/bap/sim/iha_sim_v2/test/gorev_tam_gercekci_2026-12-15/t4/olaylar.jsonl",
+  "sonuc": "/home/bap/sim/iha_sim_v2/test/gorev_tam_gercekci_2026-12-15/t4/kesif_inis.json",
+  "kuru": false
+ },
+ "plan": {
+  "inis_yonu_deg": 300.0,
+  "Td": [
+   -40.00000000000001,
+   69.28203230275508
+  ],
+  "G": [
+   -165.00000000000003,
+   285.78838324886476
+  ],
+  "Lc": [
+   -95.71796769724494,
+   325.78838324886476
+  ],
+  "yaricap": 80.0,
+  "giris_irtifa_m": 25.0,
+  "yaklasma_m": 250.0,
+  "suzulme_deg": 5.710593137499642,
+  "aciklik_m": 90.1,
+  "disk_acik_m": 151.8,
+  "hat_acik_m": 90.1
+ },
+ "hedef_kestirimi": [
+  399.5991913558893,
+  -334.5302964183194
+ ],
+ "uygun_yonler": [
+  15.0,
+  20.0,
+  25.0,
+  30.0,
+  35.0,
+  40.0,
+  120.0,
+  125.0,
+  130.0,
+  135.0,
+  140.0,
+  145.0,
+  195.0,
+  200.0,
+  205.0,
+  210.0,
+  260.0,
+  265.0,
+  270.0,
+  275.0,
+  280.0,
+  285.0,
+  290.0,
+  295.0,
+  300.0,
+  305.0,
+  310.0,
+  315.0,
+  320.0,
+  325.0,
+  330.0,
+  335.0
+ ],
+ "baslangic": {
+  "konum": [
+   59.7,
+   -374.9,
+   100.5
+  ],
+  "mod": "LOITER"
+ },
+ "tirmanis": "seyir",
+ "seyir": {
+  "baslangic": [
+   168.8,
+   -433.3,
+   99.0
+  ],
+  "noktalar": [
+   [
+    125.0,
+    -216.5
+   ],
+   [
+    -95.7,
+    325.8
+   ]
+  ],
+  "uzunluk_m": 758,
+  "aciklik_m": 9.9
+ },
+ "inis": {
+  "yer_algilama_saat": "23:33:38",
+  "konum": [
+   29.9,
+   -55.9
+  ],
+  "boyuna_m": 143.3,
+  "yanal_m": -2.0,
+  "yer_hizi_m_s": 0.1,
+  "gorevden_sn": 208.7,
+  "disarm_komut": 1,
+  "disarm_zorla": 0,
+  "disarm_sn": 9.3,
+  "son_konum": [
+   30.0,
+   -55.9
+  ],
+  "kalkis_noktasina_m": 63.4
+ },
+ "sonuc": "indi",
+ "kod": 0,
+ "bitis_saat": "23:33:50"
+}

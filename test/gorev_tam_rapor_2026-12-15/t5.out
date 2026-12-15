@@ -1,0 +1,7 @@
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 5)
+22:15:17 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+22:15:17 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+22:16:06 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+22:23:18 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 23 kare)
+test/gorev_tam_2026-12-15/gorev_tam.sh: line 53: 14645 Aborted                 (core dumped) setsid bash -c "source /opt/ros/jazzy/setup.bash; cd $SIM && exec python3 -u gz_gercek_poz.py --out /tmp/aruco_log/gercek_poz.csv" > gercek.log 2>&1 < /dev/null
+22:23:34 bitti: TAMAM

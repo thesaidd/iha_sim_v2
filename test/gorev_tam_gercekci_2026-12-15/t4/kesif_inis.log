@@ -1,0 +1,64 @@
+23:29:47  iniş planı: yön 300°, Td (-40, 69), G (-165, 286) @ 25 m, Lc (-96, 326) R 80, süzülme 5.7°, açıklık 90 m (disk 152, hat 90); uygun yönler [15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 120.0, 125.0, 130.0, 135.0, 140.0, 145.0, 195.0, 200.0, 205.0, 210.0, 260.0, 265.0, 270.0, 275.0, 280.0, 285.0, 290.0, 295.0, 300.0, 305.0, 310.0, 315.0, 320.0, 325.0, 330.0, 335.0]
+23:29:48  [uav0] FW_LND_USETER = 0 (zaten ayarlı)
+23:29:48  [uav0] MIS_TKO_LAND_REQ = 0 (zaten ayarlı)
+23:29:50  seyir: iniş görevi yükleme ✔ (MISSION_ACK ✔, sıra 0. öğede (toplam 4))
+23:30:08  [faz] kesif_donus: seyir halinde tırmanış 160 m → (125, -217) → (-96, 326) (758 m, engel açıklığı 10 m) → iniş deseni, iniş yönü 300°
+23:30:08  [uav0] PX4 [sev 6]: Executing Mission	
+23:30:08  [uav0] PX4 [sev 6]: Climb to 160.0 meters above home	
+23:30:09  AUTO_MISSION ✔ — WAYPOINT (125, -217) → WAYPOINT Lc (-96, 326) @ 160 m → LOITER_TO_ALT R 80 → 25 m → LAND (-40, 69), iniş yönü 300°
+23:30:09  iniş: mod MISSION  (   176,   -421) irtifa  99.3 m  yer hızı 14.8  vz +0.8  Td'ye   536 m  yerde=False  arm=True
+23:30:14  iniş: mod MISSION  (   174,   -363) irtifa 114.7 m  yer hızı 15.7  vz +4.4  Td'ye   483 m  yerde=False  arm=True
+23:30:19  iniş: mod MISSION  (   110,   -373) irtifa 131.8 m  yer hızı 20.4  vz +3.9  Td'ye   467 m  yerde=False  arm=True
+23:30:24  iniş: mod MISSION  (    92,   -455) irtifa 149.1 m  yer hızı 19.9  vz +3.4  Td'ye   541 m  yerde=False  arm=True
+23:30:29  iniş: mod MISSION  (   138,   -502) irtifa 154.2 m  yer hızı 15.4  vz +0.7  Td'ye   599 m  yerde=False  arm=True
+23:30:34  iniş: mod MISSION  (   169,   -453) irtifa 157.7 m  yer hızı 14.4  vz +0.8  Td'ye   563 m  yerde=False  arm=True
+23:30:39  iniş: mod MISSION  (   163,   -398) irtifa 158.7 m  yer hızı 14.6  vz -0.7  Td'ye   509 m  yerde=False  arm=True
+23:30:44  iniş: mod MISSION  (   150,   -339) irtifa 159.2 m  yer hızı 14.8  vz +0.6  Td'ye   450 m  yerde=False  arm=True
+23:30:49  iniş: mod MISSION  (   138,   -278) irtifa 159.5 m  yer hızı 14.5  vz +0.5  Td'ye   390 m  yerde=False  arm=True
+23:30:54  iniş: mod MISSION  (   125,   -218) irtifa 159.5 m  yer hızı 14.7  vz +0.5  Td'ye   331 m  yerde=False  arm=True
+23:30:59  iniş: mod MISSION  (   102,   -161) irtifa 159.7 m  yer hızı 14.7  vz +0.0  Td'ye   271 m  yerde=False  arm=True
+23:31:04  iniş: mod MISSION  (    76,    -95) irtifa 159.7 m  yer hızı 14.7  vz +0.6  Td'ye   201 m  yerde=False  arm=True
+23:31:09  iniş: mod MISSION  (    52,    -38) irtifa 160.0 m  yer hızı 14.7  vz +1.5  Td'ye   142 m  yerde=False  arm=True
+23:31:14  iniş: mod MISSION  (    29,     19) irtifa 159.6 m  yer hızı 15.1  vz +0.1  Td'ye    86 m  yerde=False  arm=True
+23:31:19  iniş: mod MISSION  (     6,     76) irtifa 159.7 m  yer hızı 14.9  vz -0.3  Td'ye    47 m  yerde=False  arm=True
+23:31:24  iniş: mod MISSION  (   -18,    133) irtifa 160.3 m  yer hızı 14.4  vz +0.1  Td'ye    68 m  yerde=False  arm=True
+23:31:29  iniş: mod MISSION  (   -41,    192) irtifa 159.9 m  yer hızı 14.9  vz +0.3  Td'ye   122 m  yerde=False  arm=True
+23:31:34  iniş: mod MISSION  (   -65,    250) irtifa 160.1 m  yer hızı 14.8  vz +0.7  Td'ye   183 m  yerde=False  arm=True
+23:31:39  iniş: mod MISSION  (   -90,    312) irtifa 159.3 m  yer hızı 15.8  vz +0.7  Td'ye   248 m  yerde=False  arm=True
+23:31:44  iniş: mod MISSION  (  -113,    370) irtifa 156.0 m  yer hızı 15.5  vz -1.2  Td'ye   309 m  yerde=False  arm=True
+23:31:49  iniş: mod MISSION  (  -176,    360) irtifa 150.7 m  yer hızı 19.5  vz -1.7  Td'ye   321 m  yerde=False  arm=True
+23:31:54  iniş: mod MISSION  (  -173,    283) irtifa 144.0 m  yer hızı 18.6  vz -1.5  Td'ye   252 m  yerde=False  arm=True
+23:31:59  iniş: mod MISSION  (  -118,    248) irtifa 138.3 m  yer hızı 15.7  vz -2.2  Td'ye   195 m  yerde=False  arm=True
+23:32:04  iniş: mod MISSION  (   -58,    255) irtifa 127.2 m  yer hızı 14.5  vz -3.6  Td'ye   186 m  yerde=False  arm=True
+23:32:09  iniş: mod MISSION  (   -19,    305) irtifa 116.5 m  yer hızı 13.6  vz -2.5  Td'ye   237 m  yerde=False  arm=True
+23:32:14  iniş: mod MISSION  (   -26,    363) irtifa 107.8 m  yer hızı 14.2  vz -1.2  Td'ye   294 m  yerde=False  arm=True
+23:32:19  iniş: mod MISSION  (   -72,    402) irtifa  99.4 m  yer hızı 16.4  vz -2.0  Td'ye   334 m  yerde=False  arm=True
+23:32:24  iniş: mod MISSION  (  -149,    386) irtifa  93.2 m  yer hızı 18.0  vz -1.8  Td'ye   335 m  yerde=False  arm=True
+23:32:29  iniş: mod MISSION  (  -175,    307) irtifa  85.4 m  yer hızı 19.2  vz -1.7  Td'ye   273 m  yerde=False  arm=True
+23:32:34  iniş: mod MISSION  (  -116,    248) irtifa  76.8 m  yer hızı 15.9  vz -2.5  Td'ye   194 m  yerde=False  arm=True
+23:32:39  iniş: mod MISSION  (   -43,    266) irtifa  62.2 m  yer hızı 14.8  vz -3.2  Td'ye   197 m  yerde=False  arm=True
+23:32:44  iniş: mod MISSION  (   -16,    323) irtifa  51.8 m  yer hızı 13.9  vz -2.8  Td'ye   255 m  yerde=False  arm=True
+23:32:49  iniş: mod MISSION  (   -43,    385) irtifa  41.8 m  yer hızı 15.1  vz -1.9  Td'ye   316 m  yerde=False  arm=True
+23:32:54  iniş: mod MISSION  (  -116,    403) irtifa  33.9 m  yer hızı 16.9  vz -1.9  Td'ye   342 m  yerde=False  arm=True
+23:32:59  iniş: mod MISSION  (  -174,    342) irtifa  29.6 m  yer hızı 17.9  vz -0.8  Td'ye   304 m  yerde=False  arm=True
+23:33:02  [faz] kesif_inis: son yaklaşma: 28 m, Td'ye 266 m
+23:33:04  iniş: mod MISSION  (  -155,    268) irtifa  27.2 m  yer hızı 16.0  vz -0.2  Td'ye   230 m  yerde=False  arm=True
+23:33:09  iniş: mod MISSION  (  -118,    200) irtifa  22.7 m  yer hızı 15.5  vz -1.2  Td'ye   152 m  yerde=False  arm=True
+23:33:14  iniş: mod MISSION  (   -73,    126) irtifa  16.6 m  yer hızı 15.7  vz -1.4  Td'ye    66 m  yerde=False  arm=True
+23:33:19  iniş: mod MISSION  (   -36,     63) irtifa  10.4 m  yer hızı 16.4  vz -1.4  Td'ye     8 m  yerde=False  arm=True
+23:33:24  iniş: mod MISSION  (     4,     -6) irtifa   3.6 m  yer hızı 16.9  vz -1.4  Td'ye    87 m  yerde=False  arm=True
+23:33:29  iniş: mod MISSION  (    30,    -56) irtifa   0.1 m  yer hızı  0.0  vz -0.0  Td'ye   143 m  yerde=False  arm=True
+23:33:34  iniş: mod MISSION  (    30,    -56) irtifa   0.1 m  yer hızı  0.1  vz -0.1  Td'ye   143 m  yerde=False  arm=True
+23:33:37  [uav0] PX4 [sev 6]: Landing detected	
+23:33:37  [uav0] PX4 [sev 6]: Mission finished, landed	
+23:33:38  YER ALGILANDI: Td'ye göre boyuna +143.3 m, yanal -2.0 m; kalkış noktasına 63.4 m
+23:33:39  iniş: mod MISSION  (    30,    -56) irtifa   0.1 m  yer hızı  0.1  vz -0.1  Td'ye   143 m  yerde=True  arm=True
+23:33:42  [uav0] PX4 [sev 6]: Takeoff detected	
+23:33:44  iniş: mod MISSION  (    30,    -56) irtifa   0.2 m  yer hızı  0.0  vz -0.1  Td'ye   143 m  yerde=False  arm=True
+23:33:44  [uav0] PX4 [sev 6]: Landing detected	
+23:33:45  [uav0] PX4 [sev 6]: Takeoff detected	
+23:33:46  [uav0] PX4 [sev 2]: Disarming denied: not landed	
+23:33:46  yer algılandı, uçak durdu, 8 sn'de otomatik disarm yok → DISARM komutu (ack 1)
+23:33:47  [uav0] PX4 [sev 6]: Disarmed by external command	
+23:33:47  DISARM reddedildi (PX4 yer algılayıcısı kararsız) → araç yerde ve duruyor: ZORLA DISARM (ack 0)
+23:33:50  [faz] kesif_disarm: keşif İHA indi ve disarm: kalkış noktasına 63.4 m
