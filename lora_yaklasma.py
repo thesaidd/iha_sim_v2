@@ -391,13 +391,17 @@ def devralma_kosulu(s, x, rota_hata_deg, irtifa, geo, yanal_esik=20.0, irtifa_to
     return True, ""
 
 
-def durma_karari(s, x, irtifa, geo, yanal_sinir=40.0):
+def durma_karari(s, x, irtifa, geo, yanal_sinir=40.0, alcalma_hizi=None):
     """Alçalma döngüsünün durma ölçütü. Dönüş: neden (str) ya da None. Öncelik: 3B durma mesafesi (asıl hedef);
-    irtifa tabanı; hedefin geçilmesi (ıskalama — uçak hattın üstünde kaldıysa 3B hiç tetiklenmez); hat dışı."""
+    irtifa tabanı; öngörülü çökme hızı koruması (yüksek çökme hızında pull-up tepki süresinde taban altına sarkmayı
+    önler); hedefin geçilmesi (ıskalama — uçak hattın üstünde kaldıysa 3B hiç tetiklenmez); hat dışı."""
     if math.sqrt(s * s + x * x + irtifa * irtifa) <= geo["durma_mesafesi_m"]:
         return "durma-mesafesi (3b)"
     if irtifa < geo["min_irtifa_m"]:
         return f"irtifa tabanı (<{geo['min_irtifa_m']})"
+    if (alcalma_hizi is not None and alcalma_hizi > 0.0 and irtifa <= geo["durma_irtifa_m"] + 8.0
+            and irtifa - alcalma_hizi * geo.get("pullup_tepki", 1.5) < geo["min_irtifa_m"]):
+        return f"öngörülü irtifa koruması (dip tahmini <{geo['min_irtifa_m']})"
     if s >= 0.0:
         return "hedef geçildi (3B tetiklenmedi)"
     if s >= -geo["hat_uzunlugu_m"] and abs(x) > yanal_sinir:      # yalnız son hatta; ön-alçalmada hat yakalanıyor olabilir
@@ -433,6 +437,59 @@ def uav0_kapisi(p0, yol, c0, r0_payli, ayrim=40.0, uzak=200.0, uav0_tavan=100.0)
     if en_yakin >= uzak:
         return True, f"uav0 yola {en_yakin:.0f} m"
     return False, f"uav0 çember dışında ve yola {en_yakin:.0f} m (< {uzak:.0f})"
+
+
+def canli_trafik_acik(u0, u0_hiz, kalan_yol, yatay_min=150.0, dikey_min=40.0, on_tahmin_sn=12.0):
+    """Anında kalkış kipinde (--uav0-kaynak aninda) dalış hattına girişten hemen önce CANLI 4B (3B + ileri öngörü)
+    uav0 trafik denetimi. u0 = (N, E, irtifa) [uav1 NED] ya da None; u0_hiz = (vn, ve, vz_yukari) [m/s].
+    uav0'ın anlık konumu ve [0, on_tahmin_sn] ileri izdüşümü kalan dalış + tırmanış yoluyla karşılaştırılır:
+    uav0 tüm dalış/tırmanış tavanının en az dikey_min üstünde değilse (a0 < yol_tavan + dikey_min) yolun tüm
+    izdüşümüne yatay uzaklığı ≥ yatay_min olmalı; ayrıca her durumda 3B uzaklık ≥ dikey_min olmalı."""
+    if u0 is None:
+        return False, "uav0 konumu yok"
+    vn, ve, vz = (0.0, 0.0, 0.0) if u0_hiz is None else u0_hiz
+    adimlar = (0.0, 3.0, 6.0, 9.0, float(on_tahmin_sn)) if on_tahmin_sn > 0 else (0.0,)
+    yol_tavan = max((alt for _, _, alt, _ in kalan_yol), default=0.0)
+    en_yatay, en_3b = math.inf, math.inf
+    for dt in adimlar:
+        n0, e0, a0 = u0[0] + vn * dt, u0[1] + ve * dt, u0[2] + vz * dt
+        dikey_ayrik = a0 >= yol_tavan + dikey_min
+        for n, e, alt, _ in kalan_yol:
+            y = math.hypot(n0 - n, e0 - e)
+            d = abs(a0 - alt)
+            en_3b = min(en_3b, math.hypot(y, d))
+            if not dikey_ayrik or d < dikey_min:
+                en_yatay = min(en_yatay, y)
+    if en_3b < dikey_min:
+        return False, f"uav0 3B yakın ({en_3b:.0f} m < {dikey_min:.0f} m)"
+    if en_yatay < yatay_min:
+        return False, f"uav0 dalış koridorunda (yatay {en_yatay:.0f} m < {yatay_min:.0f} m)"
+    if math.isinf(en_yatay):
+        return True, f"uav0 dikey ayrık (3B ≥ {en_3b:.0f} m)"
+    return True, f"uav0 koridor dışı (yatay ≥ {en_yatay:.0f} m, 3B ≥ {en_3b:.0f} m)"
+
+
+def hedef_guncelle_uygun(konum, T_eski, T_yeni, yon_deg, geo, engeller, yol_kw, maks_kayma=25.0,
+                         maks_yanal_fark=15.0, kilit_payi=30.0):
+    """Anında kalkış sonrası yaklaşma sürerken gelen daha yüksek gözlem sayılı LoRa raporlarıyla hedef T'nin
+    dalış kilidinden (s < −L − kilit_payi) önce güvenle güncellenebilirliğini sınar (ROS'suz, saf geometri).
+    Dönüş: (uygun_mu, açıklama, yeni_hat_noktalari | None)."""
+    kayma = math.hypot(T_yeni[0] - T_eski[0], T_yeni[1] - T_eski[1])
+    if kayma < 0.05 or kayma > maks_kayma:
+        return False, f"kayma sınır dışı ({kayma:.2f} m)", None
+    s_eski, x_eski = hat_koordinat(konum[0], konum[1], T_eski, yon_deg)
+    s_yeni, x_yeni = hat_koordinat(konum[0], konum[1], T_yeni, yon_deg)
+    kilit_s = -geo["hat_uzunlugu_m"] - kilit_payi
+    if s_eski >= kilit_s or s_yeni >= kilit_s:
+        return False, f"dalış kilidi geçildi (s={s_eski:.0f} m)", None
+    if abs(x_yeni - x_eski) > maks_yanal_fark:
+        return False, f"yanal kayma büyük ({abs(x_yeni - x_eski):.1f} m > {maks_yanal_fark:.0f} m)", None
+    pts, hn = sabit_yol(T_yeni, yon_deg, geo, bas_irtifa=yol_kw.get("guvenli_irtifa", 120.0), **yol_kw)
+    pts_hat = [q for q in pts if q[3] != "hizalanma çemberi"]
+    ihl, _ = yol_ihlalleri(pts_hat, engeller)
+    if ihl:
+        return False, f"engel ihlali: {ihl[0][0]} ↔ {ihl[0][1]}", None
+    return True, f"kayma {kayma:.2f} m", hn
 
 
 class Uav0Izleyici:
@@ -491,7 +548,21 @@ def _dalis_akisi(args, c):
     R = args.loiter_yaricap
     def uav0_ne():
         m = node.pos0
-        return None if m is None else (m.x - dN, m.y - dE, -m.z)
+        if m is None:
+            return None
+        p1 = node.pos
+        if (p1 is not None and getattr(m, "xy_global", False) and getattr(p1, "xy_global", False)
+                and math.isfinite(getattr(m, "ref_lat", math.nan)) and math.isfinite(getattr(p1, "ref_lat", math.nan))):
+            import gorev_alani as ga
+            la0, lo0 = ga.ne_to_latlon(m.x, m.y, m.ref_lat, m.ref_lon)
+            n1, e1 = ga.latlon_to_ne(la0, lo0, p1.ref_lat, p1.ref_lon)
+            return (n1, e1, -m.z)
+        return (m.x - dN, m.y - dE, -m.z)
+
+    def uav0_hiz():
+        m = node.pos0
+        return None if m is None else (float(getattr(m, "vx", 0.0)), float(getattr(m, "vy", 0.0)),
+                                       -float(getattr(m, "vz", 0.0)))
 
     def komut(cmd, *params, timeout=1.0, tries=5):
         for _ in range(tries):
@@ -543,6 +614,10 @@ def _dalis_akisi(args, c):
 
     # uav0'ın yeri (2026-11-11): --uav0-kaynak canli → uav0'ın ölçülen KARARLI Hold çemberi beklenir, plan ona göre
     # kurulur (hangi şerit / yön / çıkış Hold'u olursa olsun). sabit → eski ön-hesap (qr_pass 210° hattı).
+    # aninda (2026-12-15): ilk LoRa paketi geldiği anda yerde BEKLEMEDEN kalkış; havada dinamik rapor iyileştirme ve
+    # dalış girişinde canlı 4B trafik ayrımı (canli_trafik_acik) uygulanır.
+    aninda = args.uav0_kaynak == "aninda"
+    uav0_statik_r = 0.0 if aninda else args.uav0_yaricap
     uav0_merkez, uav0_irtifa = None, args.uav0_irtifa
     if args.uav0_kaynak == "canli" and args.uav0_yaricap > 0:
         izl = Uav0Izleyici(args.uav0_hold_kararli, yaricap=args.uav0_yaricap)
@@ -550,7 +625,8 @@ def _dalis_akisi(args, c):
         def uav0_oturdu():
             m = node.pos0
             if m is not None:
-                izl.ekle(time.monotonic(), m.x - dN, m.y - dE, -m.z, m.vx, m.vy)
+                u = uav0_ne()
+                izl.ekle(time.monotonic(), u[0], u[1], u[2], m.vx, m.vy)
             return izl.kararli(time.monotonic()) is not None
         _log(f"uav0 canlı: kararlı Hold çemberi bekleniyor (≥ {args.uav0_hold_kararli:.0f} sn kararlı, en fazla "
              f"{args.uav0_bekleme_asimi:.0f} sn); uav1 Hold'da")
@@ -565,6 +641,10 @@ def _dalis_akisi(args, c):
                        "irtifa_m": round(uav0_irtifa, 1), "bekleme_sn": round(time.monotonic() - c.tespit_t, 1)}
         _log(f"uav0 {k['tur']}: Hold merkezi (uav1 NED) ({uav0_merkez[0]:.0f}, {uav0_merkez[1]:.0f}), irtifa "
              f"{uav0_irtifa:.0f} m; tespitten {res['uav0']['bekleme_sn']:.0f} sn sonra — plan buna göre kuruluyor")
+    elif aninda and args.uav0_yaricap > 0:
+        res["uav0"] = {"kaynak": "aninda", "trafik_yatay_m": args.uav0_trafik_yatay, "ayrim_min_m": args.ayrim_min}
+        _log(f"uav0 anında kip: LoRa mesajı alındı, yerde beklemeden kalkış planlanıyor "
+             f"(havada canlı trafik ayrımı ≥ {args.uav0_trafik_yatay:.0f} m yatay / {args.ayrim_min:.0f} m dikey)")
     elif args.uav0_yaricap > 0:
         res["uav0"] = {"kaynak": "sabit", "gecis_yonu": args.uav0_gecis_yonu, "gecis_bitis": args.uav0_gecis_bitis}
     p = node.pos
@@ -573,13 +653,14 @@ def _dalis_akisi(args, c):
                            args.duz_giris, args.hiz, args.alcalma_siniri, args.alcalma_payi, args.irtifa_onalma,
                            args.min_irtifa, args.pullup_tepki, suzulme_siniri=args.suzulme_siniri)
     engeller = dalis_engelleri(dN, dE, T, args.uav0_gecis_yonu, args.uav0_gecis_bitis, uav0_irtifa,
-                               args.uav0_yaricap, args.uav0_pay, args.ayrim_min, args.direk_pay, uav0_merkez=uav0_merkez)
+                               uav0_statik_r, args.uav0_pay, args.ayrim_min, args.direk_pay, uav0_merkez=uav0_merkez)
     yol_kw = dict(yaricap=R, guvenli_irtifa=args.guvenli_irtifa, tirmanma_hizi=args.tirmanma_hizi,
                   tirmanma_tol=args.tirmanma_tol)
+    desen = None
     if yer:
         # Plan KALKIŞTAN ÖNCE: doğrudan kerteriz (± sapma), direk payı ≥ 45 m, uav0 çıkış Hold'una 3B ≥ uav0-min-3b,
         # katılma mesafesi, dönüş rotası + iniş deseni. Uygun değilse uav1 hiç kalkmaz.
-        engeller = dalis_engelleri(dN, dE, T, args.uav0_gecis_yonu, args.uav0_gecis_bitis, uav0_irtifa, args.uav0_yaricap,
+        engeller = dalis_engelleri(dN, dE, T, args.uav0_gecis_yonu, args.uav0_gecis_bitis, uav0_irtifa, uav0_statik_r,
                                    args.uav0_pay, args.ayrim_min, max(args.direk_pay, 45.0), uav0_merkez=uav0_merkez)
         u0e = next((g for g in engeller if g["ad"] == "uav0_bekleme"), None)
         desen = yg.inis_deseni(args.pist_yonu, args.td_uzaklik, args.inis_yaklasma, args.inis_giris_irtifa, R)
@@ -591,7 +672,10 @@ def _dalis_akisi(args, c):
         plan = dalis_plani((p.x, p.y, -p.z), T, geo, engeller, args.yaklasma_yonu, merkez=(-dN, -dE), **yol_kw)
     res["profil"] = "dalis"
     res["plan"] = plan
-    res["rapor"] = getattr(node, "son_rapor", None)     # --girdi paket: planda kullanılan son TargetReport + uav1 ref
+    ilk_rap = getattr(node, "son_rapor", None)
+    res["ilk_rapor"] = dict(ilk_rap) if isinstance(ilk_rap, dict) else None
+    res["rapor"] = dict(ilk_rap) if isinstance(ilk_rap, dict) else ilk_rap     # --girdi paket: planda kullanılan son TargetReport + uav1 ref
+    res["hedef_guncellemeleri"] = []
     _log(f"hedef (uav1 NED) ({T[0]:.1f}, {T[1]:.1f}); dalış planı {json.dumps(plan, ensure_ascii=False)}")
     if geo["aci_kirpildi"]:
         _log(f"UYARI: istenen dalış açısı {geo['aci_istenen_deg']}° → {geo['aci_etkin_deg']}° (alçalma sınırı "
@@ -613,6 +697,56 @@ def _dalis_akisi(args, c):
     on_irtifa = -p.z if plan["giris"] == "dogrudan" else None
     c0 = next(((g["n"], g["e"]) for g in engeller if g["ad"] == "uav0_bekleme"), None)
     kalan_yol = [q for q in sabit_yol(T, yon, geo, bas_irtifa=-p.z, **yol_kw)[0] if q[3] in ("hat", "tırmanış")]
+    guncelle_aktif = bool(getattr(args, "hedef_guncelle", None)
+                          if getattr(args, "hedef_guncelle", None) is not None
+                          else (aninda or getattr(args, "girdi", "json") == "paket"))
+    hedef_kilitli = False
+
+    def hedef_yenile(pp):
+        nonlocal T, H, kalan_yol, hedef_kilitli
+        if not guncelle_aktif or hedef_kilitli or node.hedef is None:
+            return
+        s_now, _ = hat_koordinat(pp.x, pp.y, T, yon)
+        if s_now >= -geo["hat_uzunlugu_m"] - 30.0:
+            hedef_kilitli = True
+            return
+        T_aday = (node.hedef[0], node.hedef[1])
+        if math.hypot(T_aday[0] - T[0], T_aday[1] - T[1]) < 0.05:
+            return
+        sr = getattr(node, "son_rapor", None)
+        eski_rap = res.get("rapor")
+        if isinstance(sr, dict) and isinstance(eski_rap, dict) and sr.get("n_obs", 0) < eski_rap.get("n_obs", 0):
+            return
+        uyg, acik_g, hn_y = hedef_guncelle_uygun(
+            (pp.x, pp.y), T, T_aday, yon, geo, engeller, yol_kw,
+            maks_kayma=getattr(args, "hedef_guncelle_maks", 25.0))
+        if not uyg:
+            return
+        don_y = None
+        if yer and desen is not None:
+            don_y = yg.donus_rotasi(hn_y["C"], yon, desen["Lc"], engeller, args.guvenli_irtifa, (-dN, -dE),
+                                    lc_alt=desen["giris_irtifa_m"],
+                                    son_bacak_alt=min(args.inis_desen_irtifa, args.guvenli_irtifa))
+            if don_y is None:
+                return
+        kayma_m = round(math.hypot(T_aday[0] - T[0], T_aday[1] - T[1]), 2)
+        T = T_aday
+        H = (hn_y["H"][0], hn_y["H"][1])
+        kalan_yol = [q for q in sabit_yol(T, yon, geo, bas_irtifa=max(-pp.z, geo["giris_irtifa_m"]), **yol_kw)[0]
+                     if q[3] in ("hat", "tırmanış")]
+        plan["hedef"] = [round(T[0], 1), round(T[1], 1)]
+        for k_ in ("A", "H", "S", "C"):
+            plan[k_] = [round(v, 1) for v in hn_y[k_]]
+        if don_y is not None:
+            plan["donus"] = don_y
+        if isinstance(sr, dict):
+            res["rapor"] = dict(sr)
+        kayit_g = {"hedef": [round(T[0], 2), round(T[1], 2)], "kayma_m": kayma_m, "s_m": round(s_now, 1),
+                   "n_obs": sr.get("n_obs") if isinstance(sr, dict) else None,
+                   "sayac": sr.get("sayac") if isinstance(sr, dict) else None}
+        res["hedef_guncellemeleri"].append(kayit_g)
+        _log(f"HEDEF GÜNCELLENDİ: LoRa füzyon güncellemesi ({acik_g}, n_obs={kayit_g['n_obs']}) → "
+             f"yeni hedef ({T[0]:.1f}, {T[1]:.1f})")
 
     # A) HİZALANMA (Hold modunda; OFFBOARD yok)
     t_hiz = time.monotonic()
@@ -658,6 +792,7 @@ def _dalis_akisi(args, c):
             return no_go(f"abort (kapı): {nk}", 2)
         pp = node.pos
         alt = -pp.z
+        hedef_yenile(pp)
         s, x = hat_koordinat(pp.x, pp.y, T, yon)
         node.stream((T[0] + s * d[0], T[1] + s * d[1], -komut_irtifa(s, geo, on_irtifa)),
                     (args.hiz * d[0], args.hiz * d[1], 0.0))
@@ -672,8 +807,16 @@ def _dalis_akisi(args, c):
                 asil_engel = son_neden
         if ok and args.uav0_yaricap > 0:
             u = uav0_ne()
-            ok, son_neden = uav0_kapisi(None if u is None else u[:2], kalan_yol, c0,
-                                        args.uav0_yaricap + args.uav0_pay, args.ayrim_min)
+            if aninda and plan["giris"] == "yer":
+                # Kalkış sonrası üs çevresinde hemen OFFBOARD'a geçilir; yalnız yakın 3B çakışma önlenir, dalış
+                # koridoru denetimi A noktasına yaklaşırken (s ≥ −L − 40 m) yapılır.
+                if u is None:
+                    ok, son_neden = False, "uav0 konumu yok"
+                elif mesafe_3b(pp.x, pp.y, alt, u[0], u[1], u[2]) < max(args.ayrim_min, 80.0):
+                    ok, son_neden = False, f"uav0 kalkış bölgesine yakın ({mesafe_3b(pp.x, pp.y, alt, u[0], u[1], u[2]):.0f} m)"
+            else:
+                ok, son_neden = uav0_kapisi(None if u is None else u[:2], kalan_yol, c0,
+                                            args.uav0_yaricap + args.uav0_pay, args.ayrim_min)
             if not ok:
                 asil_engel = son_neden
         now = time.monotonic()
@@ -701,6 +844,7 @@ def _dalis_akisi(args, c):
     dalis_bas = None; neden = None; nxt = time.monotonic(); kayma_log = 0.0
     nxt0 = nxt
     en_buyuk_x = 0.0
+    trafik_kapisi_gecildi = not (aninda and args.uav0_yaricap > 0)
     while True:
         rclpy.spin_once(node, timeout_sec=1.0 / c.LOOP_HZ)
         if not node.offboard():
@@ -708,15 +852,79 @@ def _dalis_akisi(args, c):
             res["sonuc"] = "abort"; res["neden"] = "OFFBOARD kaybı"; return 2
         pp = node.pos
         alt = -pp.z
+        hedef_yenile(pp)
         s, x = hat_koordinat(pp.x, pp.y, T, yon)
         n = c.abort_nedeni()
         u = uav0_ne() if args.uav0_yaricap > 0 else None
+        if not trafik_kapisi_gecildi and s >= -geo["hat_uzunlugu_m"] - 40.0:
+            acik_tr, neden_tr = canli_trafik_acik(u, uav0_hiz(), kalan_yol, args.uav0_trafik_yatay, args.ayrim_min)
+            if acik_tr:
+                trafik_kapisi_gecildi = True
+                res.setdefault("uav0", {})["trafik_kapisi"] = {"durum": "acik", "aciklama": neden_tr, "s_m": round(s, 1)}
+                _log(f"TRAFİK KAPISI AÇIK (s={s:+.0f} m): {neden_tr}")
+            else:
+                # uav0 henüz dalış bölgesinden ayrılmadı: çarpışma / görev iptali yerine engelden uzak H bekleme
+                # çemberinde güvenli irtifada tur at, koridor açılınca giriş irtifasına alçalıp dalışa devam et.
+                bekleme_alt = max(geo["giris_irtifa_m"], 60.0)
+                H_bekle, s_bekle = H, -geo["hat_uzunlugu_m"]
+                for ek_geri in (0.0, 100.0, 200.0, 300.0):
+                    sb = -geo["hat_uzunlugu_m"] - ek_geri
+                    Ab = (T[0] + sb * d[0], T[1] + sb * d[1])
+                    Hb = (Ab[0] + R * _r[0], Ab[1] + R * _r[1])
+                    if (not yol_ihlalleri(_cember(Hb, R, bekleme_alt, "hizalanma çemberi"), engeller)[0]
+                            and not yol_ihlalleri(_cember(Hb, R, geo["giris_irtifa_m"], "hizalanma çemberi"), engeller)[0]):
+                        H_bekle, s_bekle = Hb, sb
+                        break
+                _log(f"TRAFİK BEKLEME (s={s:+.0f} m): {neden_tr} → H ({H_bekle[0]:.0f}, {H_bekle[1]:.0f}) @ {bekleme_alt:.0f} m çemberinde beklenecek")
+                t_hb = time.monotonic(); son_hc = 0.0; hold_gec = False
+                while time.monotonic() - t_hb < 10.0:
+                    rclpy.spin_once(node, timeout_sec=1.0 / c.LOOP_HZ)
+                    node.stream((T[0] + s * d[0], T[1] + s * d[1], -bekleme_alt), (args.hiz * d[0], args.hiz * d[1], 0.0))
+                    if nav.nav == c.AUTO_LOITER and nav.fresh(1.5) and not node.offboard():
+                        hold_gec = True; break
+                    if time.monotonic() - son_hc >= 0.5:
+                        son_hc = time.monotonic()
+                        node.pub_cmd.publish(c.make_vehicle_command(args.uav, node.ts(), VC.VEHICLE_CMD_DO_SET_MODE, 1.0, 4.0, 3.0))
+                if not hold_gec or not reposition(H_bekle[0], H_bekle[1], bekleme_alt):
+                    return no_go("trafik bekleme Hold'una geçilemedi", 2)
+                hata_tr = hold_bekle(lambda: canli_trafik_acik(uav0_ne(), uav0_hiz(), kalan_yol,
+                                                               args.uav0_trafik_yatay, args.ayrim_min)[0],
+                                     args.uav0_bekleme_asimi, "uav0 koridor boşaltma bekleniyor")
+                if hata_tr:
+                    return no_go(f"uav0 koridoru boşaltmadı ({hata_tr})", 2 if hata_tr.startswith("abort") else 3)
+                if not reposition(H_bekle[0], H_bekle[1], geo["giris_irtifa_m"]):
+                    return no_go("DO_REPOSITION (trafik sonrası giriş irtifası) kabul edilmedi")
+                s_fark = s_bekle + geo["hat_uzunlugu_m"]
+                t_k2 = time.monotonic(); son_c2 = 0.0
+                while not node.offboard():
+                    rclpy.spin_once(node, timeout_sec=1.0 / c.LOOP_HZ)
+                    nk2 = c.abort_nedeni_kritik()
+                    if nk2:
+                        return no_go(f"abort (trafik sonrası kapı): {nk2}", 2)
+                    pp2 = node.pos; alt2 = -pp2.z
+                    s2, x2 = hat_koordinat(pp2.x, pp2.y, T, yon)
+                    node.stream((T[0] + s2 * d[0], T[1] + s2 * d[1], -komut_irtifa(s2, geo, None)),
+                                (args.hiz * d[0], args.hiz * d[1], 0.0))
+                    rh2 = aci_farki(math.degrees(math.atan2(pp2.vy, pp2.vx)), yon)
+                    ok2, _ = devralma_kosulu(s2 - s_fark, x2, rh2, alt2, geo, dikey_hiz=-getattr(pp2, "vz", 0.0))
+                    if ok2:
+                        ok2, _ = canli_trafik_acik(uav0_ne(), uav0_hiz(), kalan_yol, args.uav0_trafik_yatay, args.ayrim_min)
+                    now2 = time.monotonic()
+                    if ok2 and now2 - son_c2 >= 1.0:
+                        son_c2 = now2
+                        node.pub_cmd.publish(c.make_vehicle_command(args.uav, node.ts(), VC.VEHICLE_CMD_DO_SET_MODE, 1.0, 6.0))
+                    if now2 - t_k2 > args.hizalama_asimi:
+                        return no_go("trafik sonrası hizalama zaman aşımı")
+                on_irtifa = None
+                trafik_kapisi_gecildi = True
+                res.setdefault("uav0", {})["trafik_kapisi"] = {"durum": "bekledi_ve_acildi"}
+                continue
         if n is None and u is not None and mesafe_3b(pp.x, pp.y, alt, u[0], u[1], u[2]) < args.ayrim_min:
             n = f"uav0 ayrımı < {args.ayrim_min:.0f} m"
         if n:
             _log(f"ABORT (hat): {n} → tırmanış"); res["sonuc"] = "abort"; res["neden"] = n
             neden = f"abort: {n}"; break
-        neden = durma_karari(s, x, alt, geo)
+        neden = durma_karari(s, x, alt, geo, alcalma_hizi=getattr(pp, "vz", None))
         if neden:
             break
         if dalis_bas is None and s >= s_d0:
@@ -860,9 +1068,29 @@ def _run_flight(args):
                 self.create_subscription(String, "/hedef_konum_role", self.on_role, 50)
             # dalis profili: uav0 konumu (canlı ayrım denetimi); uav0 yerel NED'inde gelir
             self.pos0 = None
+            self.uav0_ayrim_min = None
             if args.profil == "dalis" and args.uav0_yaricap > 0:
                 self.create_subscription(VehicleLocalPosition, f"{get_fmu_prefix(0)}/out/vehicle_local_position_v1",
-                                         lambda m: setattr(self, "pos0", m), SENSOR_QOS)
+                                         self.on_pos0, SENSOR_QOS)
+
+        def on_pos0(self, m):
+            self.pos0 = m
+            p1 = self.pos
+            if p1 is None or self.landed is not False:
+                return
+            if (getattr(m, "xy_global", False) and getattr(p1, "xy_global", False)
+                    and math.isfinite(getattr(m, "ref_lat", math.nan)) and math.isfinite(getattr(p1, "ref_lat", math.nan))):
+                import gorev_alani as ga
+                la0, lo0 = ga.ne_to_latlon(m.x, m.y, m.ref_lat, m.ref_lon)
+                n0, e0 = ga.latlon_to_ne(la0, lo0, p1.ref_lat, p1.ref_lon)
+            else:
+                n0, e0 = m.x - args.kaynak_fark_n, m.y - args.kaynak_fark_e
+            yat = math.hypot(p1.x - n0, p1.y - e0)
+            dik = abs((-p1.z) - (-m.z))
+            d3 = math.hypot(yat, dik)
+            if self.uav0_ayrim_min is None or d3 < self.uav0_ayrim_min["3b_m"]:
+                self.uav0_ayrim_min = {"3b_m": round(d3, 1), "yatay_m": round(yat, 1), "dikey_m": round(dik, 1),
+                                       "uav1_irtifa_m": round(-p1.z, 1), "uav0_irtifa_m": round(-m.z, 1)}
 
         def on_role(self, msg):
             try:
@@ -1250,6 +1478,8 @@ def _run_flight(args):
         res["bitis"] = time.strftime("%H:%M:%S")
         try:
             res["okuma"] = node.okuma_ozet()
+            if getattr(node, "uav0_ayrim_min", None) is not None:
+                res["uav0_ayrim_min"] = node.uav0_ayrim_min
         except (NameError, AttributeError):
             pass
         if args.sonuc:
@@ -1340,9 +1570,16 @@ def build_parser():
     ap.add_argument("--tirmanma-tol", type=float, default=5.0, help="[dalis] güvenli irtifa toleransı [m]")
     ap.add_argument("--direk-pay", type=float, default=40.0, help="[dalis] arena engellerine yatay pay [m]")
     ap.add_argument("--ayrim-min", type=float, default=40.0, help="[dalis] uav0 ile en küçük ayrım [m]")
-    ap.add_argument("--uav0-kaynak", choices=("canli", "sabit"), default="canli",
+    ap.add_argument("--uav0-kaynak", choices=("canli", "sabit", "aninda"), default="canli",
                     help="[dalis] uav0 Hold çemberi: canli = uav0'ın ölçülen kararlı Hold'u beklenir (her şerit/yön/çıkış); "
-                         "sabit = hedef + gecis_bitis·gecis_yonu ön-hesabı (qr_pass 210° testleri)")
+                         "sabit = hedef + gecis_bitis·gecis_yonu ön-hesabı (qr_pass 210° testleri); "
+                         "aninda = ilk LoRa paketinde yerde beklemeden kalkış + havada canlı 4B trafik ayrımı ve rapor iyileştirme")
+    ap.add_argument("--uav0-trafik-yatay", type=float, default=150.0,
+                    help="[dalis, aninda] dalış girişinde uav0 dikey ayrık değilse gereken en küçük yatay açıklık [m]")
+    ap.add_argument("--hedef-guncelle", type=int, choices=(0, 1), default=None,
+                    help="[dalis] dalış kilidinden (s < −L − 30 m) önce yeni LoRa raporlarıyla hedefi güncelle (vars. paket/aninda: 1)")
+    ap.add_argument("--hedef-guncelle-maks", type=float, default=25.0,
+                    help="[dalis] dinamik hedef güncellemesinde kabul edilen en büyük kayma [m]")
     ap.add_argument("--uav0-hold-kararli", type=float, default=8.0, help="[dalis, canli] Hold kestirimi bu kadar sn kararlı olmalı")
     ap.add_argument("--uav0-bekleme-asimi", type=float, default=240.0, help="[dalis, canli] uav0 Hold'u için en fazla bekleme [sn] → NO-GO")
     ap.add_argument("--uav0-gecis-yonu", type=float, default=210.0, help="[dalis] uav0 QR geçiş yönü (qr_pass --heading)")

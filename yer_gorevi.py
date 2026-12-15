@@ -645,7 +645,15 @@ def donus_inis(args, c, arac, plan, T, yon_deg, log):
             if hizalandi:
                 en_x = max(en_x, abs(xb))
             sn = max(0.0, min(Lb, sb))
-            alt_k = alt_sp + (desen_alt - alt_sp) * min(1.0, max(0.0, sn / Lb)) if (son and Lb > 1.0) else alt_sp
+            if son and Lb > 1.0:
+                # Uzun dönüş bacağında (arena geçişi) güvenli irtifa korunur; desen irtifasına alçalma yalnız son
+                # yaklaşımda (görev devrinden önceki ~500 m, engellerden uzak üs bölgesinde) başlar.
+                ini_son = max(1.0, Lb - args.gorev_mesafe)
+                ini_bas = max(0.0, ini_son - 500.0)
+                oran = 0.0 if sn <= ini_bas else min(1.0, (sn - ini_bas) / max(ini_son - ini_bas, 1.0))
+                alt_k = alt_sp + (desen_alt - alt_sp) * oran
+            else:
+                alt_k = alt_sp
             node.stream((a[0] + sn * db[0], a[1] + sn * db[1], -alt_k), (args.hiz * db[0], args.hiz * db[1], 0.0))
             if son and math.dist((pp.x, pp.y), b) <= args.gorev_mesafe:
                 break

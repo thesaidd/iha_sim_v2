@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""
+gorev_cember_dalis_test.py — Uzak arama çemberi + LoRa anında kalkışlı dalış İHA algoritması ve 19 aşamalı görev
+çizelgesi kuru testleri (simülasyon başlatmaz).
+
+Sınananlar:
+  1. Öngörülü irtifa koruması (durma_karari alcalma_hizi): nominal çökmede 3B 20 m durma, aşırı çökme hızında erken pull-up.
+  2. Canlı 4B trafik kapısı (canli_trafik_acik): yatay/dikey ayrım ve ileri hız izdüşümü denetimi.
+  3. Dinamik LoRa hedef güncellemesi (hedef_guncelle_uygun): kilitten önce güvenli güncelleme, kilit sonrası ve aşırı/engelli kayma reddi.
+  4. 50 farklı tohumlu uzak çember senaryosunda (senaryo.py) dalış İHA yer_plani + keşif İHA kesif_inis karşılıklı ayrım ve engel denetimi.
+  5. Kinematik akış (--uav0-kaynak aninda):
+       (a) İlk LoRa paketinde beklemeden kalkış + uçuşta gelen yüksek gözlemli LoRa paketiyle hedef iyileştirme → 3B ≤ 20 m durma → iniş → disarm,
+       (b) uav0 hedef üstünde oyalanırken uav1'in çarpışma yerine H çemberinde bekleyip koridor açılınca dalışı tamamlaması.
+  6. 19 aşamalı görev çizelgesi (gorev_durum.FAZLAR) ve görev paneli (gorev_paneli.py) eksiksiz 19/19 çizim testi.
+"""
+import math
+import os
+import sys
+import types
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.expanduser(os.environ.get("BAPP", "~/bapp")))
+
+import gorev_durum as gd  # noqa: E402
+import gorev_paneli as gp  # noqa: E402
+import kesif_inis as ki  # noqa: E402
+import lora_yaklasma as ly  # noqa: E402
+import senaryo as sn  # noqa: E402
+import yer_gorevi as yg  # noqa: E402
+import yer_gorevi_test as ygt  # noqa: E402
+
+N_OK = 0
+
+
+def dogrula(kosul, ad):
+    global N_OK
+    if not kosul:
+        print(f"✘ {ad}")
+        raise AssertionError(ad)
+    N_OK += 1
+    print(f"✔ {ad}")
+
+
+def test_ongorulu_irtifa():
+    geo = ly.dalis_geometrisi(alcalma_siniri=4.0, suzulme_siniri=2.4)
+    # Nominal dalış çökme hızı (~1.9 m/s): 15.1 m'de erken tetiklemez, 3B <= 20 m tetikler
+    dogrula(ly.durma_karari(-16.0, 0.0, 15.1, geo, alcalma_hizi=1.9) is None, "nominal çökmede erken pull-up yok")
+    dogrula(ly.durma_karari(-13.0, 0.0, 15.0, geo, alcalma_hizi=1.9) == "durma-mesafesi (3b)", "nominal çökmede 3B 20 m durma")
+    # Aşırı çökme hızı (4.5 m/s @ 14.0 m → 14.0 - 4.5*1.5 = 7.25 < 8.0 m): tabana inmeden erken pull-up
+    k = ly.durma_karari(-30.0, 0.0, 14.0, geo, alcalma_hizi=4.5)
+    dogrula(k is not None and k.startswith("öngörülü irtifa koruması"), f"aşırı çökmede öngörülü pull-up ({k})")
+    # Yüksek irtifada (> durma_irtifa + 8 = 23 m) geçici çökme hızı yanlış tetiklemez
+    dogrula(ly.durma_karari(-120.0, 0.0, 30.0, geo, alcalma_hizi=4.5) is None, "yüksek irtifada yanlış tetikleme yok")
+
+
+def test_canli_trafik():
+    geo = ly.dalis_geometrisi(alcalma_siniri=4.0, suzulme_siniri=2.4)
+    yol = [q for q in ly.sabit_yol((180.0, 560.0), 68.0, geo)[0] if q[3] in ("hat", "tırmanış")]
+    dogrula(not ly.canli_trafik_acik(None, None, yol)[0], "uav0 verisi yoksa trafik kapısı kapalı")
+    # uav0 hedefin tam üstünde, 100 m irtifada (tırmanış yolu 15..120 m ile dikey çakışıyor) → kapalı
+    dogrula(not ly.canli_trafik_acik((180.0, 560.0, 100.0), (0.0, 0.0, 0.0), yol)[0], "uav0 hedef üstünde 100 m → kapalı")
+    # uav0 şu an 180 m uzakta ama 15 m/s hızla doğrudan hedefe giriyor → 12 sn öngörü yakalar → kapalı
+    dogrula(not ly.canli_trafik_acik((0.0, 560.0, 60.0), (15.0, 0.0, 0.0), yol)[0], "uav0 koridora doğru geliyor → 4B öngörü kapalı")
+    # uav0 165 m irtifada (tüm yol ≤ 120 m, dikey fark ≥ 45 m > 40 m) → dikey ayrık → açık
+    ok_d, ac_d = ly.canli_trafik_acik((180.0, 560.0, 165.0), (-10.0, 5.0, 0.0), yol)
+    dogrula(ok_d and "dikey ayrık" in ac_d, f"uav0 165 m'de dikey ayrık → açık ({ac_d})")
+    # uav0 çemberden 260 m güneye çıkmış → yatay ayrık → açık
+    ok_y, ac_y = ly.canli_trafik_acik((-120.0, 470.0, 100.0), (-12.0, 8.0, 0.0), yol)
+    dogrula(ok_y and "koridor dışı" in ac_y, f"uav0 260 m uzakta → açık ({ac_y})")
+
+
+def test_hedef_guncelleme():
+    geo = ly.dalis_geometrisi(alcalma_siniri=4.0, suzulme_siniri=2.4)
+    dN, dE = 200.0, -950.0
+    T0 = (180.0, 560.0)
+    eng = ly.dalis_engelleri(dN, dE, T0, uav0_yaricap=0.0, direk_pay=45.0)
+    kw = dict(yaricap=80.0, guvenli_irtifa=120.0, tirmanma_hizi=3.0, tirmanma_tol=5.0)
+    # Yaklaşma başı (s ≈ -480 m < -280 m), 2.2 m füzyon düzeltmesi → kabul
+    ok, ac, hn = ly.hedef_guncelle_uygun((0.0, 120.0), T0, (181.5, 561.6), 68.0, geo, eng, kw)
+    dogrula(ok and hn is not None, f"yaklaşmada 2.2 m LoRa füzyon güncellemesi kabul ({ac})")
+    # Dalış kilidi geçildikten sonra (A yakınında, s ≈ -240 m) → ret
+    d, _ = ly.yon_birim(68.0)
+    yakin = (T0[0] - 240.0 * d[0], T0[1] - 240.0 * d[1])
+    ok2, ac2, _ = ly.hedef_guncelle_uygun(yakin, T0, (181.5, 561.6), 68.0, geo, eng, kw)
+    dogrula(not ok2 and "dalış kilidi" in ac2, f"dalış kilidi içinde güncelleme reddedildi ({ac2})")
+    # Sahte büyük sıçrama (60 m > 25 m) → ret
+    ok3, ac3, _ = ly.hedef_guncelle_uygun((0.0, 120.0), T0, (240.0, 560.0), 68.0, geo, eng, kw)
+    dogrula(not ok3 and "sınır dışı" in ac3, f"aşırı hedef sıçraması reddedildi ({ac3})")
+
+
+def test_50_tohum_senaryo():
+    geo = ly.dalis_geometrisi(alcalma_siniri=4.0, suzulme_siniri=2.4)
+    dN, dE = 200.0, -950.0
+    desen1 = yg.inis_deseni(90.0, 50.0, 350.0, 25.0, 80.0)
+    adaylar = [float(a) for a in range(0, 360, 5)]
+    min_direk = math.inf
+    min_orbit_ayrim = math.inf
+    for tohum in range(1, 51):
+        s = sn.uret(tohum)
+        mn, me = s["gercek"]["ned"]
+        T1 = (mn - dN, me - dE)
+        eng = ly.dalis_engelleri(dN, dE, T1, uav0_yaricap=0.0, direk_pay=45.0)
+        p1 = yg.yer_plani(T1, geo, eng, 90.0, 120.0, 25.0, 22.0, uav0=None, merkez=(-dN, -dE), desen=desen1)
+        assert p1["uygun"], f"tohum {tohum}: dalış planı uygun değil: {p1.get('neden')}"
+        pts, _ = ly.sabit_yol(T1, p1["yon_deg"], geo, bas_irtifa=120.0, guvenli_irtifa=120.0, tirmanma_hizi=3.0, tirmanma_tol=5.0)
+        for qn, qe, qa, qt in pts:
+            if qt != "hizalanma çemberi" and qa < 155.0:
+                min_direk = min(min_direk, ygt.direk_mesafesi(qn, qe))
+        # Keşif iniş planı (--kamikaze-us 200 -950 uzatılmış koridorla) ile dalış tırmanış sonu C ayrımı
+        dn_k, de_k = mn - dN, me - dE
+        uz_k = math.hypot(dn_k, de_k)
+        kam_son = (mn + 550.0 * dn_k / uz_k, me + 550.0 * de_k / uz_k)
+        d0, _ = ki.inis_plani(adaylar, kacin=[(mn, me, 60.0)], bas=(50.0, -420.0), tercih="kisa",
+                              kamikaze_hat=((dN, dE), kam_son), kamikaze_pay=150.0, hedef=(mn, me))
+        assert d0 is not None, f"tohum {tohum}: keşif iniş planı yok"
+        C0 = (p1["C"][0] + dN, p1["C"][1] + dE)
+        min_orbit_ayrim = min(min_orbit_ayrim, math.dist(C0, d0["Lc"]) - 80.0)
+    dogrula(min_direk >= 46.5, f"50 tohumda dalış + tırmanış tüm 140 m direklerden ≥ 46.5 m uzak (en küçük {min_direk:.1f} m)")
+    dogrula(min_orbit_ayrim >= 400.0, f"50 tohumda dalış tırmanış sonu C ile keşif iniş orbiti ≥ 400 m ayrık (en küçük {min_orbit_ayrim:.0f} m)")
+
+
+def test_aninda_kalkis_ve_dinamik_guncelleme_akisi():
+    """Sahte araçla --uav0-kaynak aninda akışı: ilk LoRa paketinde hemen kalkar, yaklaşmada 2. LoRa paketiyle hedefi
+    günceller, uav0 çemberden ayrılmışken beklemeden dalar, 3B ≤ 20 m'de durur, üsse dönüp iner ve disarm olur."""
+    s = sn.uret(1)
+    mn_gercek, me_gercek = s["gercek"]["ned"]
+    dN, dE = 200.0, -950.0
+    # İlk rapor 2.5 m hatalı (n_obs=2), yaklaşmada gelecek füzyon raporu tam hedefte (n_obs=31)
+    T_ilk = (mn_gercek + 2.0 - dN, me_gercek - 1.5 - dE)
+    T_fuzyon = (mn_gercek - dN, me_gercek - dE)
+
+    args = ly.build_parser().parse_args([
+        "--profil", "dalis", "--alcalma-siniri", "4.0", "--baslangic", "yer",
+        "--uav0-kaynak", "aninda", "--hedef-guncelle", "1",
+        "--kaynak-fark-n", str(dN), "--kaynak-fark-e", str(dE), "--pist-yonu", "90.0",
+    ])
+    zaman = ygt._Zaman()
+    desen = yg.inis_deseni(args.pist_yonu, args.td_uzaklik, args.inis_yaklasma, args.inis_giris_irtifa, args.loiter_yaricap)
+    arac = ygt._YerArac(zaman, 90.0, args.kalkis_irtifa, desen)
+    arac.hedef = T_ilk
+    arac.son_rapor = {"marker_id": 0, "n_obs": 2, "sayac": 1, "uav1_n": T_ilk[0], "uav1_e": T_ilk[1]}
+    # uav0 başlangıçta marker üstünde (100 m), sonra güneydoğuya (0, 0)'a doğru 15 m/s hızla uzaklaşıyor!
+    u0_t0 = zaman.t
+
+    def guncel_pos0(t_simdi):
+        dt = t_simdi - u0_t0
+        # (380, -388) → (0, -400) yönünde 15 m/s çıkış
+        n0 = mn_gercek - 12.0 * dt
+        e0 = me_gercek - 2.0 * dt
+        alt0 = 100.0 if dt < 35.0 else min(160.0, 100.0 + 2.5 * (dt - 35.0))
+        return types.SimpleNamespace(x=n0, y=e0, z=-alt0, vx=-12.0, vy=-2.0, vz=0.0, xy_global=False)
+
+    arac.pos0 = guncel_pos0(zaman.t)
+    guncellendi_bayrak = [False]
+
+    def spin_once(node, timeout_sec=0.05):
+        dt = max(0.02, min(timeout_sec, 0.1))
+        zaman.t += dt
+        node.pos0 = guncel_pos0(zaman.t)
+        # Kalkıştan 8 sn sonra 2. LoRa paketi (n_obs=31) gelir!
+        if not guncellendi_bayrak[0] and zaman.t - u0_t0 >= 8.0:
+            guncellendi_bayrak[0] = True
+            node.hedef = T_fuzyon
+            node.son_rapor = {"marker_id": 0, "n_obs": 31, "sayac": 2, "uav1_n": T_fuzyon[0], "uav1_e": T_fuzyon[1]}
+        node.adim(dt)
+
+    adlar = {3: "AUTO_MISSION", 4: "AUTO_LOITER", 14: "OFFBOARD", 17: "AUTO_TAKEOFF"}
+    nav = type("Nav", (), {"nav": property(lambda self: arac.nav()), "fresh": lambda self, a=2.0: True,
+                           "name": lambda self: adlar[arac.nav()]})()
+    res = {}
+    c = types.SimpleNamespace(
+        node=arac, nav=nav, res=res, rclpy=types.SimpleNamespace(spin_once=spin_once), LOOP_HZ=20, tespit_t=zaman.t,
+        rtf_ort=lambda: 0.98, abort_nedeni=lambda: None, abort_nedeni_kritik=lambda: None, AUTO_LOITER=4,
+        VehicleCommand=ygt._VC, VehicleCommandAck=ygt._VCA,
+        make_vehicle_command=lambda uav, ts, cmd, *prm: (cmd, tuple(float(v) for v in prm)),
+        ne_to_latlon=lambda n, e, rl, ro: (n, e),
+        control_mode_name=lambda m: "OFFBOARD" if m.flag_control_offboard_enabled else "AUTO", arac=arac)
+    satirlar = []
+    eski = (ly.time, ly._log, yg.time, yg.kalkis_komutu, yg.gorev_yukle)
+    ly.time = yg.time = zaman
+    ly._log = lambda m: satirlar.append(m)
+    yg.kalkis_komutu = lambda a, irtifa, param_bekleme=0.0, log=None: a.kalkis_komutu(irtifa)
+    yg.gorev_yukle = lambda a, og, asim=10.0: (True, "sahte ACK")
+    try:
+        kod = ly._dalis_akisi(args, c)
+    finally:
+        ly.time, ly._log, yg.time, yg.kalkis_komutu, yg.gorev_yukle = eski
+
+    dogrula(kod == 0 and res.get("sonuc") == "indi", f"anında kalkış akışı indi ve disarm oldu (kod={kod}, sonuc={res.get('sonuc')})")
+    dogrula(res.get("tespit_kalkis_komutu_sn", 99) < 1.0, f"LoRa paketinden kalkış komutuna gecikme < 1 s ({res.get('tespit_kalkis_komutu_sn')} s)")
+    dogrula(len(res.get("hedef_guncellemeleri", [])) == 1 and res["rapor"]["n_obs"] == 31,
+            f"uçuşta yeni LoRa paketiyle hedef güncellendi ({res['hedef_guncellemeleri']})")
+    dogrula(res["uav0"]["trafik_kapisi"]["durum"] == "acik", f"canlı trafik kapısı beklemesiz açık geçti ({res['uav0']['trafik_kapisi']})")
+    dogrula(res["durma_nedeni"] == "durma-mesafesi (3b)" and res["durma"]["3b_m"] <= 20.0,
+            f"güncellenen hedefe 3B ≤ 20 m durma ({res['durma']['3b_m']} m)")
+    dogrula(res["dip_irtifa_m"] >= 8.0, f"pull-up dip irtifası güvenli ({res['dip_irtifa_m']} m ≥ 8 m)")
+
+
+def test_trafik_bekleme_akisi():
+    """uav0 hedef üstünde oyalanırken uav1 s >= -L - 40 m'de H çemberine geçip bekler; uav0 ayrılınca dalışı ve inişi tamamlar."""
+    s = sn.uret(2)
+    mn_gercek, me_gercek = s["gercek"]["ned"]
+    dN, dE = 200.0, -950.0
+    T = (mn_gercek - dN, me_gercek - dE)
+    args = ly.build_parser().parse_args([
+        "--profil", "dalis", "--alcalma-siniri", "4.0", "--baslangic", "yer",
+        "--uav0-kaynak", "aninda", "--hedef-guncelle", "0",
+        "--kaynak-fark-n", str(dN), "--kaynak-fark-e", str(dE), "--pist-yonu", "90.0",
+    ])
+    zaman = ygt._Zaman()
+    desen = yg.inis_deseni(args.pist_yonu, args.td_uzaklik, args.inis_yaklasma, args.inis_giris_irtifa, args.loiter_yaricap)
+    arac = ygt._YerArac(zaman, 90.0, args.kalkis_irtifa, desen)
+    eski_komut = arac._komut
+
+    def komut_reposition(msg):
+        cmd, prm = msg
+        if cmd == ygt._VC.VEHICLE_CMD_DO_REPOSITION and len(prm) >= 7:
+            arac.hold_c = (prm[4], prm[5])
+            arac.hold_alt = prm[6]
+            arac.ack[cmd] = ygt._VCA.VEHICLE_CMD_RESULT_ACCEPTED
+            return
+        eski_komut(msg)
+
+    arac.pub_cmd = types.SimpleNamespace(publish=komut_reposition)
+    arac.hedef = T
+    arac.son_rapor = {"marker_id": 0, "n_obs": 15, "sayac": 1, "uav1_n": T[0], "uav1_e": T[1]}
+    u0_t0 = zaman.t
+
+    def guncel_pos0(t_simdi):
+        dt = t_simdi - u0_t0
+        # İlk 50 sn boyunca uav0 hedefin tam üstünde 100 m'de oyalanır (uav1 ~33. sn'de s=-290 m'ye varır → H'de bekler!)
+        if dt < 50.0:
+            return types.SimpleNamespace(x=mn_gercek, y=me_gercek, z=-100.0, vx=0.0, vy=0.0, vz=0.0, xy_global=False)
+        dt2 = dt - 50.0
+        return types.SimpleNamespace(x=mn_gercek - 15.0 * dt2, y=me_gercek, z=-100.0, vx=-15.0, vy=0.0, vz=0.0, xy_global=False)
+
+    arac.pos0 = guncel_pos0(zaman.t)
+
+    def spin_once(node, timeout_sec=0.05):
+        dt = max(0.02, min(timeout_sec, 0.1))
+        zaman.t += dt
+        node.pos0 = guncel_pos0(zaman.t)
+        node.adim(dt)
+
+    adlar = {3: "AUTO_MISSION", 4: "AUTO_LOITER", 14: "OFFBOARD", 17: "AUTO_TAKEOFF"}
+    nav = type("Nav", (), {"nav": property(lambda self: arac.nav()), "fresh": lambda self, a=2.0: True,
+                           "name": lambda self: adlar[arac.nav()]})()
+    res = {}
+    c = types.SimpleNamespace(
+        node=arac, nav=nav, res=res, rclpy=types.SimpleNamespace(spin_once=spin_once), LOOP_HZ=20, tespit_t=zaman.t,
+        rtf_ort=lambda: 0.98, abort_nedeni=lambda: None, abort_nedeni_kritik=lambda: None, AUTO_LOITER=4,
+        VehicleCommand=ygt._VC, VehicleCommandAck=ygt._VCA,
+        make_vehicle_command=lambda uav, ts, cmd, *prm: (cmd, tuple(float(v) for v in prm)),
+        ne_to_latlon=lambda n, e, rl, ro: (n, e),
+        control_mode_name=lambda m: "OFFBOARD" if m.flag_control_offboard_enabled else "AUTO", arac=arac)
+    satirlar = []
+    eski = (ly.time, ly._log, yg.time, yg.kalkis_komutu, yg.gorev_yukle)
+    ly.time = yg.time = zaman
+    ly._log = lambda m: satirlar.append(m)
+    yg.kalkis_komutu = lambda a, irtifa, param_bekleme=0.0, log=None: a.kalkis_komutu(irtifa)
+    yg.gorev_yukle = lambda a, og, asim=10.0: (True, "sahte ACK")
+    try:
+        kod = ly._dalis_akisi(args, c)
+    finally:
+        ly.time, ly._log, yg.time, yg.kalkis_komutu, yg.gorev_yukle = eski
+
+    dogrula(kod == 0 and res.get("sonuc") == "indi",
+            f"trafik beklemeli dalış akışı güvenle indi ve disarm oldu (kod={kod}, sonuc={res.get('sonuc')})")
+    dogrula(res["uav0"]["trafik_kapisi"]["durum"] == "bekledi_ve_acildi",
+            f"uav0 koridordayken H çemberinde bekledi ve açılınca daldı ({res['uav0']['trafik_kapisi']})")
+    dogrula(res["durma_nedeni"] == "durma-mesafesi (3b)" and res["durma"]["3b_m"] <= 20.0,
+            f"bekleme sonrası 3B ≤ 20 m durma ({res['durma']['3b_m']} m)")
+
+
+def test_gorev_cizelgesi_19_faz_panel():
+    """19 fazın tamamının gorev_paneli.py tarafından eksiksiz işlendiğini ve çizildiğini doğrular."""
+    a = gp.arguman_ayristir(["--headless"])
+    panel = gp.Panel(a)
+    faz_zaman = {fz: round(i * 22.5, 1) for i, fz in enumerate(gd.FAZLAR)}
+    olaylar = [{"t": 1797281000.0 + z, "gorev_sn": z, "faz": fz, "aciklama": f"{fz} açıklaması"}
+               for fz, z in faz_zaman.items()]
+    panel.D.gorev_yaz({
+        "faz": "tamam",
+        "faz_no": len(gd.FAZLAR) - 1,
+        "fazlar": gd.FAZLAR,
+        "aciklama": "görev eksiksiz tamamlandı",
+        "t": 1797281500.0,
+        "gorev_sn": faz_zaman["tamam"],
+        "faz_zamanlari": faz_zaman,
+        "olaylar": olaylar,
+    })
+    dogrula(len(gd.FAZLAR) == 19, f"görev çizelgesi 19 faz ({len(gd.FAZLAR)})")
+    dogrula(len(panel.D.gecmis) == 19 and panel.D.gecmis[-1][0] == faz_zaman["tamam"],
+            "panel 19 fazın tamamını Unix saati yerine görev saniyesiyle kaydetti (atlanan faz yok)")
+    kare = panel.ciz()
+    dogrula(kare.shape == (gp.H, gp.W, 3), "19/19 görev çizelgesi panel karesi 1600×900 boyutunda çizildi")
+
+
+def main():
+    test_ongorulu_irtifa()
+    test_canli_trafik()
+    test_hedef_guncelleme()
+    test_50_tohum_senaryo()
+    test_aninda_kalkis_ve_dinamik_guncelleme_akisi()
+    test_trafik_bekleme_akisi()
+    test_gorev_cizelgesi_19_faz_panel()
+    print(f"\nTAMAM: {N_OK} yeni doğrulama eksiksiz geçti ✔")
+
+
+if __name__ == "__main__":
+    main()

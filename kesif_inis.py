@@ -473,7 +473,14 @@ def main(argv=None):
     adaylar = [args.inis_yonu] if args.inis_yonu is not None else [float(a) for a in range(0, 360, 5)]
     hedef = tuple(args.hedef) if args.hedef is not None else _tespit_kestirimi(args.tarama_sonuc)
     bas = tuple(args.hold_merkez) if args.hold_merkez else _hold_merkezi(args.tarama_sonuc)
-    kam = (tuple(args.kamikaze_us), hedef) if args.kamikaze_us is not None and hedef is not None else None
+    kam = None
+    if args.kamikaze_us is not None and hedef is not None:
+        ku = tuple(args.kamikaze_us)
+        dn_k, de_k = hedef[0] - ku[0], hedef[1] - ku[1]
+        uz_k = math.hypot(dn_k, de_k)
+        # Kamikaze dalıştan sonra da aynı doğrultuda ~550 m tırmanır (S → C); koridoru tırmanış sonuna dek uzat
+        kam_son = (hedef[0] + 550.0 * dn_k / uz_k, hedef[1] + 550.0 * de_k / uz_k) if uz_k > 1.0 else hedef
+        kam = (ku, kam_son)
     desen, ozet = inis_plani(adaylar, args.td_uzaklik, args.yaklasma, args.giris_irtifa, args.yaricap, args.direk_pay,
                              kacin=[] if hedef is None else [(hedef[0], hedef[1], args.hedef_pay)], bas=bas,
                              tercih=args.yon_tercihi, min_aciklik=args.min_aciklik, kamikaze_hat=kam,

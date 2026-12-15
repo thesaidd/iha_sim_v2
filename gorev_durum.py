@@ -121,6 +121,8 @@ class GorevDurum(Node):
         for satir in tam.splitlines():
             for anahtar, faz in LOG_FAZ:
                 if anahtar in satir:
+                    if faz == "okuma" and "okuma" in self.faz_zaman:
+                        break
                     metin = satir.split("  ", 1)[-1].strip()
                     self.ekle(faz, metin[:200], "lora_yaklasma")
                     break
@@ -157,6 +159,9 @@ class GorevDurum(Node):
             return
         n = 1 if self.okuma is None else self.okuma["n"] + 1
         ilk = self.gsn(time.time()) if self.okuma is None else self.okuma["ilk_gorev_sn"]
+        if self.okuma is None and "okuma" not in self.faz_zaman:
+            self.ekle("okuma", f"kamikaze kamerası {d.get('icerik')} okudu: kenar {d.get('kenar_px', 0):.1f} px",
+                      "aruco_geolocator_uav1")
         self.okuma = {"n": n, "ilk_gorev_sn": ilk, "icerik": d.get("icerik"), "kenar_px": d.get("kenar_px"),
                       "lat": d.get("lat"), "lon": d.get("lon"), "_t": time.time()}
 

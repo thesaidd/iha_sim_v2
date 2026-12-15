@@ -141,11 +141,34 @@ class Durum:
 
     def gorev_yaz(self, d):
         with self.L:
-            faz = str(d.get("faz", "?"))
-            if not self.gecmis or self.gecmis[-1][1] != faz:
-                self.gecmis.append((d.get("t"), faz, str(d.get("aciklama", ""))))
+            olaylar = d.get("olaylar")
+            if isinstance(olaylar, list) and olaylar:
+                yeni = []
+                t_baz = olaylar[0].get("t") if isinstance(olaylar[0], dict) else None
+                for o in olaylar:
+                    if not isinstance(o, dict):
+                        continue
+                    fz = str(o.get("faz", "?"))
+                    gsn = o.get("gorev_sn")
+                    if gsn is None and isinstance(o.get("t"), (int, float)):
+                        rt = o["t"]
+                        gsn = (rt - t_baz) if (rt > 1e7 and isinstance(t_baz, (int, float))) else rt
+                    ac = str(o.get("aciklama", ""))
+                    if not yeni or yeni[-1][1] != fz:
+                        yeni.append((gsn, fz, ac))
+                    else:
+                        yeni[-1] = (yeni[-1][0], fz, ac or yeni[-1][2])
+                self.gecmis = yeni
             else:
-                self.gecmis[-1] = (self.gecmis[-1][0], faz, str(d.get("aciklama", self.gecmis[-1][2])))
+                faz = str(d.get("faz", "?"))
+                rt = d.get("gorev_sn", d.get("t"))
+                if isinstance(rt, (int, float)) and rt > 1e7:
+                    self._t0_panel = getattr(self, "_t0_panel", rt)
+                    rt = rt - self._t0_panel
+                if not self.gecmis or self.gecmis[-1][1] != faz:
+                    self.gecmis.append((rt, faz, str(d.get("aciklama", ""))))
+                else:
+                    self.gecmis[-1] = (self.gecmis[-1][0], faz, str(d.get("aciklama", self.gecmis[-1][2])))
             self.faz = d
 
 
@@ -402,6 +425,8 @@ class Panel:
         cv[0:BANNER_H] = (60, 40, 20)
         if faz:
             t = f"GÖREV: {faz.get('faz', '?')}  —  {faz.get('aciklama', '')}"
+            if len(t) > 105:
+                t = t[:104] + "…"
             renk = YESIL if str(faz.get("faz", "")).upper().startswith(("TAMAM", "BITTI", "BİTTİ")) else BEYAZ
         else:
             t, renk = "GÖREV: — (/gorev/durum bekleniyor)", GRI
@@ -458,18 +483,37 @@ class Panel:
             y += 25
         # görev çizelgesi
         x0, y = 3 * COL_W + 12, y0
-        yazi.append((x0, y, "GÖREV ZAMAN ÇİZELGESİ", BEYAZ, self.fb[19]))
-        y += 30
-        if not gecmis:
-            yazi.append((x0, y, "/gorev/durum bekleniyor", GRI, self.f[17]))
-        for k, (t, fz, ac) in enumerate(gecmis[-15:]):
-            son = k == len(gecmis[-15:]) - 1
-            ts = f"{t:6.0f} s" if isinstance(t, (int, float)) else "     — "
-            yazi.append((x0, y, f"{ts}  {fz}", YESIL if son else BEYAZ, self.fb[17] if son else self.f[16]))
-            y += 22 if son else 21
-            if son and ac:
-                yazi.append((x0 + 14, y, ac[:44], GRI, self.f[14]))
-                y += 19
+        faz_listesi = faz.get("fazlar") if isinstance(faz, dict) else None
+        faz_zaman = faz.get("faz_zamanlari") if isinstance(faz, dict) else None
+        if isinstance(faz_listesi, list) and faz_listesi and isinstance(faz_zaman, dict):
+            n_tamam = sum(1 for fz in faz_listesi if fz in faz_zaman)
+            yazi.append((x0, y, f"GÖREV ZAMAN ÇİZELGESİ ({n_tamam}/{len(faz_listesi)})", BEYAZ, self.fb[19]))
+            y += 26
+            aktif_faz = str(faz.get("faz", ""))
+            adim_y = max(17, min(20, (H - y - 6) // max(len(faz_listesi), 1)))
+            fnt = self.f[14] if adim_y < 19 else self.f[16]
+            for fz in faz_listesi:
+                goruldu = fz in faz_zaman
+                aktif = fz == aktif_faz
+                zt = faz_zaman.get(fz)
+                ts = f"{zt:5.0f}s" if isinstance(zt, (int, float)) else ("   0s" if goruldu else "   — ")
+                isaret = "▶" if aktif else ("✔" if goruldu else "○")
+                renk = SARI if (aktif and fz != "tamam") else (YESIL if goruldu else SOLUK)
+                yazi.append((x0, y, f"{isaret} {ts}  {fz}", renk, self.fb[17] if aktif else fnt))
+                y += adim_y
+        else:
+            yazi.append((x0, y, "GÖREV ZAMAN ÇİZELGESİ", BEYAZ, self.fb[19]))
+            y += 30
+            if not gecmis:
+                yazi.append((x0, y, "/gorev/durum bekleniyor", GRI, self.f[17]))
+            for k, (t, fz, ac) in enumerate(gecmis[-15:]):
+                son = k == len(gecmis[-15:]) - 1
+                ts = f"{t:6.0f} s" if isinstance(t, (int, float)) else "     — "
+                yazi.append((x0, y, f"{ts}  {fz}", YESIL if son else BEYAZ, self.fb[17] if son else self.f[16]))
+                y += 22 if son else 21
+                if son and ac:
+                    yazi.append((x0 + 14, y, ac[:44], GRI, self.f[14]))
+                    y += 19
 
     def _arac_satirlari(self, i, x, rep, okuma, n_okuma, en_yakin):
         sat = []

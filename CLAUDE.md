@@ -204,6 +204,9 @@ test/kesif_cember_2026-12-14/kesif.sh <çıktı>` (uav1 yerde, uçmaz); tablolar
 DDS kare kaybı (`kesif.sh` başta kapatır; `ozet.py` iletim < %75 koşuyu geçersiz sayar); (4) koşan bash betiğini düzenleme
 (bash dosyayı parça parça okur) — kopyadan çalıştır; (5) açık: tarama dönüşünde direk payı tükenebiliyor (k1b K'ye 40,9 m).
 
+## Tam BAP Görevi — LoRa anında kalkışlı dalış İHA + 19/19 görev çizelgesi (2026-12-15, dal `gorev-cember`)
+Tek komut `GPU=1 TOHUM=N bash test/gorev_tam_2026-12-15/gorev_tam.sh <çıktı>` (görsel: `GOR=1 GPU=1 TOHUM=N bash …`): keşif Tulpar uzak çemberi tarar → ArUco tespit + LoRa (868 MHz duty %1, 24 B `TargetReport`) → ilk LoRa paketi ulaştığı **anda** dalış İHA (`lora_yaklasma.py --uav0-kaynak aninda --hedef-guncelle 1`) `(200, -950)` pistinden kalkar, yaklaşmada gelen yüksek `n_obs` raporlarla hedefini günceller, dalış girişinde 4B canlı trafik kapısını (`canli_trafik_acik`; doluysa `H @ 60 m` bekleme) doğrular, 8,19° dalışta burun kamerasıyla ArUco'yu okur (`aruco_geolocator_uav1` → `/bap/uav1/okuma`), `3B ≤ 20 m`'de (öngörülü çökme korumalı) pull-up yapıp 120 m'den üssüne dönerken keşif 160 m katmanından kendi üssüne döner; ikisi de kalktığı yere inip disarm olur. Kuru test: `gorev_cember_dalis_test.py` (26 ✔). SITL doğrulaması (`t1..t3`, tohum 1–3): **3/3 TAMAM, 19/19 faz**, LoRa→kalkış medyan 1,90 s, gerçek yatay geçiş 0,10–0,44 m, gerçek dip 13,7–14,4 m, iki İHA 3B min 86,3 m, dalış okuması 16–23 kare. Ayrıntı: `test/gorev_tam_2026-12-15/sonuc.md`.
+
 ## Nereden devam edilecek (2026-11-16 13:15)
 **Yerden kalkış senaryosu Aşama 0–3 TAMAMLANDI** (bkz. yukarıdaki bölüm): a1 kalkış arızasının kök nedeni bulundu
 (spawn yaw ≠ 0 → model aerodinamiği), üs (200, −950) / pist 90°'ye taşındı, güvenli durdurma + MIS_TAKEOFF_ALT
