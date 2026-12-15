@@ -41,7 +41,7 @@ import yer_gorevi as yg
 
 MAV_CMD_DO_SET_MODE, MAV_CMD_DO_REPOSITION = 176, 192
 MAV_CMD_SET_MESSAGE_INTERVAL, MAV_CMD_REQUEST_MESSAGE = 511, 512
-MSG_LOCAL_POSITION_NED, MSG_GPS_GLOBAL_ORIGIN, MSG_EXTENDED_SYS_STATE = 32, 49, 245
+MSG_LOCAL_POSITION_NED, MSG_GPS_GLOBAL_ORIGIN, MSG_EXTENDED_SYS_STATE, MSG_WIND_COV = 32, 49, 245, 231
 LANDED_ON_GROUND = 1
 
 
@@ -115,7 +115,8 @@ def seyir_rotasi(bas, hedef, alt_min, pay=65.0, dikey_pay=15.0, yaricaplar=tuple
 
 def inis_plani(yon_adaylari, td_uzaklik=80.0, yaklasma_m=250.0, giris_irtifa=25.0, yaricap=80.0, direk_pay=30.0,
                dikey_pay=15.0, kacin=(), bas=None, tercih="aciklik", min_aciklik=30.0, kamikaze_hat=None,
-               kamikaze_pay=150.0, seyir_pay=65.0, alt_min=100.0, hedef=None, marker_ayrilma=250.0):
+               kamikaze_pay=150.0, seyir_pay=65.0, alt_min=100.0, hedef=None, marker_ayrilma=250.0, ruzgar=None,
+               kuyruk_max=1.0):
     """Her aday iniş yönü için yer_gorevi.inis_deseni (Td orijinin td_uzaklik m gerisinde) kurulur; alçalma diski ve
     yaklaşma hattı (G → Td, giriş irtifasından 0'a) arena engellerine karşı denetlenir. kacin: [(n, e, r)] yaklaşma
     hattının alçak kısmında üstünden geçilmemesi istenen noktalar (ör. marker KESTİRİMİ: düşük irtifada sahte gözlem).
@@ -124,6 +125,9 @@ def inis_plani(yon_adaylari, td_uzaklik=80.0, yaklasma_m=250.0, giris_irtifa=25.
     (N, E)) verilirse alçalma diski ve yaklaşma hattı bu parçadan ≥ kamikaze_pay olanlar önce gelir (yumuşak koşul).
     hedef (marker KESTİRİMİ) verilirse kisa'da alçalma diski, yaklaşma hattı ve seyir rotası marker'dan ≥ marker_ayrilma
     olanlar önce gelir (keşif marker çevresinde kamikaze dalarken dönmesin; yumuşak koşul, en öncelikli).
+    ruzgar (kuzey, doğu) [m/s, havanın gittiği yön; PX4 WIND_COV] verilirse kuyruk rüzgârı bileşeni kuyruk_max'ı aşan
+    yönler (kisa'da güvenlik koşullarından sonra, uzunluktan önce; aciklik'ta uygun olanlar içinde) sona atılır:
+    kuyruk rüzgârlı iniş Tulpar'ı 56–126 m uzun indiriyordu (2026-12-15 gerçekçi koşular, doğudan 4 m/s).
     Dönüş: seçilen desen (dict, 'aciklik_m' ile; kisa'da 'seyir' rotasıyla) ya da None + tüm adayların özeti."""
     engeller = _engeller(direk_pay, dikey_pay)
     ozet, en_iyi, uygunlar = [], None, []
@@ -138,6 +142,8 @@ def inis_plani(yon_adaylari, td_uzaklik=80.0, yaklasma_m=250.0, giris_irtifa=25.
         skor = min(disk, hat_acik)
         o = {"yon": yon, "uygun": uygun, "disk_acik_m": round(disk, 1), "hat_acik_m": round(hat_acik, 1),
              "kacin_m": round(kac, 1)}
+        kuyruk = 0.0 if ruzgar is None else ruzgar_bileseni(ruzgar, yon)
+        o["kuyruk_m_s"] = round(kuyruk, 2)
         if kamikaze_hat is not None:
             from gorev_alani import parca_uzakligi
             km = min([parca_uzakligi(d["Lc"], *kamikaze_hat) - yaricap]
@@ -146,8 +152,10 @@ def inis_plani(yon_adaylari, td_uzaklik=80.0, yaklasma_m=250.0, giris_irtifa=25.
         ozet.append(o)
         if uygun:
             uygunlar.append((d, o, skor))
-        if uygun and (en_iyi is None or skor > en_iyi["aciklik_m"]):
-            en_iyi = dict(d, aciklik_m=round(skor, 1), disk_acik_m=round(disk, 1), hat_acik_m=round(hat_acik, 1))
+        if uygun and (en_iyi is None or (kuyruk > kuyruk_max, -skor) < (en_iyi["kuyruk_m_s"] > kuyruk_max,
+                                                                         -en_iyi["aciklik_m"])):
+            en_iyi = dict(d, aciklik_m=round(skor, 1), disk_acik_m=round(disk, 1), hat_acik_m=round(hat_acik, 1),
+                          kuyruk_m_s=round(kuyruk, 2))
     if tercih == "kisa" and bas is not None:
         aday = []
         for d, o, skor in uygunlar:
@@ -162,13 +170,34 @@ def inis_plani(yon_adaylari, td_uzaklik=80.0, yaklasma_m=250.0, giris_irtifa=25.
                 mm = min([math.dist(d["Lc"], hedef) - yaricap] + [math.dist((n, e), hedef) for n, e, _a, _t in hat]
                          + [math.dist(q, hedef) for q in nk])
                 o["marker_m"] = round(mm, 1)
-            aday.append(((rota is None, mm < marker_ayrilma, not kam_ok, math.inf if rota is None else rota["uzunluk"],
-                          -skor), d, o, skor, rota))
+            aday.append(((rota is None, mm < marker_ayrilma, not kam_ok, o["kuyruk_m_s"] > kuyruk_max,
+                          math.inf if rota is None else rota["uzunluk"], -skor), d, o, skor, rota))
         if aday:
             _k, d, o, skor, rota = min(aday, key=lambda a: a[0])
             en_iyi = dict(d, aciklik_m=round(skor, 1), disk_acik_m=o["disk_acik_m"], hat_acik_m=o["hat_acik_m"],
-                          seyir=rota, kamikaze_m=o.get("kamikaze_m"), marker_m=o.get("marker_m"))
+                          seyir=rota, kamikaze_m=o.get("kamikaze_m"), marker_m=o.get("marker_m"),
+                          kuyruk_m_s=o["kuyruk_m_s"])
     return en_iyi, ozet
+
+
+def ruzgar_bileseni(ruzgar, yon_deg):
+    """Rüzgârın (havanın gittiği yön, kuzey/doğu m/s) iniş yönü boyunca bileşeni: > 0 kuyruk, < 0 karşı rüzgâr."""
+    a = math.radians(yon_deg)
+    return ruzgar[0] * math.cos(a) + ruzgar[1] * math.sin(a)
+
+
+def ruzgar_oku(arac, sure=5.0):
+    """PX4 rüzgâr kestirimi (MAVLink WIND_COV, kuzey/doğu m/s) — sure boyunca ortalama; alınamazsa None."""
+    arac.command(MAV_CMD_SET_MESSAGE_INTERVAL, MSG_WIND_COV, 1e6 / 4.0)
+    ornek, t0, son = [], time.time(), None
+    while time.time() - t0 < sure:
+        m = arac.m.messages.get("WIND_COV")
+        if m is not None and m is not son and math.isfinite(m.wind_x) and math.isfinite(m.wind_y):
+            ornek.append((m.wind_x, m.wind_y)); son = m
+        time.sleep(0.1)
+    if len(ornek) < 3:
+        return None
+    return (sum(o[0] for o in ornek) / len(ornek), sum(o[1] for o in ornek) / len(ornek))
 
 
 def gorev_ogeleri(desen, transit_irtifa, ne_to_latlon, ref_lat, ref_lon, ara=()):
@@ -214,12 +243,19 @@ def _tespit_kestirimi(tarama_sonuc):
         return None
 
 
-def ucus(args, desen, res):
+def arac_baglan(uav):
     import mavlink_takeoff as mt
-    from v2_orbit_mission import ne_to_latlon
-    arac = mt.Vehicle(args.uav)
+    arac = mt.Vehicle(uav)
     if not arac.heartbeat_seen.wait(15):
-        log("HATA: 15 sn içinde uav0 kalp atışı yok (14540'ı başka süreç mi tutuyor?)"); return 1
+        log("HATA: 15 sn içinde uav0 kalp atışı yok (14540'ı başka süreç mi tutuyor?)"); return None
+    return arac
+
+
+def ucus(args, desen, res, arac=None):
+    from v2_orbit_mission import ne_to_latlon
+    arac = arac or arac_baglan(args.uav)
+    if arac is None:
+        return 1
     for msg_id, hz in ((MSG_LOCAL_POSITION_NED, 5.0), (MSG_EXTENDED_SYS_STATE, 2.0)):
         arac.command(MAV_CMD_SET_MESSAGE_INTERVAL, msg_id, 1e6 / hz)
     t0 = time.time()
@@ -465,6 +501,10 @@ def main(argv=None):
     ap.add_argument("--kamikaze-pay", type=float, default=150.0)
     ap.add_argument("--marker-ayrilma", type=float, default=250.0,
                     help="kisa: iniş deseni ve seyir rotası marker kestiriminden en az bu kadar uzak olanlar önce [m]")
+    ap.add_argument("--ruzgar", type=float, nargs=2, default=None, metavar=("N", "E"),
+                    help="rüzgâr (havanın gittiği yön, m/s); verilmezse uçuşta PX4 WIND_COV'dan okunur (--kuru'da yok)")
+    ap.add_argument("--ruzgar-yok", action="store_true", help="iniş yönü seçiminde rüzgârı yok say (eski davranış)")
+    ap.add_argument("--kuyruk-max", type=float, default=1.0, help="izin verilen en büyük kuyruk rüzgârı bileşeni [m/s]")
     ap.add_argument("--abort-file", default="/tmp/kesif_inis.abort")
     ap.add_argument("--olay-dosya", default=None, help="görev olayları JSONL")
     ap.add_argument("--sonuc", default=None, help="sonuç JSON")
@@ -481,12 +521,21 @@ def main(argv=None):
         # Kamikaze dalıştan sonra da aynı doğrultuda ~550 m tırmanır (S → C); koridoru tırmanış sonuna dek uzat
         kam_son = (hedef[0] + 550.0 * dn_k / uz_k, hedef[1] + 550.0 * de_k / uz_k) if uz_k > 1.0 else hedef
         kam = (ku, kam_son)
+    arac, ruzgar = None, None if args.ruzgar_yok else (tuple(args.ruzgar) if args.ruzgar else None)
+    if not args.kuru:
+        arac = arac_baglan(args.uav)
+        if arac is None:
+            return 1
+        if ruzgar is None and not args.ruzgar_yok:
+            ruzgar = ruzgar_oku(arac)
+            log("PX4 rüzgâr kestirimi: " + ("yok (WIND_COV gelmedi) — rüzgârsız plan" if ruzgar is None else
+                f"kuzey {ruzgar[0]:+.1f}, doğu {ruzgar[1]:+.1f} m/s ({math.hypot(*ruzgar):.1f} m/s)"))
     desen, ozet = inis_plani(adaylar, args.td_uzaklik, args.yaklasma, args.giris_irtifa, args.yaricap, args.direk_pay,
                              kacin=[] if hedef is None else [(hedef[0], hedef[1], args.hedef_pay)], bas=bas,
                              tercih=args.yon_tercihi, min_aciklik=args.min_aciklik, kamikaze_hat=kam,
                              kamikaze_pay=args.kamikaze_pay, seyir_pay=args.seyir_pay, hedef=hedef,
-                             marker_ayrilma=args.marker_ayrilma)
-    res = {"baslangic_saat": time.strftime("%H:%M:%S"), "arg": vars(args), "plan": desen,
+                             marker_ayrilma=args.marker_ayrilma, ruzgar=ruzgar, kuyruk_max=args.kuyruk_max)
+    res = {"baslangic_saat": time.strftime("%H:%M:%S"), "arg": vars(args), "plan": desen, "ruzgar": ruzgar,
            "hedef_kestirimi": hedef, "uygun_yonler": [o["yon"] for o in ozet if o["uygun"]]}
     if desen is None:
         log(f"NO-GO: uygun iniş yönü yok ({len(ozet)} aday) — uçak Hold'da kalır")
@@ -495,7 +544,8 @@ def main(argv=None):
         log(f"iniş planı: yön {desen['inis_yonu_deg']:.0f}°, Td ({desen['Td'][0]:.0f}, {desen['Td'][1]:.0f}), G "
             f"({desen['G'][0]:.0f}, {desen['G'][1]:.0f}) @ {desen['giris_irtifa_m']:.0f} m, Lc ({desen['Lc'][0]:.0f}, "
             f"{desen['Lc'][1]:.0f}) R {desen['yaricap']:.0f}, süzülme {desen['suzulme_deg']:.1f}°, açıklık "
-            f"{desen['aciklik_m']:.0f} m (disk {desen['disk_acik_m']:.0f}, hat {desen['hat_acik_m']:.0f}); "
+            f"{desen['aciklik_m']:.0f} m (disk {desen['disk_acik_m']:.0f}, hat {desen['hat_acik_m']:.0f}), kuyruk rüzgârı "
+            f"{desen.get('kuyruk_m_s', 0.0):+.1f} m/s; "
             f"uygun yönler {res['uygun_yonler']}")
         if bas is not None:
             sr = desen.get("seyir") or seyir_rotasi(bas, desen["Lc"], 100.0, args.seyir_pay)
@@ -510,7 +560,7 @@ def main(argv=None):
         kod = 0 if desen else 3
     elif desen is not None:
         try:
-            kod = ucus(args, desen, res)
+            kod = ucus(args, desen, res, arac)
         except Exception as e:                           # noqa: BLE001 — sonuç dosyası yine yazılsın
             log(f"HATA: {type(e).__name__}: {e}"); res["hata"] = repr(e); kod = 1
     res["kod"], res["bitis_saat"] = kod, time.strftime("%H:%M:%S")

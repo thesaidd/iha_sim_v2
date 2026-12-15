@@ -138,7 +138,8 @@
       "t_sim": 262.05,
       "en_kucuk_yatay_m": 75.7,
       "yatay_en_yakinda_dikey_m": 61.7
-    }
+    },
+    "ihlaller": []
   },
   "carpma_ve_ihlal_yok": true,
   "kesif_rapor": {

@@ -119,6 +119,48 @@ def el_firlat(v: "Vehicle", alt: float, circle_alt: float, hiz: float, gecikme: 
     return ok
 
 
+def hold_merkezi_acikligi(n: float, e: float, yaricap: float = 80.0, irtifa: float = 100.0) -> tuple:
+    """Hold diskinin (merkez n, e; yarıçap) dikeyde çakışan arena engellerine en küçük yatay açıklığı [m] ve engel adı.
+    Engel listesi senaryo.engeller (yük + 15 m dikey pay); içe aktarılamazsa (inf, None)."""
+    try:
+        import senaryo
+    except ImportError:
+        return math.inf, None
+    en = (math.inf, None)
+    for ad, en_n, en_e, yuk, r in senaryo.engeller():
+        if irtifa < yuk + 15.0:
+            en = min(en, (math.hypot(n - en_n, e - en_e) - yaricap - r, ad))
+    return en
+
+
+def hold_merkezine_tasi(v: "Vehicle", n: float, e: float, alt: float, esik: float, zaman_asimi: float = 120.0) -> bool:
+    """Kalkış tırmanışında irtifa ≥ esik olunca Hold merkezini sabit (n, e) NED noktasına taşır (DO_REPOSITION).
+    PX4'ün kalkış turlaması tırmanışın bittiği yerde başlar; rüzgâra karşı fırlatmada bu nokta kısalıp engellere
+    yaklaşabiliyordu (2026-12-15 gerçekçi koşular: 140 m direk D'ye 5,5 m). Başarıda True."""
+    t0 = time.time()
+    while not (v.alt >= esik):
+        if time.time() - t0 > zaman_asimi:
+            v.log(f"HATA: {zaman_asimi:.0f} sn'de {esik:.0f} m'ye çıkılmadı, Hold merkezi taşınamadı")
+            return False
+        time.sleep(0.2)
+    for _ in range(10):
+        if v.origin is not None:
+            break
+        v.command(512, 49)                      # MAV_CMD_REQUEST_MESSAGE GPS_GLOBAL_ORIGIN
+        time.sleep(0.5)
+    if v.origin is None:
+        v.log("HATA: GPS_GLOBAL_ORIGIN alınamadı, Hold merkezi taşınamadı")
+        return False
+    lat0, lon0, alt0 = v.origin
+    lat = lat0 + math.degrees(n / 6371000.0)
+    lon = lon0 + math.degrees(e / (6371000.0 * math.cos(math.radians(lat0))))
+    r = v.command(mavutil.mavlink.MAV_CMD_DO_REPOSITION, -1.0, 1.0, 0.0, math.nan, lat, lon, alt0 + alt)
+    acik, ad = hold_merkezi_acikligi(n, e, irtifa=alt)
+    v.log(f"Hold merkezi → ({n:.0f}, {e:.0f}) @ {alt:.0f} m (irtifa {v.alt:.0f} m'de): {ack_name(r)}; "
+          f"engel açıklığı {acik:.0f} m ({ad})")
+    return r == mavutil.mavlink.MAV_RESULT_ACCEPTED
+
+
 ONBOARD_PORT_BASE = 14540   # PX4 instance i → udp 14540+i
 LOITER_MODES = ("LOITER", "AUTO_LOITER", "HOLD")
 
@@ -156,6 +198,7 @@ class Vehicle:
         self.stop = threading.Event()
 
         self.alt = float("nan")       # Eve göre irtifa [m]
+        self.origin = None            # GPS_GLOBAL_ORIGIN (enlem, boylam, AMSL m)
         self.airspeed = float("nan")  # [m/s]
         self.mode = "?"
         self.armed = False
@@ -190,6 +233,8 @@ class Vehicle:
                 self.heartbeat_seen.set()
             elif kind == "GLOBAL_POSITION_INT":
                 self.alt = msg.relative_alt / 1000.0
+            elif kind == "GPS_GLOBAL_ORIGIN":
+                self.origin = (msg.latitude / 1e7, msg.longitude / 1e7, msg.altitude / 1000.0)
             elif kind == "VFR_HUD":
                 self.airspeed = msg.airspeed
             elif kind == "STATUSTEXT":
@@ -314,6 +359,10 @@ def main():
     ap.add_argument("--ucus-dinamigi", action="store_true",
                     help="UCUS_DINAMIGI_PARAMS ayar değerlerini yaz (uav1 alçalma zarfı; dalis 12°). "
                          "Verilmezse geri alma değerleri yazılır")
+    ap.add_argument("--hold-merkez", type=float, nargs=2, default=None, metavar=("N", "E"),
+                    help="kalkıştan sonra Hold çemberinin merkezi (NED, m): irtifa ≥ --hold-esik olunca DO_REPOSITION; "
+                         "verilmezse PX4 tırmanışın bittiği yerde turlar (rüzgârda kayar)")
+    ap.add_argument("--hold-esik", type=float, default=60.0, help="Hold merkezinin taşınacağı irtifa [m]")
     ap.add_argument("--el-firlatma", action="store_true",
                     help="Tulpar (UAV0_MODEL=tulpar): normal kalkış yerine el fırlatma (launch-detect + gz darbesi); yalnız --uav 0")
     ap.add_argument("--firlatma-hiz", type=float, default=12.0, help="el fırlatma hedef hızı [m/s]")
@@ -383,7 +432,16 @@ def main():
             ok = take_off(v, alt, args.circle_alt)
         if not ok:
             return 1
+        v.kalkis_alt = alt
         flying.append(v)
+    if args.hold_merkez is not None:
+        acik, ad = hold_merkezi_acikligi(*args.hold_merkez, irtifa=max(alts))
+        if acik < 40.0:
+            log(f"HATA: --hold-merkez diski {ad}'ye {acik:.0f} m (< 40 m)")
+            return 1
+        for v in flying:
+            if not hold_merkezine_tasi(v, args.hold_merkez[0], args.hold_merkez[1], v.kalkis_alt, args.hold_esik):
+                return 1
 
     # Tırmanış: kalkan araçlar eşiğin üstünde ve LOITER modunda olana kadar 5 sn'de bir durum.
     start = time.time()

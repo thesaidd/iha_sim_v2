@@ -1,5 +1,5 @@
 {
-  "klasor": "/home/bap/sim/iha_sim_v2/test/gorev_tam_2026-12-15/t1_gorsel",
+  "klasor": "/home/bap/sim/iha_sim_v2/test/gorev_tam_rapor_2026-12-15/t1",
   "durum": "TAMAM",
   "tohum": 1,
   "gorev_cizelgesi": {
@@ -138,9 +138,12 @@
       "t_sim": 347.72,
       "en_kucuk_yatay_m": 122.1,
       "yatay_en_yakinda_dikey_m": 61.4
-    }
+    },
+    "ihlaller": [
+      "keşif engel payı 39.2 m < 40 m (direk_K)"
+    ]
   },
-  "carpma_ve_ihlal_yok": true,
+  "carpma_ve_ihlal_yok": false,
   "kesif_rapor": {
     "n": 313,
     "son_hata_m": 0.44,

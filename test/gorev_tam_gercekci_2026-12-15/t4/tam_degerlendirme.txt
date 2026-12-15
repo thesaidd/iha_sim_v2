@@ -138,9 +138,12 @@
       "t_sim": 214.26,
       "en_kucuk_yatay_m": 29.5,
       "yatay_en_yakinda_dikey_m": 74.4
-    }
+    },
+    "ihlaller": [
+      "keşif engel payı 5.5 m < 40 m (direk_D)"
+    ]
   },
-  "carpma_ve_ihlal_yok": true,
+  "carpma_ve_ihlal_yok": false,
   "kesif_rapor": {
     "n": 371,
     "son_hata_m": 0.88,

@@ -191,13 +191,23 @@ def main():
     if os.path.exists(dj):
         baz = json.load(open(dj, encoding="utf-8"))
 
-    carpma_yok = (
-        not guvenlik.get("uav0_devrildi", True)
-        and not guvenlik.get("uav1_devrildi", True)
-        and (guvenlik.get("uav1_dalis_gercek_dip_irtifa_m") or 0.0) >= 8.0
-        and (guvenlik.get("uav1_engel", {}).get("en_kucuk_m") or 999.0) >= 40.0
-        and ((guvenlik.get("iki_iha_es_zamanli_ayrim") or {}).get("en_kucuk_3b_m") or 999.0) >= 40.0
-    )
+    # Kurallar (2026-12-16: keşif İHA engel payı eklendi — önceki bayrak yalnız dalış İHA'sına bakıyordu ve gerçekçi
+    # koşularda kalkış Hold'unun 140 m direğe 5,5 m yaklaşmasını işaretlememişti)
+    ihlaller = []
+    if guvenlik.get("uav0_devrildi", True):
+        ihlaller.append("keşif devrildi / veri yok")
+    if guvenlik.get("uav1_devrildi", True):
+        ihlaller.append("dalış devrildi / veri yok")
+    if (guvenlik.get("uav1_dalis_gercek_dip_irtifa_m") or 0.0) < 8.0:
+        ihlaller.append("dalış dip irtifası < 8 m")
+    for ad, k in (("keşif", "uav0_engel"), ("dalış", "uav1_engel")):
+        m = (guvenlik.get(k) or {}).get("en_kucuk_m")
+        if m is not None and m < 40.0:
+            ihlaller.append(f"{ad} engel payı {m:.1f} m < 40 m ({guvenlik[k].get('engel')})")
+    if ((guvenlik.get("iki_iha_es_zamanli_ayrim") or {}).get("en_kucuk_3b_m") or 999.0) < 40.0:
+        ihlaller.append("iki İHA ayrımı < 40 m")
+    guvenlik["ihlaller"] = ihlaller
+    carpma_yok = not ihlaller
 
     out = {
         "klasor": K,
