@@ -4,7 +4,8 @@ alan_tarama_test.py — alan taraması planı ve düğüm akışının kuru test
 
 Sahte uçak: kinematik model (15 m/s, dönüş hızı sınırı = V / 45 m, yol-teğet güdümü; Hold'da saat yönü 80 m
 çember). PX4'ün gerçek izleme hatasını TEMSİL ETMEZ — amaç mantık: ilkel geçişleri, sıra, denetimler, tespit →
-çıkış Hold'u, ayrım / koridor / abort dalları. Gerçek izleme hatası uçuşta ölçülecek.
+çıkış Hold'u, ayrım / koridor / abort dalları. Gerçek izleme hatası uçuşta ölçülecek. İstisna (2026-12-16):
+yay_sapma > 0 ile Offboard yaylarında SITL'de ölçülen kalıcı DIŞA sapma (t1: +14,4 m, en çok 15,5) taklit edilir.
 
 Kullanım:  source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && python3 alan_tarama_test.py
 """
@@ -36,7 +37,7 @@ class SahteUcak:
     class P:
         pass
 
-    def __init__(self, n, e, alt=100.0, hedef_qr=None, W=16.0, offboard_kayip_t=None, offboard_kabul=True):
+    def __init__(self, n, e, alt=100.0, hedef_qr=None, W=16.0, offboard_kayip_t=None, offboard_kabul=True, yay_sapma=0.0):
         self.pos = self.P()
         self.pos.x, self.pos.y, self.pos.z, self.pos.vx, self.pos.vy = n, e, -alt, 15.0, 0.0
         self.psi, self.t = 0.0, 0.0
@@ -49,6 +50,7 @@ class SahteUcak:
         self.akis_sayisi, self.son_akis_t = 0, -1.0
         self.her_adim = None
         self.maks_donus_hizi = 0.0
+        self.yay_sapma = yay_sapma          # Offboard yayında (ivme sonlu) izlenen yolun dışa kayması [m]
 
     # ── düğüm arayüzü ──
     def offboard(self):
@@ -88,7 +90,10 @@ class SahteUcak:
         if self.offboard_kayip_t is not None and self.t >= self.offboard_kayip_t and self.mod == "offboard":
             self.mod, self.hold_merkez = "hold", (self.pos.x, self.pos.y)       # failsafe benzeri
         if self.mod == "offboard":
-            (pn, pe, pd), (vn, ve, _), _ = self.sp
+            (pn, pe, pd), (vn, ve, _), iv = self.sp
+            if self.yay_sapma and iv is not None and all(math.isfinite(a) for a in iv[:2]) and math.hypot(iv[0], iv[1]) > 1e-6:
+                k = self.yay_sapma / math.hypot(iv[0], iv[1])       # ivme merkeze bakar → dışa = −ivme yönü
+                pn, pe = pn - k * iv[0], pe - k * iv[1]
             yol = math.atan2(ve, vn)
             x = -(self.pos.x - pn) * math.sin(yol) + (self.pos.y - pe) * math.cos(yol)
             ist, alt_h = yol - math.atan(x / 40.0), -pd
@@ -617,5 +622,121 @@ for hedef in ((391.5, -316.1), (300.0, -400.0), (420.0, -330.0)):
 pl_u = pl_u_yedek
 dogrula(all(x[0] for x in ss), "(360, −360) uçtan uca 3 marker: tespit → üsse çıkış → Hold; 250 m'ye "
         + ", ".join(f"{x[1]:.0f}" for x in ss) + " sn; iz direklerden ≥ 37 m")
+
+
+# ══ 10. Eğri iz payı ve taşıma süpürmesi (2026-12-16, iyilestirme-gercekci) ══════════════════════════════════════
+# Olay: test/gorev_tam_rapor_2026-12-15/t1 — 2. dönüşün (ampul) büyük yayında iz K direğine merkezden 41,4 m (yüzeyden
+# 39,2 m; direk yarıçapı 2,2) indi, plan "dönüş ≥ 55,4 m" demişti (pay 55 = 40 + 15). SITL'de R 85 yaylarda kalıcı
+# dışa sapma +14,4 m. Ayrıca donus_payi 65 denemesinde başka yön seçildi ve taşımada (Hold'dan bacağa dönüş + hedef
+# Hold'a teğet giriş) iz D'ye 26,8 m indi: düz bacak denetimi (81 m) giriş eğrisini görmüyordu.
+import senaryo
+
+DIREK_R = max(r for ad, *_, r in senaryo.engeller() if ad.startswith("direk"))
+dogrula(all(math.dist(q.PYLONS[ad[-1]], (n, e)) < 0.1 for ad, n, e, _, _ in senaryo.engeller() if ad.startswith("direk")),
+        f"senaryo.engeller() direkleri qr_pass.PYLONS ile aynı yerde (yarıçap {DIREK_R} m → yüzey = merkez − {DIREK_R})")
+
+
+def yuzey_min(iz):
+    """İz – direk YÜZEYİ en küçük yatay uzaklık [m] (merkez − DIREK_R)."""
+    return min(q.pylon_dist((r[1], r[2])) for r in iz) - DIREK_R
+
+
+# 10a) Süpürme modeli ↔ kinematik model: Hold'dan rota kapısında verilen DO_REPOSITION izi süpürme bölgesinde kalır
+rng_s = random.Random(3)
+disari = []
+for _ in range(60):
+    Hs = (rng_s.uniform(-400, 400), rng_s.uniform(-400, 400))
+    a0 = rng_s.uniform(-math.pi, math.pi)
+    u = SahteUcak(Hs[0] + 80 * math.cos(a0), Hs[1] + 80 * math.sin(a0))
+    u.hold_merkez, u.psi = Hs, a0 + math.pi / 2
+    for _ in range(int(rng_s.uniform(5, 40) / DT)):
+        u.spin()
+    D_, b_ = rng_s.uniform(250, 700), rng_s.uniform(-math.pi, math.pi)
+    Hh = (u.pos.x + D_ * math.cos(b_), u.pos.y + D_ * math.sin(b_))
+    for _ in range(int(60 / DT)):
+        ce = q.course_error(u.pos, Hh)
+        if ce is not None and abs(ce) <= q.COURSE_GATE:
+            break
+        u.spin()
+    cz, pg = q.transit_sweep((u.pos.x, u.pos.y), Hh, math.atan2(u.pos.vy, u.pos.vx))
+    u.reposition(Hh[0], Hh[1], 100.0)
+    en = 0.0
+    for k in range(int((D_ / 15 + 40) / DT)):
+        u.spin()
+        P = (u.pos.x, u.pos.y)
+        if math.dist(P, Hh) <= q.LOITER_R + q.TRACK_MARGIN:      # Hold çemberi bandı (ayrıca ≥ 40 + 25 denetli)
+            break
+        if k % 4 or any(q._icinde(P, poly) for poly in pg):
+            continue
+        en = max(en, min([min(q._nokta_parca(P, x, y) for x, y in zip(poly, poly[1:] + poly[:1])) for poly in pg]
+                         + [min(math.dist(P, x) for x in pts) for pts in cz]))
+    disari.append(en)
+dogrula(max(disari) < q.CURVE_MARGIN,
+        f"süpürme modeli: 60 rastgele Hold → DO_REPOSITION (rota kapısında) izinde bölge dışına en çok {max(disari):.1f} m "
+        f"(< eğri payı {q.CURVE_MARGIN:.0f} m; medyan {sorted(disari)[30]:.1f})")
+
+# 10b) Kırılan durumun taşıma bacağı: düz bacak 81 m (≥ 65 geçer) ama giriş süpürmesi D'ye yakın → artık yakalanıyor
+A_, W_ = (-39.6, 284.8), (216.5, 125.0)
+dogrula(q.leg_ok(A_, W_, 65.0) and q.seg_clearance(A_, W_) > 80 and q.sweep_clearance(A_, W_) < 40.0 + q.CURVE_MARGIN
+        and not q.sweep_ok(A_, W_, 40.0 + q.CURVE_MARGIN),
+        f"(−40, 285) → ara nokta (217, 125): düz bacak direğe {q.seg_clearance(A_, W_):.0f} m (eski denetim geçer), Hold'a "
+        f"giriş süpürmesi {q.sweep_clearance(A_, W_):.0f} m < {40 + q.CURVE_MARGIN:.0f} → bacak reddedilir")
+
+
+# 10c) t1 olayı yeniden üretimi: eski pay 55, t1 başlangıcı (28, 309), çember (360, −360) R 100, yaylarda dışa sapma
+def t1_kos(donus_payi, yay_sapma, bas=(28.0, 309.0), hedef=(380.0, -388.5)):
+    """t1 komut satırı (--alt 100 --serit-kamera … --kenar-px 15 --daire 100 --uzatma 60 --kamikaze-us 200 −950), t1
+    başlangıç konumu ve gerçek marker; donus_payi None = yeni varsayılan."""
+    kw = {} if donus_payi is None else {"donus_payi": donus_payi}
+    a = arg(serit_kamera=KJ, alt=100.0, kenar_px=15.0, uzatma=60.0, daire=100.0, kamikaze_us=list(KAMI), **kw)
+    p_ = at.param_olustur(a, kayit=lambda m: None, merkez=(360.0, -360.0), transit_maliyet=True)
+    pl_ = at.plan_kur(p_, a, bas, kayit=lambda m: None)
+    u_ = SahteUcak(bas[0], bas[1], alt=100.0, hedef_qr=hedef, W=pl_.p.W, yay_sapma=yay_sapma)
+    res_ = {}
+    kod_ = at.ucus(u_, pl_, a, None, spin=u_.spin, saat=u_.clock, res=res_, kayit=lambda m: None)
+    ob_ = [r for r in u_.iz if r[4] == "offboard"]
+    return pl_, kod_, res_, u_, ob_
+
+
+pl55, kod, res, u, ob = t1_kos(55.0, 14.4)
+dogrula(pl55.p.psi0 == 120.0 and round(pl55.ozet()["donus_direk_min_m"], 1) == 55.4 and kod == 0 and yuzey_min(ob) < 40.0,
+        f"t1 yeniden üretildi (pay 55, yön {pl55.p.psi0:.0f}°, plan dönüş ≥ {pl55.ozet()['donus_direk_min_m']} m; yaylarda "
+        f"dışa +14,4 m): Offboard izi direk yüzeyine {yuzey_min(ob):.1f} m (< 40; SITL 39,2)")
+# 10d) Yeni varsayılan (pay 40 + 20): aynı senaryo, ölçülen en büyük sapma 15,5 m ve tam pay 20 m
+pl60, kod, res, u, ob = t1_kos(None, 15.5)
+_, kod20, _, u20, _ = t1_kos(None, 20.0)
+dogrula(pl60.p.donus_payi == 40.0 + q.CURVE_MARGIN and not pl60.dogrula() and kod == 0 and kod20 == 0
+        and yuzey_min(u.iz) >= 40.0 and min(q.pylon_dist((r[1], r[2])) for r in u20.iz) >= 40.0,
+        f"yeni pay {pl60.p.donus_payi:.0f} (yön {pl60.p.psi0:.0f}°, plan dönüş ≥ {pl60.ozet()['donus_direk_min_m']} m): "
+        f"sapma 15,5 m'de tüm iz direk yüzeyine {yuzey_min(u.iz):.1f} m; sapma 20 m'de merkeze "
+        f"{min(q.pylon_dist((r[1], r[2])) for r in u20.iz):.1f} m (≥ 40)")
+
+# 10e) İstenen kinematik denetim: başlangıç (0, 300) / (60, 280) × 3 marker, sapmasız ve 15,5 m sapmalı
+pl_u_yedek = pl_u
+satir, hepsi = [], True
+for bas in ((0.0, 300.0), (60.0, 280.0)):
+    _, _, pl_u, _ = kuru_plan(s_360, ref=None, bas=bas)
+    for hedef in ((391.5, -316.1), (300.0, -400.0), (420.0, -330.0)):
+        for sap in (0.0, 15.5):
+            u = SahteUcak(bas[0], bas[1], alt=100.0, hedef_qr=hedef, W=pl_u.p.W, yay_sapma=sap)
+            res = {}
+            kod = at.ucus(u, pl_u, arg(serit_kamera=KJ, alt=100.0, kenar_px=15.0, uzatma=60.0, kamikaze_us=list(KAMI)),
+                          None, spin=u.spin, saat=u.clock, res=res, kayit=lambda m: None)
+            ym = yuzey_min(u.iz)
+            hepsi &= kod == 0 and res["sonuc"] == "tespit" and ym >= 40.0
+            satir.append(ym)
+pl_u = pl_u_yedek
+dogrula(hepsi, f"(360, −360) uçtan uca, başlangıç (0, 300) / (60, 280) × 3 marker × sapma 0 / 15,5 m: tespit → Hold, tüm iz "
+        f"(taşıma + tarama + çıkış) direk yüzeyine ≥ 40 m (en küçük {min(satir):.1f} m)")
+
+# 10f) Kullanıcının denediği pay 65: plan yönü değişse de taşıma süpürmesi denetimi izi D'den uzak tutuyor
+_, _, pl65, _ = kuru_plan(s_360, ref=None, bas=(60.0, 280.0), donus_payi=65.0)
+pl_u = pl65
+kod, res, u, olaylar, kayit = uzak_kos((391.5, -316.1))
+pl_u = pl_u_yedek
+dogrula(kod == 0 and res["sonuc"] == "tespit" and yuzey_min(u.iz) >= 40.0
+        and all(b.get("supurme_m", 99) >= 40.0 + q.CURVE_MARGIN - 1e-6 for b in res["tasima"]["bacaklar"]),
+        f"pay 65 (yön {pl65.p.psi0:.0f}°), başlangıç (60, 280): taşıma bacakları süpürme ≥ {40 + q.CURVE_MARGIN:.0f} m "
+        f"({[b.get('supurme_m') for b in res['tasima']['bacaklar']]}), iz direk yüzeyine {yuzey_min(u.iz):.1f} m (eskiden 26,8)")
 
 print(f"\n{n_assert} doğrulama geçti")

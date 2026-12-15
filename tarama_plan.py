@@ -22,7 +22,8 @@ Yol ilkelleri (alan_tarama.py bunları PX4 Offboard yol setpoint'ine çevirir):
 import math
 from dataclasses import dataclass, field
 
-from qr_pass import LOITER_R, PYLONS, TRACK_MARGIN, in_corridor, leg_ok, plan_via, pylon_dist, seg_clearance
+from qr_pass import (CURVE_MARGIN, LOITER_R, PYLONS, TRACK_MARGIN, in_corridor, leg_ok, plan_via, pylon_dist,
+                     seg_clearance, sweep_clearance, sweep_ok)
 
 
 @dataclass
@@ -37,7 +38,9 @@ class Param:
     uzatma: float = 100.0        # hat uçlarında kutu dışı giriş/taşma payı [m]. 2026-11-11 uçuşu: 40 m'de kutu içinde
                                  # yanal hata 5,6 m'ye kadar (dönüş çıkışı 13,5 m); 100 m'de girişte ≤ 0,1, kutu içinde ≤ 0,9 m
     hat_payi: float = 40.0       # düz hat – direk en küçük yatay mesafe [m]
-    donus_payi: float = 55.0     # dönüş bağlantısı – direk en küçük yatay mesafe [m] (40 + yay iz payı 15)
+    donus_payi: float = 40.0 + CURVE_MARGIN   # dönüş bağlantısı – direk en küçük yatay mesafe [m] = 40 + yay iz payı.
+                                 # 2026-12-16: 55 (iz payı 15) → 60 (20): t1'de yaylarda kalıcı dışa sapma +14,4 m (en çok
+                                 # 15,5) 15 m'lik payı tüketti, iz K'ya merkezden 41,4 m (yüzeyden 39,2) indi; q.CURVE_MARGIN
     hold_payi: float = 40.0 + TRACK_MARGIN   # Hold çemberi – direk (çember kenarından) [m]
     hiz: float = 15.0            # yer hızı [m/s]
     irtifa: float = 60.0
@@ -54,6 +57,8 @@ class Param:
                                  # (qr_pass.transit'in planlayacağı yol: direk + iz payı + koridor, gerekirse ara nokta).
                                  # Uzak arama çemberi (2026-12-14, gorev-cember). False: eski davranış (düz uzaklık).
     transit_payi: float = 40.0 + TRACK_MARGIN   # taşıma bacakları – direk [m] (qr_pass.transit: clear 40 + iz payı 25)
+    supurme_payi: float = 40.0 + CURVE_MARGIN   # taşımada Hold'a giriş eğrisinin süpürdüğü alan – direk [m]
+                                 # (qr_pass.transit_sweep; 2026-12-16: düz bacak denetimi giriş eğrisini görmüyordu)
 
     @property
     def T(self):
@@ -246,21 +251,23 @@ def alan_siniri_disinda(p, q, ek=0.0):
 
 def transit_yolu(p, bas, H):
     """Hold'daki uçağın (bas) hizalama Hold merkezine (H) taşınma yolu — qr_pass.transit'in uçuşta planlayacağı yol
-    (her bacak direklerden ≥ transit_payi, koridor dışı; düz yol kapalıysa tek ara nokta, plan_via). Uçuşta yol
-    uçağın gerçek konumundan yeniden planlanır; bu yalnız seçim/rapor içindir.
-    Dönüş: {"uzunluk", "noktalar", "direk_m", "ara_nokta"} ya da None (H çemberi direğe yakın / yol yok)."""
+    (her bacak direklerden ≥ transit_payi, koridor dışı; 2026-12-16: her bacağın hedef Hold çemberine GİRİŞ eğrisinin
+    süpürdüğü alan da ≥ supurme_payi (qr_pass.transit_sweep, rota bağımsız); düz yol ya da girişi kapalıysa tek ara
+    nokta, plan_via). Uçuşta yol uçağın gerçek konumundan yeniden planlanır (çıkış dönüşü de gerçek rotayla
+    denetlenir); bu yalnız seçim/rapor içindir.
+    Dönüş: {"uzunluk", "noktalar", "direk_m", "supurme_m", "ara_nokta"} ya da None (H çemberi direğe yakın / yol yok)."""
     if pylon_dist(H) - LOITER_R < p.transit_payi - TRACK_MARGIN:
         return None
-    if leg_ok(bas, H, p.transit_payi):
-        nk = [tuple(bas), tuple(H)]
-    else:
+    w = None
+    if not (leg_ok(bas, H, p.transit_payi) and sweep_ok(bas, H, p.supurme_payi)):
         try:
-            w = plan_via(bas, H, p.transit_payi)
+            w = plan_via(bas, H, p.transit_payi, sweep_clear=p.supurme_payi)
         except RuntimeError:
             return None
-        nk = [tuple(bas), w, tuple(H)]
+    nk = [tuple(bas), tuple(H)] if w is None else [tuple(bas), w, tuple(H)]
     return {"uzunluk": sum(math.dist(a, b) for a, b in zip(nk, nk[1:])), "noktalar": nk,
-            "direk_m": min(seg_clearance(a, b) for a, b in zip(nk, nk[1:])), "ara_nokta": len(nk) - 2}
+            "direk_m": min(seg_clearance(a, b) for a, b in zip(nk, nk[1:])),
+            "supurme_m": min(sweep_clearance(a, b) for a, b in zip(nk, nk[1:])), "ara_nokta": len(nk) - 2}
 
 
 # ── Dönüş bağlantıları ──────────────────────────────────────────────────────────────────────────

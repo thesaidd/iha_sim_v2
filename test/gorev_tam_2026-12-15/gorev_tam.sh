@@ -30,9 +30,19 @@
 # Kullanım:
 #   GPU=1 TOHUM=1 bash test/gorev_tam_2026-12-15/gorev_tam.sh test/gorev_tam_2026-12-15/t1
 #   GOR=1 GPU=1 TOHUM=1 bash test/gorev_tam_2026-12-15/gorev_tam.sh test/gorev_tam_2026-12-15/t1_gorsel
+#
+# 2026-12-16 ekleri:
+#   HOLD_MERKEZ="0 300" (varsayılan): keşif kalkış Hold'u bu NED noktasına taşınır (mavlink_takeoff --hold-merkez);
+#     rüzgârda PX4 kalkış turlaması 140 m direk D'ye 5,5 m yaklaşıyordu. HOLD_MERKEZ=yok → eski davranış.
+#   IYILESTIRME=1 (GERCEKCI=1 ile): keşif geolocator'ına ölçülmüş boresight (BORESIGHT, 3 kalibrasyon uçuşu:
+#     test/iyilestirme_2026-12-16/boresight_h2_k1_k2_rzsabit.json), ölçülmüş kalkış noktasıyla GNSS ofset düzeltmesi
+#     (--home-latlon = senaryo "dunya.orijin", uav0 kalkış noktası) ve buna göre bias σ'ları (KESIF_SIGMA).
 set -u
 SIM=~/sim/iha_sim_v2
 D=${1:?çıktı klasörü}; mkdir -p "$D"; D=$(cd "$D" && pwd); cd "$D"
+HOLD_MERKEZ=${HOLD_MERKEZ:-0 300}; IYILESTIRME=${IYILESTIRME:-0}
+BORESIGHT=${BORESIGHT:-0.845 0.396 0.000}
+KESIF_SIGMA=${KESIF_SIGMA:---sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0}
 GOR=${GOR:-0}; GPU=${GPU:-1}; KAPAT=${KAPAT:-$([[ $GOR == 1 ]] && echo 0 || echo 1)}; PANEL=${PANEL:-1}
 TOHUM=${TOHUM:-1}
 ROS="source /opt/ros/jazzy/setup.bash && source $HOME/ros2_ws/install/setup.bash"
@@ -60,6 +70,7 @@ bitir() {   # bitir <DURUM>
     fi
     cp /tmp/lora_yaklasma_sonuc.jsonl sonuc.jsonl 2>/dev/null
     cp /tmp/{aruco_geolocator,aruco_geolocator_uav1,gs_kamera,gs_kamera_uav1,lora_relay,lora_yaklasma,px4_0,px4_1,senaryo_dunya}.log . 2>/dev/null
+    printf '{"hold_merkez": "%s", "iyilestirme": %s, "aruco_ek": "%s", "gercekci": "%s"}\n' "$HOLD_MERKEZ" "$IYILESTIRME" "$ARUCO_EK" "${GERCEKCI:-0}" > ayarlar_gorev.json
     kill $(pgrep -f "[g]z_gercek_poz.py") $(pgrep -f "[r]tf_kayit.py") 2>/dev/null
     if [[ $KAPAT == 1 ]]; then
         kill $(pgrep -f "[g]orev_durum.py") $(pgrep -f "[g]orev_paneli.py") $(pgrep -f "[c]anli_kamera.py") 2>/dev/null
@@ -88,6 +99,16 @@ bitir() {   # bitir <DURUM>
 read GLAT GLON GR < <($PY -c "import json,sys; g=json.load(open(sys.argv[1]))['gorev']; print(g['lat'], g['lon'], g['yaricap_m'])" "$D/senaryo.json")
 echo "görev: arama çemberi merkezi ($GLAT, $GLON), R=$GR m (tohum $TOHUM)"
 
+ARUCO_EK=""
+if [[ $IYILESTIRME == 1 ]]; then
+    [[ ${GERCEKCI:-0} == 1 ]] || echo "UYARI: IYILESTIRME=1 gerçekçi mod için ayarlandı (boresight GERCEKCI=1 kamerasına ait)"
+    read HLAT HLON < <($PY -c "import json,sys; o=json.load(open(sys.argv[1]))['dunya']['orijin']; print(o['lat'], o['lon'])" "$D/senaryo.json")
+    ARUCO_EK="--boresight-deg $BORESIGHT --home-latlon $HLAT $HLON $KESIF_SIGMA"
+    echo "iyileştirme: keşif geolocator ek argümanları: $ARUCO_EK"
+fi
+HOLD_ARG=""
+[[ $HOLD_MERKEZ != yok ]] && HOLD_ARG="--hold-merkez $HOLD_MERKEZ"
+
 GORSEL_ENV=""
 if [[ $GOR == 1 ]]; then
     GORSEL_ENV="GUI=1 VIZ=1"
@@ -101,7 +122,7 @@ kill $(pgrep -f "[g]orev_paneli.py") $(pgrep -f "[g]orev_durum.py") $(pgrep -f "
 (cd $SIM && ./launch_all.sh stop) > kapatma0.log 2>&1
 
 # Dalış İHA'sı: --uav0-kaynak aninda ile LoRa'dan ilk TargetReport ulaştığı AN yerde beklemeden kalkar!
-(cd $SIM && env CAM=W10 ARUCO=1 YAKLASMA=1 SENARYO="$D/senaryo.json" $GORSEL_ENV \
+(cd $SIM && env CAM=W10 ARUCO=1 YAKLASMA=1 SENARYO="$D/senaryo.json" ARUCO_EK_ARGS="$ARUCO_EK" $GORSEL_ENV \
     YAKLASMA_ARGS="--profil dalis --alcalma-siniri 4.0 --baslangic yer $US_ARGS --guvenli-irtifa 120 \
                    --uav0-kaynak aninda --hedef-guncelle 1 --bekleme-asimi 1200 --abort-file $D/abort" \
     ./launch_all.sh) > baslatma.log 2>&1
@@ -135,7 +156,7 @@ fi
 
 # 1) Keşif İHA kalkışı (el fırlatma → 100 m Hold; --watch 20 sonrası 14540 kesif_inis'e bırakılır)
 faz kesif_kalkis "keşif İHA el fırlatma → 100 m"
-setsid bash -c "$ROS && cd $SIM && exec python3 -u mavlink_takeoff.py --uav 0 --el-firlatma --alt 100 --watch 20" \
+setsid bash -c "$ROS && cd $SIM && exec python3 -u mavlink_takeoff.py --uav 0 --el-firlatma --alt 100 $HOLD_ARG --watch 20" \
     > kalkis0.log 2>&1 < /dev/null &
 for i in $(seq 1 60); do grep -q "Turlama başladı" kalkis0.log 2>/dev/null && break; sleep 5; done
 grep -q "Turlama başladı" kalkis0.log || { faz hata "keşif İHA 100 m Hold'a çıkmadı (kalkis0.log)"; bitir "KALKIS YOK"; }

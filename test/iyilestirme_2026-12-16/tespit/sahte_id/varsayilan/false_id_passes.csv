@@ -1,0 +1,793 @@
+pass,color,cross_m,case,frames,method,first_visible_i,confirm_i,correct,err_m,amb,false_frames,cand_frames,max_false_hits
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,ilk tespit,8,8,True,,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,görüntü 3/5,8,10,True,,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,zemin 3/5,8,10,True,1.2959172620507935,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,zemin+boyut 3/5,8,10,True,1.2959172620507935,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,görüntü 5/10,8,12,True,,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,zemin 5/10,8,12,True,0.8972910806602734,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,zemin+boyut 5/10,8,12,True,0.8972910806602734,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,8,12,True,0.8972910806602734,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,görüntü 8/15,8,15,True,,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,zemin 8/15,8,15,True,1.122165172472455,0,0,32,0
+0,False,-0.961951414688377,"A: marker 0, hedef 0",51,zemin+boyut 8/15,8,15,True,1.122165172472455,0,0,32,0
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,ilk tespit,8,3,False,,0,10,33,0
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,görüntü 3/5,8,10,True,,7,10,33,4
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,zemin 3/5,8,10,True,0.5635138872269778,7,10,33,4
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,zemin+boyut 3/5,8,10,True,0.5635138872269778,5,8,33,4
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,görüntü 5/10,8,11,True,,4,10,33,5
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,zemin 5/10,8,12,True,0.09715091877191044,4,10,33,5
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,zemin+boyut 5/10,8,12,True,0.09715091877191044,4,8,33,5
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,8,12,True,0.09715091877191044,0,0,32,0
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,görüntü 8/15,8,14,True,,0,10,33,6
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,zemin 8/15,8,15,True,0.3449734968848112,0,10,33,6
+0,False,-0.961951414688377,"B: marker 17, hedef 17",51,zemin+boyut 8/15,8,15,True,0.3449734968848112,0,8,33,6
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,8,3,False,,0,9,9,0
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,8,12,False,,0,9,9,3
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,8,12,False,29.70201909792269,0,9,9,3
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,8,26,False,29.618748653525465,0,7,7,3
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,8,,,,0,9,9,4
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,8,,,,0,9,9,4
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,8,,,,0,7,7,4
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,8,,,,0,0,0,0
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,8,,,,0,9,9,5
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,8,,,,0,9,9,5
+0,False,-0.961951414688377,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,8,,,,0,7,7,5
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,ilk tespit,11,11,True,,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,görüntü 3/5,11,13,True,,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,zemin 3/5,11,13,True,1.577719365767971,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,zemin+boyut 3/5,11,13,True,1.577719365767971,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,görüntü 5/10,11,15,True,,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,zemin 5/10,11,15,True,1.7125832837656874,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,zemin+boyut 5/10,11,15,True,1.7125832837656874,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,11,15,True,1.7125832837656874,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,görüntü 8/15,11,18,True,,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,zemin 8/15,11,18,True,0.9395160844612718,0,0,30,0
+1,True,-13.681739761158498,"A: marker 0, hedef 0",51,zemin+boyut 8/15,11,18,True,0.9395160844612718,0,0,30,0
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,ilk tespit,11,11,True,,0,3,31,0
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,görüntü 3/5,11,13,True,,0,3,31,2
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,zemin 3/5,11,13,True,0.9429408609853452,0,3,31,2
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,zemin+boyut 3/5,11,13,True,0.9429408609853452,0,0,30,0
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,görüntü 5/10,11,15,True,,0,3,31,2
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,zemin 5/10,11,15,True,0.9316179319587097,0,3,31,2
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,zemin+boyut 5/10,11,15,True,0.9316179319587097,0,0,30,0
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,11,15,True,0.9316179319587097,0,0,30,0
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,görüntü 8/15,11,18,True,,0,3,31,2
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,zemin 8/15,11,18,True,0.41831776018601685,0,3,31,2
+1,True,-13.681739761158498,"B: marker 17, hedef 17",51,zemin+boyut 8/15,11,18,True,0.41831776018601685,0,0,30,0
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,11,49,False,,0,1,1,0
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,11,,,,0,1,1,1
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,11,,,,0,1,1,1
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,11,,,,0,0,0,0
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,11,,,,0,1,1,1
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,11,,,,0,1,1,1
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,11,,,,0,0,0,0
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,11,,,,0,0,0,0
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,11,,,,0,1,1,1
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,11,,,,0,1,1,1
+1,True,-13.681739761158498,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,11,,,,0,0,0,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,ilk tespit,9,9,True,,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,görüntü 3/5,9,11,True,,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,zemin 3/5,9,11,True,0.5457645044303956,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,zemin+boyut 3/5,9,11,True,0.5457645044303956,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,görüntü 5/10,9,13,True,,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,zemin 5/10,9,13,True,0.3910960497876709,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,zemin+boyut 5/10,9,13,True,0.3910960497876709,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,9,13,True,0.3910960497876709,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,görüntü 8/15,9,16,True,,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,zemin 8/15,9,16,True,0.4666478353475831,0,0,30,0
+2,False,-14.887972738437721,"A: marker 0, hedef 0",51,zemin+boyut 8/15,9,16,True,0.4666478353475831,0,0,30,0
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,ilk tespit,9,0,False,,0,32,44,0
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,görüntü 3/5,9,2,False,,26,32,44,5
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,zemin 3/5,9,2,False,68.72613737396074,40,32,44,5
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,zemin+boyut 3/5,9,11,True,0.23206060626487685,29,30,42,5
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,görüntü 5/10,9,13,True,,26,32,44,9
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,zemin 5/10,9,13,True,0.20137609492329708,26,32,44,10
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,zemin+boyut 5/10,9,13,True,0.20137609492329708,26,30,42,10
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,9,13,True,0.20137609492329708,24,21,38,8
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,görüntü 8/15,9,13,True,,23,32,44,13
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,zemin 8/15,9,16,True,0.32401492129308457,23,32,44,14
+2,False,-14.887972738437721,"B: marker 17, hedef 17",51,zemin+boyut 8/15,9,16,True,0.32401492129308457,23,30,42,14
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,9,0,False,,0,32,32,0
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,9,2,False,,15,32,32,5
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,9,2,False,68.72613737396074,29,32,32,5
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,9,22,False,22.67202371896699,15,30,30,5
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,9,25,False,,16,32,32,10
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,9,25,False,22.748678740287122,16,32,32,10
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,9,25,False,22.748678740287122,16,30,30,10
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,9,27,False,22.985563478825185,0,21,21,8
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,9,28,False,,9,32,32,14
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,9,28,False,22.76831666228061,9,32,32,14
+2,False,-14.887972738437721,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,9,28,False,22.76831666228061,9,30,30,14
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,ilk tespit,9,9,True,,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,görüntü 3/5,9,11,True,,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,zemin 3/5,9,11,True,0.8569577409671806,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,zemin+boyut 3/5,9,11,True,0.8569577409671806,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,görüntü 5/10,9,13,True,,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,zemin 5/10,9,13,True,0.9001833171026846,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,zemin+boyut 5/10,9,13,True,0.9001833171026846,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,9,13,True,0.9001833171026846,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,görüntü 8/15,9,16,True,,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,zemin 8/15,9,16,True,0.349668015861418,0,0,31,0
+3,True,2.9455220162163904,"A: marker 0, hedef 0",51,zemin+boyut 8/15,9,16,True,0.349668015861418,0,0,31,0
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,ilk tespit,9,9,True,,0,3,34,0
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,görüntü 3/5,9,11,True,,0,3,34,2
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,zemin 3/5,9,11,True,0.7917674194542926,0,3,34,2
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,zemin+boyut 3/5,9,11,True,0.7917674194542926,0,0,31,0
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,görüntü 5/10,9,13,True,,0,3,34,3
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,zemin 5/10,9,13,True,0.9882120411740462,0,3,34,3
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,zemin+boyut 5/10,9,13,True,0.9882120411740462,0,0,31,0
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,9,13,True,0.9882120411740462,0,0,31,0
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,görüntü 8/15,9,16,True,,0,3,34,3
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,zemin 8/15,9,16,True,0.7139284307688585,0,3,34,3
+3,True,2.9455220162163904,"B: marker 17, hedef 17",51,zemin+boyut 8/15,9,16,True,0.7139284307688585,0,0,31,0
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,9,44,False,,0,3,3,0
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,9,,,,0,3,3,2
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,9,,,,0,3,3,2
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,9,,,,0,0,0,0
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,9,,,,0,3,3,3
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,9,,,,0,3,3,3
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,9,,,,0,0,0,0
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,9,,,,0,0,0,0
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,9,,,,0,3,3,3
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,9,,,,0,3,3,3
+3,True,2.9455220162163904,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,9,,,,0,0,0,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,ilk tespit,8,8,True,,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,görüntü 3/5,8,10,True,,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,zemin 3/5,8,10,True,1.134860655079859,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,zemin+boyut 3/5,8,10,True,1.134860655079859,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,görüntü 5/10,8,12,True,,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,zemin 5/10,8,12,True,1.2929075193914938,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,zemin+boyut 5/10,8,12,True,1.2929075193914938,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,8,12,True,1.2929075193914938,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,görüntü 8/15,8,15,True,,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,zemin 8/15,8,15,True,1.0625814598151555,0,0,30,0
+4,False,-1.7905959843543737,"A: marker 0, hedef 0",51,zemin+boyut 8/15,8,15,True,1.0625814598151555,0,0,30,0
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,ilk tespit,8,8,True,,0,2,31,0
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,görüntü 3/5,8,10,True,,0,2,31,1
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,zemin 3/5,8,10,True,0.35405307982082707,0,2,31,1
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,zemin+boyut 3/5,8,10,True,0.35405307982082707,0,0,30,0
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,görüntü 5/10,8,12,True,,0,2,31,1
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,zemin 5/10,8,12,True,0.9731759354670968,0,2,31,1
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,zemin+boyut 5/10,8,12,True,0.9731759354670968,0,0,30,0
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,8,12,True,0.9731759354670968,0,0,30,0
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,görüntü 8/15,8,15,True,,0,2,31,2
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,zemin 8/15,8,15,True,0.9276863190069758,0,2,31,2
+4,False,-1.7905959843543737,"B: marker 17, hedef 17",51,zemin+boyut 8/15,8,15,True,0.9276863190069758,0,0,30,0
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,8,36,False,,0,2,2,0
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,8,,,,0,2,2,1
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,8,,,,0,2,2,1
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,8,,,,0,0,0,0
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,8,,,,0,2,2,1
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,8,,,,0,2,2,1
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,8,,,,0,0,0,0
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,8,,,,0,0,0,0
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,8,,,,0,2,2,2
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,8,,,,0,2,2,2
+4,False,-1.7905959843543737,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,8,,,,0,0,0,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,ilk tespit,9,9,True,,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,görüntü 3/5,9,11,True,,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,zemin 3/5,9,11,True,1.021763321974106,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,zemin+boyut 3/5,9,11,True,1.021763321974106,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,görüntü 5/10,9,13,True,,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,zemin 5/10,9,13,True,0.5736842620635393,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,zemin+boyut 5/10,9,13,True,0.5736842620635393,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,9,13,True,0.5736842620635393,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,görüntü 8/15,9,16,True,,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,zemin 8/15,9,16,True,0.3948775072038876,0,0,31,0
+5,True,2.091574435778316,"A: marker 0, hedef 0",51,zemin+boyut 8/15,9,16,True,0.3948775072038876,0,0,31,0
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,ilk tespit,9,5,False,,0,34,38,0
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,görüntü 3/5,9,9,False,,34,34,38,5
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,zemin 3/5,9,9,False,12.911208749830399,34,34,38,5
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,zemin+boyut 3/5,9,11,True,0.3500041500383978,2,6,31,3
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,görüntü 5/10,9,11,False,,34,34,38,9
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,zemin 5/10,9,11,False,12.36727552635451,34,34,38,9
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,zemin+boyut 5/10,9,13,True,0.5095432416538054,0,6,31,4
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,9,13,True,0.5095432416538054,0,0,31,0
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,görüntü 8/15,9,15,False,,34,34,38,13
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,zemin 8/15,9,15,False,12.195226046855764,34,34,38,13
+5,True,2.091574435778316,"B: marker 17, hedef 17",51,zemin+boyut 8/15,9,16,True,0.8203348352878322,0,6,31,4
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,9,5,False,,0,35,35,0
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,9,9,False,,11,35,35,5
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,9,9,False,12.911208749830399,8,35,35,5
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,9,,,,0,6,6,2
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,9,11,False,,10,35,35,9
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,9,11,False,12.365866057792877,10,35,35,10
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,9,,,,0,6,6,4
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,9,,,,0,0,0,0
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,9,16,False,,3,35,35,13
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,9,15,False,12.19439681725822,3,35,35,14
+5,True,2.091574435778316,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,9,,,,0,6,6,5
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,ilk tespit,10,10,True,,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,görüntü 3/5,10,12,True,,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,zemin 3/5,10,12,True,0.6416354468282772,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,zemin+boyut 3/5,10,12,True,0.6416354468282772,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,görüntü 5/10,10,14,True,,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,zemin 5/10,10,14,True,0.5031481883342289,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,zemin+boyut 5/10,10,14,True,0.5031481883342289,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,10,14,True,0.5031481883342289,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,görüntü 8/15,10,17,True,,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,zemin 8/15,10,17,True,0.46929295145689387,0,0,29,0
+6,False,11.286564243278129,"A: marker 0, hedef 0",51,zemin+boyut 8/15,10,17,True,0.46929295145689387,0,0,29,0
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,ilk tespit,10,10,True,,0,2,31,0
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,görüntü 3/5,10,12,True,,0,2,31,1
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,zemin 3/5,10,12,True,1.1138388903423861,0,2,31,1
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,zemin+boyut 3/5,10,12,True,1.1138388903423861,0,0,29,0
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,görüntü 5/10,10,14,True,,0,2,31,2
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,zemin 5/10,10,14,True,0.7800683874888286,0,2,31,2
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,zemin+boyut 5/10,10,14,True,0.7800683874888286,0,0,29,0
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,10,14,True,0.7800683874888286,0,0,29,0
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,görüntü 8/15,10,17,True,,0,2,31,2
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,zemin 8/15,10,17,True,0.24613506923657127,0,2,31,2
+6,False,11.286564243278129,"B: marker 17, hedef 17",51,zemin+boyut 8/15,10,17,True,0.24613506923657127,0,0,29,0
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,10,40,False,,0,2,2,0
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,10,,,,0,2,2,1
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,10,,,,0,2,2,1
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,10,,,,0,0,0,0
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,10,,,,0,2,2,2
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,10,,,,0,2,2,2
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,10,,,,0,0,0,0
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,10,,,,0,0,0,0
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,10,,,,0,2,2,2
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,10,,,,0,2,2,2
+6,False,11.286564243278129,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,10,,,,0,0,0,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,ilk tespit,11,11,True,,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,görüntü 3/5,11,13,True,,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,zemin 3/5,11,13,True,1.0334484171072231,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,zemin+boyut 3/5,11,13,True,1.0334484171072231,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,görüntü 5/10,11,15,True,,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,zemin 5/10,11,15,True,0.6286560873753859,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,zemin+boyut 5/10,11,15,True,0.6286560873753859,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,11,15,True,0.6286560873753859,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,görüntü 8/15,11,18,True,,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,zemin 8/15,11,18,True,0.48252056566032636,0,0,31,0
+7,True,-4.673679990119213,"A: marker 0, hedef 0",51,zemin+boyut 8/15,11,18,True,0.48252056566032636,0,0,31,0
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,ilk tespit,11,1,False,,0,13,36,0
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,görüntü 3/5,11,13,True,,7,13,36,4
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,zemin 3/5,11,13,True,1.138232501733845,7,13,36,4
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,zemin+boyut 3/5,11,13,True,1.138232501733845,3,6,33,3
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,görüntü 5/10,11,15,True,,2,13,36,5
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,zemin 5/10,11,15,True,0.6470244529651425,2,13,36,5
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,zemin+boyut 5/10,11,15,True,0.6470244529651425,2,6,33,5
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,11,15,True,0.6470244529651425,2,6,33,5
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,görüntü 8/15,11,18,True,,0,13,36,6
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,zemin 8/15,11,18,True,1.038125434164491,0,13,36,6
+7,True,-4.673679990119213,"B: marker 17, hedef 17",51,zemin+boyut 8/15,11,18,True,1.038125434164491,0,6,33,5
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,11,1,False,,0,13,13,0
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,11,17,False,,3,13,13,4
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,11,17,False,47.20419796982789,3,13,13,4
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,11,38,False,49.79304335848206,0,6,6,3
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,11,42,False,,0,13,13,5
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,11,42,False,49.806115951288255,0,13,13,5
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,11,42,False,49.806115951288255,0,6,6,5
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,11,42,False,49.806115951288255,0,6,6,5
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,11,,,,0,13,13,6
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,11,,,,0,13,13,6
+7,True,-4.673679990119213,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,11,,,,0,6,6,5
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,ilk tespit,10,10,True,,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,görüntü 3/5,10,12,True,,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,zemin 3/5,10,12,True,1.3245026558902757,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,zemin+boyut 3/5,10,12,True,1.3245026558902757,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,görüntü 5/10,10,14,True,,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,zemin 5/10,10,14,True,0.7047676746022752,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,zemin+boyut 5/10,10,14,True,0.7047676746022752,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,10,14,True,0.7047676746022752,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,görüntü 8/15,10,17,True,,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,zemin 8/15,10,17,True,0.5614872946629853,0,0,30,0
+8,False,-2.432890472604445,"A: marker 0, hedef 0",51,zemin+boyut 8/15,10,17,True,0.5614872946629853,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,ilk tespit,10,10,True,,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,görüntü 3/5,10,12,True,,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,zemin 3/5,10,12,True,0.38242580076957144,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,zemin+boyut 3/5,10,12,True,0.38242580076957144,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,görüntü 5/10,10,14,True,,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,zemin 5/10,10,14,True,0.8223571390545843,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,zemin+boyut 5/10,10,14,True,0.8223571390545843,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,10,14,True,0.8223571390545843,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,görüntü 8/15,10,17,True,,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,zemin 8/15,10,17,True,0.34981279859085646,0,0,30,0
+8,False,-2.432890472604445,"B: marker 17, hedef 17",51,zemin+boyut 8/15,10,17,True,0.34981279859085646,0,0,30,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,10,,,,0,0,0,0
+8,False,-2.432890472604445,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,10,,,,0,0,0,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,ilk tespit,10,10,True,,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,görüntü 3/5,10,12,True,,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,zemin 3/5,10,12,True,1.082048537085375,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,zemin+boyut 3/5,10,12,True,1.082048537085375,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,görüntü 5/10,10,14,True,,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,zemin 5/10,10,14,True,0.7723623641729055,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,zemin+boyut 5/10,10,14,True,0.7723623641729055,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,10,14,True,0.7723623641729055,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,görüntü 8/15,10,17,True,,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,zemin 8/15,10,17,True,0.6324866330823835,0,0,30,0
+9,True,-4.797957977374805,"A: marker 0, hedef 0",51,zemin+boyut 8/15,10,17,True,0.6324866330823835,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,ilk tespit,10,10,True,,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,görüntü 3/5,10,12,True,,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,zemin 3/5,10,12,True,2.3600479448126377,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,zemin+boyut 3/5,10,12,True,2.3600479448126377,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,görüntü 5/10,10,14,True,,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,zemin 5/10,10,14,True,1.280067928319888,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,zemin+boyut 5/10,10,14,True,1.280067928319888,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,10,14,True,1.280067928319888,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,görüntü 8/15,10,17,True,,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,zemin 8/15,10,17,True,0.9197956880116945,0,0,30,0
+9,True,-4.797957977374805,"B: marker 17, hedef 17",51,zemin+boyut 8/15,10,17,True,0.9197956880116945,0,0,30,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,10,,,,0,0,0,0
+9,True,-4.797957977374805,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,10,,,,0,0,0,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,ilk tespit,9,9,True,,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,görüntü 3/5,9,11,True,,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,zemin 3/5,9,11,True,0.7261526027705681,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,zemin+boyut 3/5,9,11,True,0.7261526027705681,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,görüntü 5/10,9,13,True,,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,zemin 5/10,9,13,True,0.6811269552364754,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,zemin+boyut 5/10,9,13,True,0.6811269552364754,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,9,13,True,0.6811269552364754,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,görüntü 8/15,9,16,True,,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,zemin 8/15,9,16,True,0.4031815323240268,0,0,30,0
+10,False,12.682787285054026,"A: marker 0, hedef 0",51,zemin+boyut 8/15,9,16,True,0.4031815323240268,0,0,30,0
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,ilk tespit,9,9,True,,0,8,34,0
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,görüntü 3/5,9,11,True,,5,8,34,4
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,zemin 3/5,9,11,True,0.4556232802626177,5,8,34,4
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,zemin+boyut 3/5,9,11,True,0.4556232802626177,0,0,30,0
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,görüntü 5/10,9,13,True,,2,8,34,5
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,zemin 5/10,9,13,True,0.40028478426715247,2,8,34,5
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,zemin+boyut 5/10,9,13,True,0.40028478426715247,0,0,30,0
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,9,13,True,0.40028478426715247,0,0,30,0
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,görüntü 8/15,9,16,True,,0,8,34,7
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,zemin 8/15,9,16,True,0.22442559360279193,0,8,34,7
+10,False,12.682787285054026,"B: marker 17, hedef 17",51,zemin+boyut 8/15,9,16,True,0.22442559360279193,0,0,30,0
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,9,31,False,,0,8,8,0
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,9,33,False,,0,8,8,4
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,9,33,False,42.958334570849075,0,8,8,4
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,9,,,,0,0,0,0
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,9,39,False,,0,8,8,5
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,9,39,False,42.499255763982354,0,8,8,5
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,9,,,,0,0,0,0
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,9,,,,0,0,0,0
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,9,,,,0,8,8,7
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,9,,,,0,8,8,7
+10,False,12.682787285054026,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,9,,,,0,0,0,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,ilk tespit,8,8,True,,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,görüntü 3/5,8,10,True,,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,zemin 3/5,8,10,True,1.2753815951927585,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,zemin+boyut 3/5,8,10,True,1.2753815951927585,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,görüntü 5/10,8,12,True,,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,zemin 5/10,8,12,True,0.6894821671337438,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,zemin+boyut 5/10,8,12,True,0.6894821671337438,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,8,12,True,0.6894821671337438,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,görüntü 8/15,8,15,True,,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,zemin 8/15,8,15,True,0.03477393570360452,0,0,30,0
+11,True,-8.612754150739825,"A: marker 0, hedef 0",51,zemin+boyut 8/15,8,15,True,0.03477393570360452,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,ilk tespit,8,8,True,,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,görüntü 3/5,8,10,True,,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,zemin 3/5,8,10,True,0.12659057461609358,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,zemin+boyut 3/5,8,10,True,0.12659057461609358,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,görüntü 5/10,8,12,True,,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,zemin 5/10,8,12,True,0.17447064154517553,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,zemin+boyut 5/10,8,12,True,0.17447064154517553,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,8,12,True,0.17447064154517553,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,görüntü 8/15,8,15,True,,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,zemin 8/15,8,15,True,0.30629398195731694,0,0,30,0
+11,True,-8.612754150739825,"B: marker 17, hedef 17",51,zemin+boyut 8/15,8,15,True,0.30629398195731694,0,0,30,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,8,,,,0,0,0,0
+11,True,-8.612754150739825,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,8,,,,0,0,0,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,ilk tespit,10,10,True,,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,görüntü 3/5,10,12,True,,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,zemin 3/5,10,12,True,0.990987028753938,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,zemin+boyut 3/5,10,12,True,0.990987028753938,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,görüntü 5/10,10,14,True,,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,zemin 5/10,10,14,True,0.2396237326478927,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,zemin+boyut 5/10,10,14,True,0.2396237326478927,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,10,14,True,0.2396237326478927,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,görüntü 8/15,10,17,True,,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,zemin 8/15,10,17,True,0.8589696608545467,0,0,30,0
+12,False,-9.483318104709266,"A: marker 0, hedef 0",51,zemin+boyut 8/15,10,17,True,0.8589696608545467,0,0,30,0
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,ilk tespit,10,10,True,,0,9,35,0
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,görüntü 3/5,10,12,True,,8,9,35,4
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,zemin 3/5,10,12,True,0.706089872927072,8,9,35,4
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,zemin+boyut 3/5,10,12,True,0.706089872927072,8,9,35,4
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,görüntü 5/10,10,14,True,,8,9,35,7
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,zemin 5/10,10,14,True,0.4513406354251346,10,9,35,7
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,zemin+boyut 5/10,10,14,True,0.4513406354251346,10,9,35,7
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,10,14,True,0.4513406354251346,10,9,35,7
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,görüntü 8/15,10,17,True,,5,9,35,8
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,zemin 8/15,10,17,True,0.33003635579161816,6,9,35,9
+12,False,-9.483318104709266,"B: marker 17, hedef 17",51,zemin+boyut 8/15,10,17,True,0.33003635579161816,6,9,35,9
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,10,33,False,,0,9,9,0
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,10,37,False,,0,9,9,4
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,10,37,False,51.21249057301966,0,9,9,4
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,10,37,False,51.21249057301966,0,9,9,4
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,10,40,False,,0,9,9,7
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,10,40,False,50.83156442911838,0,9,9,7
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,10,40,False,50.83156442911838,0,9,9,7
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,10,40,False,50.83156442911838,0,9,9,7
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,10,43,False,,0,9,9,9
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,10,43,False,51.02510295614251,0,9,9,9
+12,False,-9.483318104709266,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,10,43,False,51.02510295614251,0,9,9,9
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,ilk tespit,8,8,True,,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,görüntü 3/5,8,10,True,,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,zemin 3/5,8,10,True,0.6210068853044671,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,zemin+boyut 3/5,8,10,True,0.6210068853044671,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,görüntü 5/10,8,12,True,,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,zemin 5/10,8,12,True,0.4382680721965041,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,zemin+boyut 5/10,8,12,True,0.4382680721965041,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,8,12,True,0.4382680721965041,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,görüntü 8/15,8,15,True,,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,zemin 8/15,8,15,True,0.6563361446707321,0,0,31,0
+13,True,-14.393532799315594,"A: marker 0, hedef 0",51,zemin+boyut 8/15,8,15,True,0.6563361446707321,0,0,31,0
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,ilk tespit,8,0,False,,0,2,32,0
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,görüntü 3/5,8,10,True,,0,2,32,1
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,zemin 3/5,8,10,True,1.4380020231980806,0,2,32,1
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,zemin+boyut 3/5,8,10,True,1.4380020231980806,0,0,31,0
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,görüntü 5/10,8,12,True,,0,2,32,1
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,zemin 5/10,8,12,True,0.6867373233077205,0,2,32,1
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,zemin+boyut 5/10,8,12,True,0.6867373233077205,0,0,31,0
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,8,12,True,0.6867373233077205,0,0,31,0
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,görüntü 8/15,8,15,True,,0,2,32,1
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,zemin 8/15,8,15,True,0.26448191548267486,0,2,32,1
+13,True,-14.393532799315594,"B: marker 17, hedef 17",51,zemin+boyut 8/15,8,15,True,0.26448191548267486,0,0,31,0
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,8,0,False,,0,2,2,0
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,8,,,,0,2,2,1
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,8,,,,0,2,2,1
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,8,,,,0,0,0,0
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,8,,,,0,2,2,1
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,8,,,,0,2,2,1
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,8,,,,0,0,0,0
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,8,,,,0,0,0,0
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,8,,,,0,2,2,1
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,8,,,,0,2,2,1
+13,True,-14.393532799315594,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,8,,,,0,0,0,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,ilk tespit,7,8,True,,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,görüntü 3/5,7,10,True,,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,zemin 3/5,7,10,True,2.2201118976416687,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,zemin+boyut 3/5,7,10,True,2.2201118976416687,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,görüntü 5/10,7,12,True,,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,zemin 5/10,7,12,True,1.9015873397041487,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,zemin+boyut 5/10,7,12,True,1.9015873397041487,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,7,12,True,1.9015873397041487,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,görüntü 8/15,7,15,True,,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,zemin 8/15,7,15,True,1.254113975198841,0,0,29,0
+14,False,9.347622082402523,"A: marker 0, hedef 0",51,zemin+boyut 8/15,7,15,True,1.254113975198841,0,0,29,0
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,ilk tespit,7,8,True,,0,2,29,0
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,görüntü 3/5,7,10,True,,0,2,29,2
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,zemin 3/5,7,10,True,0.7475134894378366,0,2,29,2
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,zemin+boyut 3/5,7,10,True,0.7475134894378366,0,0,29,0
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,görüntü 5/10,7,12,True,,0,2,29,2
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,zemin 5/10,7,12,True,1.0460520915740334,0,2,29,2
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,zemin+boyut 5/10,7,12,True,1.0460520915740334,0,0,29,0
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,7,12,True,1.0460520915740334,0,0,29,0
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,görüntü 8/15,7,15,True,,0,2,29,2
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,zemin 8/15,7,15,True,1.164098903716677,0,2,29,2
+14,False,9.347622082402523,"B: marker 17, hedef 17",51,zemin+boyut 8/15,7,15,True,1.164098903716677,0,0,29,0
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,7,14,False,,0,2,2,0
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,7,,,,0,2,2,2
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,7,,,,0,2,2,2
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,7,,,,0,0,0,0
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,7,,,,0,2,2,2
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,7,,,,0,2,2,2
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,7,,,,0,0,0,0
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,7,,,,0,0,0,0
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,7,,,,0,2,2,2
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,7,,,,0,2,2,2
+14,False,9.347622082402523,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,7,,,,0,0,0,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,ilk tespit,9,9,True,,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,görüntü 3/5,9,11,True,,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,zemin 3/5,9,11,True,0.848006231756343,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,zemin+boyut 3/5,9,11,True,0.848006231756343,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,görüntü 5/10,9,13,True,,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,zemin 5/10,9,13,True,1.3307226850428127,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,zemin+boyut 5/10,9,13,True,1.3307226850428127,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,9,13,True,1.3307226850428127,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,görüntü 8/15,9,16,True,,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,zemin 8/15,9,16,True,0.7615910576049494,0,0,30,0
+15,True,8.92374526099,"A: marker 0, hedef 0",51,zemin+boyut 8/15,9,16,True,0.7615910576049494,0,0,30,0
+15,True,8.92374526099,"B: marker 17, hedef 17",51,ilk tespit,9,2,False,,0,3,32,0
+15,True,8.92374526099,"B: marker 17, hedef 17",51,görüntü 3/5,9,11,True,,0,3,32,1
+15,True,8.92374526099,"B: marker 17, hedef 17",51,zemin 3/5,9,11,True,1.8471586388362495,0,3,32,1
+15,True,8.92374526099,"B: marker 17, hedef 17",51,zemin+boyut 3/5,9,11,True,1.8471586388362495,0,1,31,1
+15,True,8.92374526099,"B: marker 17, hedef 17",51,görüntü 5/10,9,13,True,,0,3,32,1
+15,True,8.92374526099,"B: marker 17, hedef 17",51,zemin 5/10,9,13,True,1.7086163948458617,0,3,32,1
+15,True,8.92374526099,"B: marker 17, hedef 17",51,zemin+boyut 5/10,9,13,True,1.7086163948458617,0,1,31,1
+15,True,8.92374526099,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,9,13,True,1.7086163948458617,0,1,31,1
+15,True,8.92374526099,"B: marker 17, hedef 17",51,görüntü 8/15,9,15,True,,0,3,32,1
+15,True,8.92374526099,"B: marker 17, hedef 17",51,zemin 8/15,9,16,True,0.5864026361681565,0,3,32,1
+15,True,8.92374526099,"B: marker 17, hedef 17",51,zemin+boyut 8/15,9,16,True,0.5864026361681565,0,1,31,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,9,2,False,,0,3,3,0
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,9,,,,0,3,3,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,9,,,,0,3,3,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,9,,,,0,1,1,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,9,,,,0,3,3,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,9,,,,0,3,3,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,9,,,,0,1,1,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,9,,,,0,1,1,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,9,,,,0,3,3,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,9,,,,0,3,3,1
+15,True,8.92374526099,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,9,,,,0,1,1,1
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,ilk tespit,9,9,True,,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,görüntü 3/5,9,11,True,,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,zemin 3/5,9,11,True,0.6370811102292493,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,zemin+boyut 3/5,9,11,True,0.6370811102292493,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,görüntü 5/10,9,13,True,,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,zemin 5/10,9,13,True,0.06339661773582879,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,zemin+boyut 5/10,9,13,True,0.06339661773582879,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,9,13,True,0.06339661773582879,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,görüntü 8/15,9,16,True,,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,zemin 8/15,9,16,True,0.2910101557258337,0,0,30,0
+16,False,3.958641740385559,"A: marker 0, hedef 0",51,zemin+boyut 8/15,9,16,True,0.2910101557258337,0,0,30,0
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,ilk tespit,9,3,False,,0,9,33,0
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,görüntü 3/5,9,7,False,,29,9,33,3
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,zemin 3/5,9,7,False,41.90672962157222,29,9,33,3
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,zemin+boyut 3/5,9,12,True,0.729178305127993,0,0,29,0
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,görüntü 5/10,9,14,True,,0,9,33,4
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,zemin 5/10,9,14,True,0.6053725304918166,0,9,33,4
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,zemin+boyut 5/10,9,14,True,0.6053725304918166,0,0,29,0
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,9,14,True,0.6053725304918166,0,0,29,0
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,görüntü 8/15,9,17,True,,0,9,33,5
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,zemin 8/15,9,17,True,0.6432919193550573,0,9,33,5
+16,False,3.958641740385559,"B: marker 17, hedef 17",51,zemin+boyut 8/15,9,17,True,0.6432919193550573,0,0,29,0
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,9,3,False,,0,9,9,0
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,9,7,False,,0,9,9,3
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,9,7,False,41.90672962157222,0,9,9,3
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,9,,,,0,0,0,0
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,9,,,,0,9,9,4
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,9,,,,0,9,9,4
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,9,,,,0,0,0,0
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,9,,,,0,0,0,0
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,9,,,,0,9,9,5
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,9,,,,0,9,9,5
+16,False,3.958641740385559,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,9,,,,0,0,0,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,ilk tespit,8,8,True,,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,görüntü 3/5,8,10,True,,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,zemin 3/5,8,10,True,1.5681707381474217,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,zemin+boyut 3/5,8,10,True,1.5681707381474217,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,görüntü 5/10,8,12,True,,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,zemin 5/10,8,13,True,1.5020309765798345,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,zemin+boyut 5/10,8,13,True,1.5020309765798345,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,8,13,True,1.5020309765798345,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,görüntü 8/15,8,15,True,,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,zemin 8/15,8,16,True,1.2902556644192529,0,0,30,0
+17,True,-7.416763488470798,"A: marker 0, hedef 0",51,zemin+boyut 8/15,8,16,True,1.2902556644192529,0,0,30,0
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,ilk tespit,8,8,True,,0,10,30,0
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,görüntü 3/5,8,10,True,,2,10,30,3
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,zemin 3/5,8,10,True,1.7425276922638482,2,10,30,3
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,zemin+boyut 3/5,8,10,True,1.7425276922638482,0,6,30,2
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,görüntü 5/10,8,12,True,,1,10,30,5
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,zemin 5/10,8,12,True,0.5078661712602575,1,10,30,5
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,zemin+boyut 5/10,8,12,True,0.5078661712602575,0,6,30,3
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,8,12,True,0.5078661712602575,0,0,30,0
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,görüntü 8/15,8,15,True,,0,10,30,6
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,zemin 8/15,8,15,True,0.44618818296928026,0,10,30,6
+17,True,-7.416763488470798,"B: marker 17, hedef 17",51,zemin+boyut 8/15,8,15,True,0.44618818296928026,0,6,30,4
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,8,9,False,,0,10,10,0
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,8,28,False,,0,10,10,3
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,8,28,False,35.078338334877365,0,10,10,3
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,8,,,,0,6,6,2
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,8,35,False,,0,10,10,5
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,8,35,False,34.764335490518285,0,10,10,5
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,8,,,,0,6,6,3
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,8,,,,0,0,0,0
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,8,,,,0,10,10,6
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,8,,,,0,10,10,6
+17,True,-7.416763488470798,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,8,,,,0,6,6,4
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,ilk tespit,8,9,True,,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,görüntü 3/5,8,11,True,,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,zemin 3/5,8,11,True,0.3684897701495779,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,zemin+boyut 3/5,8,11,True,0.3684897701495779,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,görüntü 5/10,8,13,True,,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,zemin 5/10,8,13,True,0.11711372428778395,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,zemin+boyut 5/10,8,13,True,0.11711372428778395,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,8,13,True,0.11711372428778395,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,görüntü 8/15,8,16,True,,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,zemin 8/15,8,16,True,0.1737531673618954,0,0,28,0
+18,False,-5.104431501527577,"A: marker 0, hedef 0",51,zemin+boyut 8/15,8,16,True,0.1737531673618954,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,ilk tespit,8,9,True,,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,görüntü 3/5,8,11,True,,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,zemin 3/5,8,11,True,2.0151156606867597,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,zemin+boyut 3/5,8,11,True,2.0151156606867597,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,görüntü 5/10,8,13,True,,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,zemin 5/10,8,13,True,1.1399015764989322,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,zemin+boyut 5/10,8,13,True,1.1399015764989322,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,8,13,True,1.1399015764989322,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,görüntü 8/15,8,16,True,,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,zemin 8/15,8,16,True,0.8253529004603655,0,0,28,0
+18,False,-5.104431501527577,"B: marker 17, hedef 17",51,zemin+boyut 8/15,8,16,True,0.8253529004603655,0,0,28,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,8,,,,0,0,0,0
+18,False,-5.104431501527577,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,8,,,,0,0,0,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,ilk tespit,8,8,True,,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,görüntü 3/5,8,10,True,,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,zemin 3/5,8,10,True,2.014084088092791,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,zemin+boyut 3/5,8,10,True,2.014084088092791,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,görüntü 5/10,8,12,True,,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,zemin 5/10,8,12,True,0.260229478936683,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,zemin+boyut 5/10,8,12,True,0.260229478936683,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,8,12,True,0.260229478936683,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,görüntü 8/15,8,15,True,,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,zemin 8/15,8,15,True,0.5532167498875428,0,0,31,0
+19,True,-5.807682623794193,"A: marker 0, hedef 0",51,zemin+boyut 8/15,8,15,True,0.5532167498875428,0,0,31,0
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,ilk tespit,8,8,True,,0,9,33,0
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,görüntü 3/5,8,10,True,,2,9,33,3
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,zemin 3/5,8,10,True,0.6673051067001922,2,9,33,3
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,zemin+boyut 3/5,8,10,True,0.6673051067001922,0,0,31,0
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,görüntü 5/10,8,12,True,,1,9,33,5
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,zemin 5/10,8,12,True,0.603275672834099,1,9,33,5
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,zemin+boyut 5/10,8,12,True,0.603275672834099,0,0,31,0
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,8,12,True,0.603275672834099,0,0,31,0
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,görüntü 8/15,8,15,True,,0,9,33,6
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,zemin 8/15,8,15,True,0.2689766462462413,0,9,33,6
+19,True,-5.807682623794193,"B: marker 17, hedef 17",51,zemin+boyut 8/15,8,15,True,0.2689766462462413,0,0,31,0
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,8,17,False,,0,9,9,0
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,8,35,False,,0,9,9,3
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,8,35,False,29.185111718488645,0,9,9,3
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,8,,,,0,0,0,0
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,8,35,False,,0,9,9,5
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,8,35,False,29.066964126601214,0,9,9,5
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,8,,,,0,0,0,0
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,8,,,,0,0,0,0
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,8,,,,0,9,9,6
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,8,,,,0,9,9,6
+19,True,-5.807682623794193,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,8,,,,0,0,0,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,ilk tespit,7,7,True,,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,görüntü 3/5,7,9,True,,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,zemin 3/5,7,9,True,1.0666969868517904,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,zemin+boyut 3/5,7,9,True,1.0666969868517904,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,görüntü 5/10,7,11,True,,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,zemin 5/10,7,11,True,0.8454574693550999,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,zemin+boyut 5/10,7,11,True,0.8454574693550999,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,7,11,True,0.8454574693550999,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,görüntü 8/15,7,14,True,,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,zemin 8/15,7,14,True,0.7473164418631791,0,0,31,0
+20,False,-3.878016155212423,"A: marker 0, hedef 0",51,zemin+boyut 8/15,7,14,True,0.7473164418631791,0,0,31,0
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,ilk tespit,7,0,False,,0,8,36,0
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,görüntü 3/5,7,4,False,,31,8,36,3
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,zemin 3/5,7,4,False,44.59395827743397,31,8,36,3
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,zemin+boyut 3/5,7,9,True,0.5587718707356796,0,3,32,2
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,görüntü 5/10,7,11,True,,0,8,36,4
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,zemin 5/10,7,11,True,0.571034867714811,0,8,36,4
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,zemin+boyut 5/10,7,11,True,0.571034867714811,0,3,32,3
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,7,11,True,0.571034867714811,0,3,32,3
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,görüntü 8/15,7,14,True,,0,8,36,5
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,zemin 8/15,7,14,True,0.24423895610849672,0,8,36,5
+20,False,-3.878016155212423,"B: marker 17, hedef 17",51,zemin+boyut 8/15,7,14,True,0.24423895610849672,0,3,32,3
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,7,0,False,,0,7,7,0
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,7,4,False,,0,7,7,3
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,7,4,False,44.59395827743397,0,7,7,3
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,7,,,,0,3,3,2
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,7,,,,0,7,7,4
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,7,,,,0,7,7,4
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,7,,,,0,3,3,2
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,7,,,,0,3,3,2
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,7,,,,0,7,7,5
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,7,,,,0,7,7,5
+20,False,-3.878016155212423,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,7,,,,0,3,3,3
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,ilk tespit,9,9,True,,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,görüntü 3/5,9,11,True,,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,zemin 3/5,9,11,True,1.543350270913669,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,zemin+boyut 3/5,9,11,True,1.543350270913669,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,görüntü 5/10,9,13,True,,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,zemin 5/10,9,13,True,1.747054864932341,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,zemin+boyut 5/10,9,13,True,1.747054864932341,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,9,13,True,1.747054864932341,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,görüntü 8/15,9,16,True,,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,zemin 8/15,9,16,True,1.33974635616939,0,0,29,0
+21,True,14.90313495093941,"A: marker 0, hedef 0",51,zemin+boyut 8/15,9,16,True,1.33974635616939,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,ilk tespit,9,9,True,,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,görüntü 3/5,9,11,True,,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,zemin 3/5,9,11,True,1.632140093326271,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,zemin+boyut 3/5,9,11,True,1.632140093326271,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,görüntü 5/10,9,13,True,,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,zemin 5/10,9,13,True,1.0611194744876438,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,zemin+boyut 5/10,9,13,True,1.0611194744876438,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,9,13,True,1.0611194744876438,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,görüntü 8/15,9,16,True,,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,zemin 8/15,9,16,True,0.8330158618805077,0,0,29,0
+21,True,14.90313495093941,"B: marker 17, hedef 17",51,zemin+boyut 8/15,9,16,True,0.8330158618805077,0,0,29,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,9,,,,0,0,0,0
+21,True,14.90313495093941,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,9,,,,0,0,0,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,ilk tespit,10,10,True,,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,görüntü 3/5,10,12,True,,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,zemin 3/5,10,12,True,1.028928056276292,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,zemin+boyut 3/5,10,12,True,1.028928056276292,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,görüntü 5/10,10,14,True,,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,zemin 5/10,10,14,True,0.23398296050606623,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,zemin+boyut 5/10,10,14,True,0.23398296050606623,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,10,14,True,0.23398296050606623,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,görüntü 8/15,10,17,True,,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,zemin 8/15,10,17,True,0.3103071824211638,0,0,28,0
+22,False,-13.999822946662603,"A: marker 0, hedef 0",51,zemin+boyut 8/15,10,17,True,0.3103071824211638,0,0,28,0
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,ilk tespit,10,6,False,,0,3,30,0
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,görüntü 3/5,10,12,True,,0,3,30,2
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,zemin 3/5,10,12,True,0.8747440521094623,0,3,30,2
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,zemin+boyut 3/5,10,12,True,0.8747440521094623,0,0,28,0
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,görüntü 5/10,10,14,True,,0,3,30,2
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,zemin 5/10,10,14,True,0.6843031680468699,0,3,30,2
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,zemin+boyut 5/10,10,14,True,0.6843031680468699,0,0,28,0
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,10,14,True,0.6843031680468699,0,0,28,0
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,görüntü 8/15,10,17,True,,0,3,30,2
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,zemin 8/15,10,17,True,0.3696366560083111,0,3,30,2
+22,False,-13.999822946662603,"B: marker 17, hedef 17",51,zemin+boyut 8/15,10,17,True,0.3696366560083111,0,0,28,0
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,10,6,False,,0,3,3,0
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,10,,,,0,3,3,2
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,10,,,,0,3,3,2
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,10,,,,0,0,0,0
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,10,,,,0,3,3,2
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,10,,,,0,3,3,2
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,10,,,,0,0,0,0
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,10,,,,0,0,0,0
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,10,,,,0,3,3,2
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,10,,,,0,3,3,2
+22,False,-13.999822946662603,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,10,,,,0,0,0,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,ilk tespit,8,8,True,,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,görüntü 3/5,8,10,True,,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,zemin 3/5,8,10,True,0.38515723364587406,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,zemin+boyut 3/5,8,10,True,0.38515723364587406,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,görüntü 5/10,8,12,True,,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,zemin 5/10,8,12,True,0.19192879638325774,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,zemin+boyut 5/10,8,12,True,0.19192879638325774,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,zemin+boyut±%10 5/10,8,12,True,0.19192879638325774,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,görüntü 8/15,8,15,True,,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,zemin 8/15,8,15,True,0.4433086637411912,0,0,31,0
+23,True,6.380270281843945,"A: marker 0, hedef 0",51,zemin+boyut 8/15,8,15,True,0.4433086637411912,0,0,31,0
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,ilk tespit,8,2,False,,0,25,41,0
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,görüntü 3/5,8,10,True,,12,25,41,5
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,zemin 3/5,8,10,True,0.3783898334307809,19,25,41,5
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,zemin+boyut 3/5,8,10,True,0.3783898334307809,15,15,40,5
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,görüntü 5/10,8,12,True,,13,25,41,7
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,zemin 5/10,8,12,True,0.5137229346244826,20,25,41,8
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,zemin+boyut 5/10,8,12,True,0.5137229346244826,17,15,40,8
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,zemin+boyut±%10 5/10,8,12,True,0.5137229346244826,0,0,31,0
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,görüntü 8/15,8,15,True,,6,25,41,9
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,zemin 8/15,8,15,True,0.61066438207484,11,25,41,11
+23,True,6.380270281843945,"B: marker 17, hedef 17",51,zemin+boyut 8/15,8,15,True,0.61066438207484,11,15,40,11
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,ilk tespit,8,2,False,,0,24,24,0
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 3/5,8,18,False,,15,24,24,5
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,zemin 3/5,8,18,False,27.944825425247622,15,24,24,5
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 3/5,8,32,False,48.071185603622624,0,15,15,5
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 5/10,8,24,False,,17,24,24,8
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,zemin 5/10,8,24,False,27.40876239614181,17,24,24,8
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 5/10,8,34,False,47.8025790461801,0,15,15,8
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut±%10 5/10,8,,,,0,0,0,0
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,görüntü 8/15,8,40,False,,0,24,24,11
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,zemin 8/15,8,40,False,47.6166954779249,0,24,24,11
+23,True,6.380270281843945,"C: marker 0, hedef 17 (hedef yok)",51,zemin+boyut 8/15,8,40,False,47.6166954779249,0,15,15,11

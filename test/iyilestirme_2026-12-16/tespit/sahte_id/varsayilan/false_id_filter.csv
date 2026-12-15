@@ -1,0 +1,50 @@
+part,config,errorCorrectionRate,maxErroneousBitsInBorderRate,minOtsuStdDev,frames,false_all,frames_false_c8,false_c8,frames_c8,full_det,roi_false,det_100,det_110,det_120,det_130,det_140,det_150,det_140_150,color,clutter,frames_false,false,true_kept
+sweep,"varsayılan (0,6 / 0,35 / 5)",0.6,0.35,5.0,120,9,7,8,40,1.0,0,1.0,0.99875,0.99875,0.9975,0.9925,0.975,0.98375,,,,,
+sweep,errorCorrectionRate 0,0.0,0.35,5.0,120,9,7,8,40,1.0,0,1.0,0.99875,0.99875,0.9975,0.9925,0.975,0.98375,,,,,
+sweep,"errorCorrectionRate 1,0",1.0,0.35,5.0,120,55,28,40,40,1.0,0,1.0,1.0,1.0,1.0,1.0,0.99875,0.999375,,,,,
+sweep,"çerçeve hata oranı 0,15",0.6,0.15,5.0,120,9,7,8,40,1.0,0,1.0,0.99875,0.99875,0.9975,0.9925,0.975,0.98375,,,,,
+sweep,çerçeve hata oranı 0,0.6,0.0,5.0,120,9,7,8,40,1.0,0,1.0,0.99875,0.99875,0.9975,0.9925,0.975,0.98375,,,,,
+sweep,"errorCorrectionRate 1,0 + çerçeve 0",1.0,0.0,5.0,120,48,24,34,40,1.0,0,1.0,1.0,1.0,1.0,1.0,0.9975,0.99875,,,,,
+sweep,minOtsuStdDev 20,0.6,0.35,20.0,120,8,6,7,40,1.0,0,1.0,0.99875,0.99875,0.9975,0.9925,0.975,0.98375,,,,,
+filter,süzgeçsiz (tüm id),,,,20,,,,,,,,,,,,,,False,0.0,0,0,20
+filter,süzgeçsiz (tüm id),,,,20,,,,,,,,,,,,,,False,2.0,0,0,20
+filter,süzgeçsiz (tüm id),,,,20,,,,,,,,,,,,,,False,8.0,5,6,20
+filter,süzgeçsiz (tüm id),,,,20,,,,,,,,,,,,,,True,0.0,0,0,20
+filter,süzgeçsiz (tüm id),,,,20,,,,,,,,,,,,,,True,2.0,1,1,20
+filter,süzgeçsiz (tüm id),,,,20,,,,,,,,,,,,,,True,8.0,2,2,20
+filter,target_ids={0},,,,20,,,,,,,,,,,,,,False,0.0,0,0,20
+filter,target_ids={0},,,,20,,,,,,,,,,,,,,False,2.0,0,0,20
+filter,target_ids={0},,,,20,,,,,,,,,,,,,,False,8.0,0,0,20
+filter,target_ids={0},,,,20,,,,,,,,,,,,,,True,0.0,0,0,20
+filter,target_ids={0},,,,20,,,,,,,,,,,,,,True,2.0,0,0,20
+filter,target_ids={0},,,,20,,,,,,,,,,,,,,True,8.0,0,0,20
+filter,target_ids={17},,,,20,,,,,,,,,,,,,,False,0.0,0,0,0
+filter,target_ids={17},,,,20,,,,,,,,,,,,,,False,2.0,0,0,0
+filter,target_ids={17},,,,20,,,,,,,,,,,,,,False,8.0,5,5,0
+filter,target_ids={17},,,,20,,,,,,,,,,,,,,True,0.0,0,0,0
+filter,target_ids={17},,,,20,,,,,,,,,,,,,,True,2.0,1,1,0
+filter,target_ids={17},,,,20,,,,,,,,,,,,,,True,8.0,2,2,0
+filter,"{17} + biçim (oran ≤ 1,5, açı ≤ 25°)",,,,20,,,,,,,,,,,,,,False,0.0,0,0,0
+filter,"{17} + biçim (oran ≤ 1,5, açı ≤ 25°)",,,,20,,,,,,,,,,,,,,False,2.0,0,0,0
+filter,"{17} + biçim (oran ≤ 1,5, açı ≤ 25°)",,,,20,,,,,,,,,,,,,,False,8.0,5,5,0
+filter,"{17} + biçim (oran ≤ 1,5, açı ≤ 25°)",,,,20,,,,,,,,,,,,,,True,0.0,0,0,0
+filter,"{17} + biçim (oran ≤ 1,5, açı ≤ 25°)",,,,20,,,,,,,,,,,,,,True,2.0,1,1,0
+filter,"{17} + biçim (oran ≤ 1,5, açı ≤ 25°)",,,,20,,,,,,,,,,,,,,True,8.0,2,2,0
+filter,{17} + boyut ±%20,,,,20,,,,,,,,,,,,,,False,0.0,0,0,0
+filter,{17} + boyut ±%20,,,,20,,,,,,,,,,,,,,False,2.0,0,0,0
+filter,{17} + boyut ±%20,,,,20,,,,,,,,,,,,,,False,8.0,2,2,0
+filter,{17} + boyut ±%20,,,,20,,,,,,,,,,,,,,True,0.0,0,0,0
+filter,{17} + boyut ±%20,,,,20,,,,,,,,,,,,,,True,2.0,0,0,0
+filter,{17} + boyut ±%20,,,,20,,,,,,,,,,,,,,True,8.0,1,1,0
+filter,{17} + boyut ±%15,,,,20,,,,,,,,,,,,,,False,0.0,0,0,0
+filter,{17} + boyut ±%15,,,,20,,,,,,,,,,,,,,False,2.0,0,0,0
+filter,{17} + boyut ±%15,,,,20,,,,,,,,,,,,,,False,8.0,1,1,0
+filter,{17} + boyut ±%15,,,,20,,,,,,,,,,,,,,True,0.0,0,0,0
+filter,{17} + boyut ±%15,,,,20,,,,,,,,,,,,,,True,2.0,0,0,0
+filter,{17} + boyut ±%15,,,,20,,,,,,,,,,,,,,True,8.0,1,1,0
+filter,{0} + boyut ±%20 (gerçek marker kaybı?),,,,20,,,,,,,,,,,,,,False,0.0,0,0,20
+filter,{0} + boyut ±%20 (gerçek marker kaybı?),,,,20,,,,,,,,,,,,,,False,2.0,0,0,20
+filter,{0} + boyut ±%20 (gerçek marker kaybı?),,,,20,,,,,,,,,,,,,,False,8.0,0,0,20
+filter,{0} + boyut ±%20 (gerçek marker kaybı?),,,,20,,,,,,,,,,,,,,True,0.0,0,0,20
+filter,{0} + boyut ±%20 (gerçek marker kaybı?),,,,20,,,,,,,,,,,,,,True,2.0,0,0,20
+filter,{0} + boyut ±%20 (gerçek marker kaybı?),,,,20,,,,,,,,,,,,,,True,8.0,0,0,20

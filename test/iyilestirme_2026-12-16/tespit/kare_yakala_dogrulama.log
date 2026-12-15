@@ -1,0 +1,40 @@
+model ekleme: True data: true
+görüntü topic'i: /world/default/model/kamera_test_w/link/link/sensor/camera/image
+01:02:08 [1/36] h 98 θ 0 dl +5.001 da +0.007 ψ 10: 8 kare, kenar 35.5 px, ham 8, gerçekçi 8
+01:02:10 [2/36] h 98 θ 0 dl +5.001 da +0.053 ψ 30: 8 kare, kenar 35.5 px, ham 8, gerçekçi 8
+01:02:12 [3/36] h 98 θ 0 dl +5.013 da +0.008 ψ 60: 8 kare, kenar 35.5 px, ham 8, gerçekçi 8
+01:02:13 [4/36] h 98 θ 0 dl +14.976 da +0.006 ψ 10: 8 kare, kenar 35.5 px, ham 8, gerçekçi 8
+01:02:19 [5/36] h 98 θ 0 dl +14.996 da +0.012 ψ 30: 8 kare, kenar 35.5 px, ham 8, gerçekçi 6
+01:02:21 [6/36] h 98 θ 0 dl +15.049 da -0.029 ψ 60: 8 kare, kenar 35.5 px, ham 8, gerçekçi 8
+01:02:22 [7/36] h 98 θ 0 dl +24.979 da -0.012 ψ 10: 8 kare, kenar 35.5 px, ham 8, gerçekçi 8
+01:02:24 [8/36] h 98 θ 0 dl +24.974 da -0.017 ψ 30: 8 kare, kenar 35.5 px, ham 8, gerçekçi 6
+01:02:26 [9/36] h 98 θ 0 dl +25.049 da -0.014 ψ 60: 8 kare, kenar 35.5 px, ham 8, gerçekçi 8
+01:02:27 [10/36] h 102 θ 0 dl +5.032 da -0.054 ψ 10: 8 kare, kenar 34.1 px, ham 8, gerçekçi 8
+01:02:29 [11/36] h 102 θ 0 dl +4.976 da +0.024 ψ 30: 8 kare, kenar 34.1 px, ham 8, gerçekçi 8
+01:02:31 [12/36] h 102 θ 0 dl +4.994 da +0.046 ψ 60: 8 kare, kenar 34.1 px, ham 8, gerçekçi 8
+01:02:32 [13/36] h 102 θ 0 dl +14.992 da +0.014 ψ 10: 8 kare, kenar 34.1 px, ham 8, gerçekçi 8
+01:02:34 [14/36] h 102 θ 0 dl +15.010 da +0.012 ψ 30: 8 kare, kenar 34.1 px, ham 8, gerçekçi 8
+01:02:35 [15/36] h 102 θ 0 dl +15.018 da +0.001 ψ 60: 8 kare, kenar 34.1 px, ham 8, gerçekçi 8
+01:02:37 [16/36] h 102 θ 0 dl +24.964 da -0.051 ψ 10: 8 kare, kenar 34.1 px, ham 8, gerçekçi 5
+01:02:39 [17/36] h 102 θ 0 dl +24.971 da -0.047 ψ 30: 8 kare, kenar 34.1 px, ham 8, gerçekçi 8
+01:02:40 [18/36] h 102 θ 0 dl +24.955 da -0.026 ψ 60: 8 kare, kenar 34.1 px, ham 8, gerçekçi 8
+01:02:42 [19/36] h 98 θ 6 dl +15.311 da -0.018 ψ 10: 8 kare, kenar 34.9 px, ham 8, gerçekçi 6
+01:02:43 [20/36] h 98 θ 6 dl +15.332 da +0.052 ψ 30: 8 kare, kenar 34.9 px, ham 8, gerçekçi 8
+01:02:45 [21/36] h 98 θ 6 dl +15.281 da -0.030 ψ 60: 8 kare, kenar 34.9 px, ham 8, gerçekçi 7
+01:02:47 [22/36] h 98 θ 6 dl +25.321 da +0.008 ψ 10: 8 kare, kenar 34.4 px, ham 8, gerçekçi 8
+01:02:48 [23/36] h 98 θ 6 dl +25.331 da +0.013 ψ 30: 8 kare, kenar 34.4 px, ham 8, gerçekçi 8
+01:02:49 [24/36] h 98 θ 6 dl +25.275 da +0.046 ψ 60: 8 kare, kenar 34.4 px, ham 8, gerçekçi 8
+01:02:51 [25/36] h 98 θ 6 dl +35.308 da +0.025 ψ 10: 8 kare, kenar 33.9 px, ham 8, gerçekçi 8
+01:02:52 [26/36] h 98 θ 6 dl +35.320 da +0.030 ψ 30: 8 kare, kenar 33.9 px, ham 8, gerçekçi 8
+01:02:54 [27/36] h 98 θ 6 dl +35.329 da -0.010 ψ 60: 8 kare, kenar 33.9 px, ham 8, gerçekçi 8
+01:02:56 [28/36] h 102 θ 6 dl +15.666 da -0.002 ψ 10: 8 kare, kenar 33.6 px, ham 8, gerçekçi 8
+01:02:57 [29/36] h 102 θ 6 dl +15.767 da -0.042 ψ 30: 8 kare, kenar 33.6 px, ham 8, gerçekçi 7
+01:02:59 [30/36] h 102 θ 6 dl +15.754 da +0.018 ψ 60: 8 kare, kenar 33.6 px, ham 8, gerçekçi 8
+01:03:01 [31/36] h 102 θ 6 dl +25.745 da -0.033 ψ 10: 8 kare, kenar 33.1 px, ham 8, gerçekçi 8
+01:03:02 [32/36] h 102 θ 6 dl +25.671 da -0.027 ψ 30: 8 kare, kenar 33.1 px, ham 8, gerçekçi 7
+01:03:04 [33/36] h 102 θ 6 dl +25.735 da -0.013 ψ 60: 8 kare, kenar 33.1 px, ham 8, gerçekçi 7
+01:03:05 [34/36] h 102 θ 6 dl +35.692 da -0.012 ψ 10: 8 kare, kenar 32.6 px, ham 8, gerçekçi 7
+01:03:07 [35/36] h 102 θ 6 dl +35.747 da -0.029 ψ 30: 8 kare, kenar 32.6 px, ham 8, gerçekçi 8
+01:03:09 [36/36] h 102 θ 6 dl +35.726 da -0.011 ψ 60: 8 kare, kenar 32.6 px, ham 8, gerçekçi 7
+model silme: True data: true
+bitti: 36 poz, 288 kare, 62 s; ham 288, gerçekçi 273

@@ -355,7 +355,9 @@ def ucus(node, plan, args, ayr=None, spin=None, saat=time.monotonic, res=None, k
             return EXIT_ROUTE_REJECTED
     # ── 1. Taşıma ──
     kod, tinfo = q.transit(node, gi["H"], p.irtifa, args.clear, max_hops=args.max_hops, replan_wait=args.replan_wait,
-                           spin=spin, clock=saat, margin=args.track_margin, ayrim=ayr)
+                           spin=spin, clock=saat, margin=args.track_margin, ayrim=ayr,
+                           curve_margin=None if getattr(args, "curve_margin", q.CURVE_MARGIN) < 0
+                           else getattr(args, "curve_margin", q.CURVE_MARGIN))
     res["tasima"] = tinfo
     if kod:
         res.update(sonuc="rota_reddedildi" if kod == EXIT_ROUTE_REJECTED else "komut_reddi")
@@ -578,6 +580,8 @@ def param_olustur(args, kayit=print, merkez=None, transit_maliyet=None):
                     r_min=args.r_min, r_donus=args.r_donus, uzatma=args.uzatma, hat_payi=args.hat_payi,
                     donus_payi=args.donus_payi, hiz=args.speed, irtifa=args.alt, on_mesafe=args.on_mesafe,
                     transit_maliyet=transit_maliyet,
+                    transit_payi=args.clear + args.track_margin,
+                    supurme_payi=args.clear + max(0.0, getattr(args, "curve_margin", q.CURVE_MARGIN)),
                     **({} if getattr(args, "alan_siniri", None) is None else {"alan_siniri": args.alan_siniri}))
 
 
@@ -619,7 +623,8 @@ def plan_yazdir(plan, kayit=print, baslangic=None, us_cikis=None):
             kayit(f"  transit: ({baslangic[0]:.0f}, {baslangic[1]:.0f}) → H {ty['uzunluk']:.0f} m ≈ "
                   f"{ty['uzunluk'] / p.hiz:.0f} sn, {ty['ara_nokta']} ara nokta "
                   + " → ".join(f"({a:.0f}, {b:.0f})" for a, b in ty["noktalar"])
-                  + f"; direğe ≥ {ty['direk_m']:.0f} m (denetim ≥ {p.transit_payi:.0f} = 40 + iz payı); binalar dikeyde "
+                  + f"; direğe ≥ {ty['direk_m']:.0f} m (denetim ≥ {p.transit_payi:.0f} = 40 + iz payı), Hold girişi "
+                  f"süpürmesi ≥ {ty['supurme_m']:.0f} m (denetim ≥ {p.supurme_payi:.0f}); binalar dikeyde "
                   f"ayrık (en yüksek {tepe:.0f} m + 15 < {p.irtifa:.0f} m)" + ("" if tepe + 15 < p.irtifa else " — DEĞİL!"))
         o["transit_m"] = None if ty is None else round(ty["uzunluk"])
     if us_cikis is not None:
@@ -716,7 +721,9 @@ def arguman():
     ap.add_argument("--uzatma", type=float, default=100.0,
                     help="Hat uçlarında kutu dışı giriş/taşma payı [m] (uçuşta ölçüldü: 40 m yetmiyor, 100 m'de kutu içi hata < 1 m)")
     ap.add_argument("--hat-payi", type=float, default=40.0, help="Düz hat – direk en küçük yatay mesafe [m]")
-    ap.add_argument("--donus-payi", type=float, default=55.0, help="Dönüş – direk en küçük yatay mesafe [m]")
+    ap.add_argument("--donus-payi", type=float, default=40.0 + q.CURVE_MARGIN,
+                    help="Dönüş – direk en küçük yatay mesafe [m] = 40 + yay iz payı (q.CURVE_MARGIN; 2026-12-16: 55 → 60, "
+                         "t1'de yaylarda kalıcı dışa sapma 14–15,5 m)")
     ap.add_argument("--on-mesafe", type=float, default=150.0, help="Hizalama teğet noktası ilk hat başının gerisinde [m]")
     ap.add_argument("--hizali-mesafe", type=float, default=30.0, help="Devralma en geç hat başından bu kadar önce [m]")
     ap.add_argument("--baslangic", type=float, nargs=2, default=None, metavar=("N", "E"),
@@ -724,6 +731,9 @@ def arguman():
     ap.add_argument("--icerik", default="HEDEF-01", help="Beklenen QR içeriği ('' = çözülmüş her içerik)")
     ap.add_argument("--clear", type=float, default=40.0, help="Taşıma bacakları – direk [m] (qr_pass)")
     ap.add_argument("--track-margin", type=float, default=q.TRACK_MARGIN)
+    ap.add_argument("--curve-margin", type=float, default=q.CURVE_MARGIN,
+                    help="Taşımada Hold'dan çıkış dönüşü + Hold'a giriş eğrisinin süpürdüğü alan için iz payı [m] "
+                         "(denetim ≥ --clear + bu; qr_pass.transit_sweep). Negatif = süpürme denetimi kapalı (eski)")
     ap.add_argument("--max-hops", type=int, default=3)
     ap.add_argument("--replan-wait", type=float, default=60.0)
     ap.add_argument("--align-timeout", type=float, default=300.0)

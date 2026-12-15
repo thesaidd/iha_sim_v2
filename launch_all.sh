@@ -50,6 +50,8 @@
 #                              uav1 lora_yaklasma.py --girdi paket (enlem/boylam → kendi EKF origin'i). PX4'e
 #                              UXRCE_DDS_SYNCT=0 verilir (damgalar sim saatinde kalsın; kare damgasıyla aynı saat).
 #                              Ek argümanlar: ARUCO_ARGS (geolocator), LORA_ARGS (röle), YAKLASMA_ARGS.
+#                              ARUCO_EK_ARGS: YALNIZ keşif (uav0) geolocator'ına SONA eklenir (varsayılanları ezmeden;
+#                              ör. --boresight-deg, --home-latlon, bias σ'ları — argparse'ta son değer geçerli).
 #   GERCEKCI=1 (ARUCO=1 ile) → simin iyimser yanlarını kapatan hata kaynakları (2026-11-24; varsayılan KAPALI, değerler
 #                              VARSAYIM — gerçek donanımda ölçülüp güncellenecek; test/aruco_tulpar_2026-11-24/sonuc.md):
 #                              GERCEKCI_KAMERA=1  gs_kamera --gercekci (6 mm fıçı distorsiyonu, boresight 0,5/0,5/0,3°,
@@ -496,7 +498,8 @@ if [[ $ARUCO == 1 ]]; then
             -p qos_overrides./uav0/camera/camera_info.publisher.depth:=5 2>&1 | limit_log /tmp/kopru.log"
         start_bg "$ROS_SETUP && cd $SIM_DIR && $PY_BAPP -u gs_kamera.py ${GS_ARGS:-} 2>&1 | limit_log /tmp/gs_kamera.log"
         start_bg "$ROS_SETUP && $PY_BAPP -u $BAPP/bap_ros/aruco_geolocator_node.py --log /tmp/aruco_log \
-            --t-body-cam $UAV0_T_BODY_CAM ${ARUCO_ARGS:---corner-sensor color --camera-json $ARUCO_KAMERA_JSON $SIM_BIAS_ARGS} 2>&1 | limit_log /tmp/aruco_geolocator.log"
+            --t-body-cam $UAV0_T_BODY_CAM ${ARUCO_ARGS:---corner-sensor color --camera-json $ARUCO_KAMERA_JSON $SIM_BIAS_ARGS} \
+            ${ARUCO_EK_ARGS:-} 2>&1 | limit_log /tmp/aruco_geolocator.log"
         start_bg "$ROS_SETUP && cd $SIM_DIR && $PY_BAPP -u lora_relay.py --mod paket ${LORA_ARGS:-} 2>&1 | limit_log /tmp/lora_relay.log"
         echo "      loglar /tmp/{kopru,gs_kamera,aruco_geolocator,lora_relay}.log, kare günlüğü /tmp/aruco_log/"
         if [[ $YAKLASMA == 1 ]]; then

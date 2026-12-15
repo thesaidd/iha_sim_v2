@@ -107,7 +107,7 @@ def pylon_dist(w):
     return min(math.hypot(w[0] - p[0], w[1] - p[1]) for p in PYLONS.values())
 
 
-def plan_via(start, goal, clear):
+def plan_via(start, goal, clear, sweep_clear=None):
     """Düz yol direk ve koridor açısından açıksa None; değilse iki bacağı da açık en kısa ara nokta.
 
     2026-11-11: (a) ara noktanın Hold çemberi de direklerden ≥ clear olmalı (merkez ≥ clear + LOITER_R; önce
@@ -115,8 +115,10 @@ def plan_via(start, goal, clear):
     çekilme noktasıdır. (b) Önce "sağlam" adaylar: w → goal bacağı clear + ARRIVE_R payıyla açık, yani
     ara noktaya varış çemberinin HER noktasından goal'e düz yol açık kalır (eski hata: 120 m kala yeniden
     planlamada düz yol kapalı çıkıp ara nokta hakkı tükeniyordu). Sağlam aday yoksa yalnız (a)'yı sağlayanlar.
-    Hiç aday yoksa RuntimeError (çağıran next_leg bunu "ret"e çevirir)."""
-    if leg_ok(start, goal, clear):
+    Hiç aday yoksa RuntimeError (çağıran next_leg bunu "ret"e çevirir).
+    2026-12-16: sweep_clear verilirse iki bacağın Hold'a GİRİŞ süpürmesi de (sweep_ok, rota bağımsız kısım)
+    direklerden ≥ sweep_clear olmalı; düz yol açık ama girişi direğe yakınsa da ara nokta aranır."""
+    if leg_ok(start, goal, clear) and (sweep_clear is None or sweep_ok(start, goal, sweep_clear)):
         return None
     best = {True: None, False: None}
     for radius in (250.0, 350.0, 450.0):
@@ -125,7 +127,8 @@ def plan_via(start, goal, clear):
             w = (radius * math.cos(a), radius * math.sin(a))
             if pylon_dist(w) < clear + LOITER_R or in_corridor(*w):
                 continue
-            if leg_ok(start, w, clear) and leg_ok(w, goal, clear):
+            if leg_ok(start, w, clear) and leg_ok(w, goal, clear) and (
+                    sweep_clear is None or (sweep_ok(start, w, sweep_clear) and sweep_ok(w, goal, sweep_clear))):
                 robust = seg_clearance(w, goal) >= clear + ARRIVE_R
                 length = math.dist(start, w) + math.dist(w, goal)
                 if best[robust] is None or length < best[robust][0]:
@@ -166,8 +169,142 @@ def course_error(pos, tgt):
                                        2 * math.pi))
 
 
+# ── Eğri uçuş payı ve taşıma süpürmesi (2026-12-16) ─────────────────────────────────────────────────────────────────
+# CURVE_MARGIN: eğri izlenen her parçada (tarama yayları, Hold'dan çıkış dönüşü, Hold'a giriş eğrisi) gerçekleşen
+# yanal sapma payı. Ölçüm: 2026-12-15 t1 (Tulpar, R 85 yaylar) uzun yaylarda kalıcı DIŞA +14,4 m (en çok +15,5),
+# yay birleşimlerinde −15 m; 2026-11-22 adım 5.3 16 m; 2026-11-11 (advanced_plane) en çok 19 m → 20 m.
+# Kalıcı dışa kaymanın olası nedeni (kaynak incelemesi, PX4 v1.17 FixedWingModeManager.cpp ~2071): Offboard ivmesi
+# loiter_radius'a çevrilirken işaret ters (sağa dönüşte −R → NPFG eğriliği −1/R; Hold'da navigateLoiter saat yönüne
+# +1/R verir) → eğrilik ileri beslemesi dönüşün tersine itiyor, NPFG geri beslemesi sabit iz hatasıyla kapatıyor.
+# Uçuşta doğrulanmadı; ayrıntı test/iyilestirme_2026-12-16/tarama_payi.md.
+CURVE_MARGIN = 20.0
+EXIT_TURN_R = (45.0, LOITER_R)   # komut anında Hold'dan çıkış dönüşü yarıçap adayları [m] (sıkı / Hold yarıçapı)
+
+
+def _sag(psi):
+    return (-math.sin(psi), math.cos(psi))
+
+
+def _teget_noktasi(A, H, r_hold=LOITER_R, ccw=False):
+    """A'dan H merkezli çembere, uçağın çemberi Hold yönünde (saat yönü; ccw=True: ters) izleyeceği biçimde değen
+    teğetin değme noktası ve açısı (θ = atan2(E, N), merkezden) → (T, θ, φ = A'nın açısı); A çemberin 1 m yakınında
+    / içindeyse None."""
+    d = math.dist(A, H)
+    if d <= r_hold + 1.0:
+        return None
+    phi = math.atan2(A[1] - H[1], A[0] - H[0])
+    a = math.acos(r_hold / d)
+    yon = -1.0 if ccw else 1.0
+    for sg in (1.0, -1.0):
+        t = phi + sg * a
+        T = (H[0] + r_hold * math.cos(t), H[1] + r_hold * math.sin(t))
+        if (T[0] - A[0]) * (-yon * math.sin(t)) + (T[1] - A[1]) * (yon * math.cos(t)) > 0:
+            return T, t, phi
+    return None
+
+
+def hold_entry_region(A, H, r_hold=LOITER_R, ccw=False, adim_deg=3.0):
+    """A'dan H merkezli Hold çemberine DO_REPOSITION ile gidişin süpürdüğü bölge (poligon): radyal yaklaşma (A →
+    merkez doğrultusu; NPFG uzakta çembere dik yönelir) ile çembere Hold yönünde TEĞET yaklaşma (yaklaştıkça
+    NPFG / kinematik model çemberin teğetine döner; iz merkez çizgisinin saat yönü Hold'da SOLUNDAN gelir) arasındaki
+    eğrisel üçgen: [A, yakın nokta Np, çember yayı Np → T, T]. A çembere 1 m'den yakınsa None (bölge = çemberin
+    kendisi; çember ayrıca denetlenir)."""
+    tn = _teget_noktasi(A, H, r_hold, ccw)
+    if tn is None:
+        return None
+    _, th, phi = tn
+    k = max(1, int(math.ceil(math.degrees(abs(th - phi)) / adim_deg)))
+    return [tuple(A)] + [(H[0] + r_hold * math.cos(phi + (th - phi) * i / k),
+                          H[1] + r_hold * math.sin(phi + (th - phi) * i / k)) for i in range(k + 1)]
+
+
+def _donus_yayi(A, psi, s, R, hedef_kerteriz, adim_deg=3.0):
+    """A'dan psi rotasıyla s (+1 sağ / −1 sol) yönüne R yarıçaplı dönüş; rota hedef_kerteriz(nokta) değerine gelince
+    (en çok 360°) durur. Dönüş: (noktalar, bitiş noktası)."""
+    rr = _sag(psi)
+    C = (A[0] + s * R * rr[0], A[1] + s * R * rr[1])
+    P, h, out = tuple(A), psi, [tuple(A)]
+    adim = math.radians(adim_deg)
+    for _ in range(int(360.0 / adim_deg)):
+        if s * math.remainder(hedef_kerteriz(P) - h, 2 * math.pi) <= adim:
+            break
+        h += s * adim
+        r2 = _sag(h)
+        P = (C[0] - s * R * r2[0], C[1] - s * R * r2[1])
+        out.append(P)
+    return out, P
+
+
+def transit_sweep(A, H, psi=None, r_hold=LOITER_R, exit_r=EXIT_TURN_R):
+    """A → H DO_REPOSITION'unun süpürdüğü alan → (çizgiler, poligonlar). psi (rad, yer rotası) verilirse komut
+    anındaki Hold'dan çıkış dönüşü de eklenir: exit_r yarıçaplarıyla, rota merkeze (radyal) ve çembere teğet
+    doğrultuya gelene dek dönen yaylar; her yayın bitişinden giriş bölgesi (hold_entry_region). psi None (rota
+    bilinmiyor; planlama / rota seçimi): yalnız A'dan giriş bölgesi — çıkış dönüşü uçuşta rota kapısında denetlenir."""
+    def radyal(P):
+        return math.atan2(H[1] - P[1], H[0] - P[0])
+
+    def teget(P):
+        tn = _teget_noktasi(P, H, r_hold)
+        T = tn[0] if tn else H
+        return math.atan2(T[1] - P[1], T[0] - P[0])
+
+    baslar = [(tuple(A), [tuple(A)])]
+    if psi is not None:
+        for R in exit_r:
+            for hedef in (radyal, teget):
+                s = 1 if math.remainder(hedef(A) - psi, 2 * math.pi) >= 0 else -1
+                pts, Q = _donus_yayi(A, psi, s, R, hedef)
+                baslar.append((Q, pts))
+    cizgiler, poligonlar = [], []
+    for Q, pts in baslar:
+        cizgiler.append(pts)
+        poly = hold_entry_region(Q, H, r_hold)
+        if poly:
+            poligonlar.append(poly)
+    return cizgiler, poligonlar
+
+
+def _nokta_parca(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+    return math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1])
+
+
+def _icinde(p, poly):
+    ic = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > p[1]) != (y2 > p[1]) and p[0] < x1 + (p[1] - y1) * (x2 - x1) / (y2 - y1):
+            ic = not ic
+    return ic
+
+
+def sweep_clearance(A, H, psi=None, r_hold=LOITER_R, exit_r=EXIT_TURN_R):
+    """Taşıma süpürmesinin (transit_sweep) direklere en küçük yatay uzaklığı [m]; direk bölgenin içindeyse 0."""
+    cizgiler, poligonlar = transit_sweep(A, H, psi, r_hold, exit_r)
+    best = math.inf
+    for p in PYLONS.values():
+        for poly in poligonlar:
+            if _icinde(p, poly):
+                return 0.0
+            best = min(best, min(_nokta_parca(p, a, b) for a, b in zip(poly, poly[1:] + poly[:1])))
+        for pts in cizgiler:
+            best = min(best, min(_nokta_parca(p, a, b) for a, b in zip(pts, pts[1:])) if len(pts) > 1
+                       else math.dist(p, pts[0]))
+    return best
+
+
+def sweep_ok(A, H, clear, psi=None):
+    """Süpürme direklerden ≥ clear ve teğet yaklaşma çizgisi kalkış koridoruna girmiyor (A koridordaysa ilk 150 m
+    muaf; corridor_free ile aynı kural)."""
+    if sweep_clearance(A, H, psi) < clear:
+        return False
+    tn = _teget_noktasi(A, H)
+    return tn is None or corridor_free(tuple(A), tn[0], 150.0)
+
+
 def transit(node, H, alt, clear, max_hops=3, replan_wait=60.0, arrive_timeout=180.0, spin=None, clock=time.monotonic,
-            margin=TRACK_MARGIN, course_gate=COURSE_GATE, ayrim=None, alt_timeout=120.0):
+            margin=TRACK_MARGIN, course_gate=COURSE_GATE, ayrim=None, alt_timeout=120.0, curve_margin=CURVE_MARGIN):
     """Uçağı Hold modunda (DO_REPOSITION) H'ye götürür; her bacak komuttan ÖNCE uçağın gerçek konumundan
     denetlenir. Dönüş: (kod, bilgi). kod 0 = H komutu kabul edildi, 1 = komut kabul edilmedi,
     EXIT_ROUTE_REJECTED = güvenli rota yok.
@@ -181,7 +318,14 @@ def transit(node, H, alt, clear, max_hops=3, replan_wait=60.0, arrive_timeout=18
     konumdan hedefe düz hattı izler, ama Hold çemberinden çıkış dönüşü yüzünden uçak hattın 27 m soluna düşüp
     sonra 15 m sağına taştı; düz hattı direğe 43 m olan bacakta gerçek iz 30 m'den geçti. Bu yüzden (1) bacaklar
     clear + margin ile planlanır/denetlenir, (2) komut, Hold çemberinde uçağın rotası bacak yönüne ±course_gate
-    içindeyken verilir (çıkış dönüşü küçük kalır). Kapı replan_wait içinde tutmazsa rota reddedilir."""
+    içindeyken verilir (çıkış dönüşü küçük kalır). Kapı replan_wait içinde tutmazsa rota reddedilir.
+
+    Süpürme (2026-12-16, curve_margin; None = kapalı): düz bacak denetimi, uçağın Hold çemberinden bacağa DÖNÜŞÜNÜ ve
+    hedef Hold çemberine GİRİŞ eğrisini (NPFG/kinematik model hedef çembere teğet yaklaşır, iz düz bacağın solundan
+    gelir) görmüyordu — kuru testte (60, 280) → H bacağı D'den 81 m geçerken iz 26,8 m'ye indi. Şimdi (1) rota
+    seçiminde her bacağın giriş bölgesi (transit_sweep, rota bağımsız) direklerden ≥ clear + curve_margin olmalı; değilse
+    ara nokta aranır (plan_via sweep_clear); (2) komut anında uçağın gerçek rotasıyla çıkış dönüşü + giriş bölgesi aynı
+    payla denetlenir; tutmazsa rota kapısı gibi Hold çemberinde beklenir."""
     # İki araç arası ayrım (ayrim.AyrimDenetimi; 2026-11-11): her bacak ve varılacak Hold çemberi öteki aracın
     # canlı konumuna/Hold çemberine göre de denetlenir (en kötü durum 3B ≥ min_ayrim). Yetmiyorsa:
     #   (a) yalnız başlangıç irtifası yüzünden yetmiyorsa (hedef irtifada bacak uygun) önce YERİNDE irtifa
@@ -189,6 +333,7 @@ def transit(node, H, alt, clear, max_hops=3, replan_wait=60.0, arrive_timeout=18
     #   (b) değilse bacak reddedilir → çemberde beklenir → replan_wait dolunca rota reddi (güvenli geri çekilme).
     plan_clear = clear + margin
     clear_true, clear = clear, plan_clear
+    sweep_clear = None if curve_margin is None else clear_true + curve_margin
     spin = spin or (lambda: rclpy.spin_once(node, timeout_sec=0.1))
     info = {"bacaklar": [], "ara_nokta": 0, "ret": None}
     if pylon_dist(H) - LOITER_R < clear_true:
@@ -202,6 +347,19 @@ def transit(node, H, alt, clear, max_hops=3, replan_wait=60.0, arrive_timeout=18
         while True:
             here = (node.pos.x, node.pos.y)
             kind, tgt = next_leg(here, H, clear, max_hops - info["ara_nokta"])
+            if kind != "reject" and sweep_clear is not None and not sweep_ok(here, tgt, sweep_clear):
+                # Düz bacak açık ama Hold'a giriş eğrisi direğe yakın → giriş süpürmesi denetimli ara nokta
+                why_s = (f"{'H' if kind == 'H' else 'ara nokta'} Hold'una giriş süpürmesi direğe "
+                         f"{sweep_clearance(here, tgt):.0f} m (< {sweep_clear:.0f} = {clear_true:.0f} + eğri payı "
+                         f"{curve_margin:.0f})")
+                if max_hops - info["ara_nokta"] <= 0:
+                    kind, tgt = "reject", why_s + "; ara nokta hakkı bitti"
+                else:
+                    try:
+                        w = plan_via(here, H, clear, sweep_clear=sweep_clear)
+                        kind, tgt = ("via", w) if w is not None else ("reject", why_s)
+                    except RuntimeError as e:
+                        kind, tgt = "reject", why_s + f"; {e}"
             if kind == "via" and last_via and math.dist(tgt, last_via) < 1.0:
                 # Aynı ara nokta yeniden çıktı (eski hatanın tetikleyicisi): hak harcama, çemberde bekle
                 kind, tgt = "reject", "ara nokta Hold'undan H'ye düz yol henüz açık değil"
@@ -241,6 +399,11 @@ def transit(node, H, alt, clear, max_hops=3, replan_wait=60.0, arrive_timeout=18
                 if cerr is None or abs(cerr) > course_gate:
                     kind, tgt = "reject", (f"rota kapısı tutmadı (rota farkı "
                                            f"{'yok' if cerr is None else format(cerr, '+.0f') + '°'}, sınır ±{course_gate:.0f}°)")
+                elif sweep_clear is not None:
+                    cl_s = sweep_clearance(here, tgt, math.atan2(node.pos.vy, node.pos.vx))
+                    if cl_s < sweep_clear:
+                        kind, tgt = "reject", (f"çıkış dönüşü + giriş süpürmesi direğe {cl_s:.0f} m "
+                                               f"(< {sweep_clear:.0f}) — Hold çemberinde başka konum bekleniyor")
             if kind != "reject" or clock() - t >= replan_wait:
                 break
             if not waited:
@@ -263,14 +426,18 @@ def transit(node, H, alt, clear, max_hops=3, replan_wait=60.0, arrive_timeout=18
         name = "H" if kind == "H" else "ara nokta"
         tn, te = tgt
         cl = seg_clearance(here, tgt)
+        cl_sw = sweep_clearance(here, tgt, None if math.hypot(node.pos.vx, node.pos.vy) < 3.0
+                                else math.atan2(node.pos.vy, node.pos.vx))
         ok = node.reposition(tn, te, alt)
         log(f"DO_REPOSITION → {name} ({tn:.0f}, {te:.0f}), {alt:.0f} m: "
             f"{'kabul (' + str(ok) + '. deneme)' if ok else 'KABUL EDİLMEDİ'}; uçaktan yol–direk mesafesi "
-            f"{cl:.0f} m (denetlendi ≥ {clear_true:.0f} + iz payı {margin:.0f}), koridor serbest; "
+            f"{cl:.0f} m (denetlendi ≥ {clear_true:.0f} + iz payı {margin:.0f}), dönüş + giriş süpürmesi {cl_sw:.0f} m"
+            f"{'' if sweep_clear is None else ' (≥ ' + format(sweep_clear, '.0f') + ')'}, koridor serbest; "
             f"rota farkı {'—' if course_gate is None else format(course_error(node.pos, tgt) or 0.0, '+.0f') + '°'}"
             + ("" if ayrim is None else "; ayrım: " + ayrim.bacak(here, tgt, -node.pos.z, alt)[2]))
         info["bacaklar"].append({"tur": name, "nereden": [round(here[0]), round(here[1])],
-                                 "nereye": [round(tn), round(te)], "direk_m": round(cl, 1)})
+                                 "nereye": [round(tn), round(te)], "direk_m": round(cl, 1),
+                                 "supurme_m": round(cl_sw, 1)})
         if not ok:
             return 1, info
         if kind == "H":

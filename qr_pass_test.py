@@ -316,7 +316,7 @@ dogrula(kod == q.EXIT_ROUTE_REJECTED and d.komutlar == [], "uav1 hareketli (Hold
 H_UZAK = (295.0, -57.0)
 
 
-def uzak_tarama():
+def uzak_tarama(curve_margin=q.CURVE_MARGIN):
     rng_u = random.Random(1)
     yollar, basari = [], 0
     for merkez in ((-30.0, 240.0), (0.0, 280.0), (-20.0, 260.0)):
@@ -327,15 +327,20 @@ def uzak_tarama():
                 d.hedef = merkez
                 for _ in range(3):
                     d.spin()
-                kod, _ = q.transit(d, H_UZAK, 100.0, CLEAR, spin=d.spin, clock=d.clock)
+                kod, _ = q.transit(d, H_UZAK, 100.0, CLEAR, spin=d.spin, clock=d.clock, curve_margin=curve_margin)
                 basari += kod == 0 and bacaklar_guvenli(d)
                 yollar.append(sum(math.dist(x, y) for x, y in d.komutlar))
     return basari, max(yollar), sum(y > 900 for y in yollar)
 
 
-b_acik, enuzun_acik, uzun_acik = uzak_tarama()
-dogrula(uzun_acik > 0, f"koridor açık (varsayılan, eski davranış aynı): {uzun_acik}/432 başlangıçta > 900 m dolambaç "
+# k4 yeniden üretimi ESKİ taşıma mantığıyla (süpürmesiz, curve_margin=None): 2026-12-16 süpürme denetimi ara nokta
+# seçimini değiştirdiği için koridor açıkken de dolambaç oluşmuyor (aşağıda ayrıca raporlanır).
+b_acik, enuzun_acik, uzun_acik = uzak_tarama(curve_margin=None)
+dogrula(uzun_acik > 0, f"koridor açık, süpürmesiz eski taşıma: {uzun_acik}/432 başlangıçta > 900 m dolambaç "
         f"(en uzun {enuzun_acik:.0f} m) — k4 hatası yeniden üretildi")
+b_acik2, enuzun_acik2, uzun_acik2 = uzak_tarama()
+dogrula(b_acik2 >= b_acik, f"koridor açık, süpürmeli (2026-12-16): {b_acik2}/432 başarılı + denetimli (eski {b_acik}), "
+        f"> 900 m dolambaç {uzun_acik2}, en uzun {enuzun_acik2:.0f} m")
 q.KORIDOR_AKTIF = False
 b_kapali, enuzun_kapali, uzun_kapali = uzak_tarama()
 q.KORIDOR_AKTIF = True
