@@ -1,0 +1,150 @@
+{
+ "baslangic_saat": "21:38:17",
+ "arg": {
+  "uav": 0,
+  "inis_yonu": null,
+  "td_uzaklik": 80.0,
+  "yaklasma": 250.0,
+  "giris_irtifa": 25.0,
+  "yaricap": 80.0,
+  "transit_irtifa": 160.0,
+  "direk_pay": 30.0,
+  "hedef": null,
+  "hedef_pay": 60.0,
+  "hold_merkez": null,
+  "tarama_sonuc": "/home/bap/sim/iha_sim_v2/test/gorev_tam_2026-12-15/t1_gorsel/tarama_sonuc.jsonl",
+  "inis_asimi": 600.0,
+  "tirmanis": "seyir",
+  "seyir_pay": 65.0,
+  "yon_tercihi": "kisa",
+  "min_aciklik": 30.0,
+  "kamikaze_us": [
+   200.0,
+   -950.0
+  ],
+  "kamikaze_pay": 150.0,
+  "marker_ayrilma": 250.0,
+  "abort_file": "/home/bap/sim/iha_sim_v2/test/gorev_tam_2026-12-15/t1_gorsel/abort",
+  "olay_dosya": "/home/bap/sim/iha_sim_v2/test/gorev_tam_2026-12-15/t1_gorsel/olaylar.jsonl",
+  "sonuc": "/home/bap/sim/iha_sim_v2/test/gorev_tam_2026-12-15/t1_gorsel/kesif_inis.json",
+  "kuru": false
+ },
+ "plan": {
+  "inis_yonu_deg": 35.0,
+  "Td": [
+   -65.53216354311934,
+   -45.886114908083684
+  ],
+  "G": [
+   -270.32017461536725,
+   -189.28022399584518
+  ],
+  "Lc": [
+   -316.20628952345095,
+   -123.74806045272584
+  ],
+  "yaricap": 80.0,
+  "giris_irtifa_m": 25.0,
+  "yaklasma_m": 250.0,
+  "suzulme_deg": 5.710593137499642,
+  "aciklik_m": 40.1,
+  "disk_acik_m": 40.2,
+  "hat_acik_m": 40.1,
+  "seyir": {
+   "noktalar": [
+    [
+     -316.20628952345095,
+     -123.74806045272584
+    ]
+   ],
+   "uzunluk": 486.48241689822083,
+   "aciklik_m": 146.9
+  },
+  "kamikaze_m": 528.5,
+  "marker_m": 377.3
+ },
+ "hedef_kestirimi": [
+  379.7770249647572,
+  -388.3454120083488
+ ],
+ "uygun_yonler": [
+  15.0,
+  20.0,
+  25.0,
+  30.0,
+  35.0,
+  40.0,
+  120.0,
+  125.0,
+  130.0,
+  135.0,
+  140.0,
+  145.0,
+  195.0,
+  200.0,
+  205.0,
+  210.0,
+  260.0,
+  265.0,
+  270.0,
+  275.0,
+  280.0,
+  285.0,
+  290.0,
+  295.0,
+  300.0,
+  305.0,
+  310.0,
+  315.0,
+  320.0,
+  325.0,
+  330.0,
+  335.0
+ ],
+ "baslangic": {
+  "konum": [
+   -33.1,
+   -417.6,
+   99.7
+  ],
+  "mod": "LOITER"
+ },
+ "tirmanis": "seyir",
+ "seyir": {
+  "baslangic": [
+   93.3,
+   -472.3,
+   99.7
+  ],
+  "noktalar": [
+   [
+    -316.2,
+    -123.7
+   ]
+  ],
+  "uzunluk_m": 408,
+  "aciklik_m": 146.5
+ },
+ "inis": {
+  "yer_algilama_saat": "21:41:46",
+  "konum": [
+   -2.7,
+   -3.3
+  ],
+  "boyuna_m": 75.9,
+  "yanal_m": -1.2,
+  "yer_hizi_m_s": 0.0,
+  "gorevden_sn": 181.9,
+  "disarm_komut": 1,
+  "disarm_zorla": 0,
+  "disarm_sn": 9.9,
+  "son_konum": [
+   -2.7,
+   -3.3
+  ],
+  "kalkis_noktasina_m": 4.2
+ },
+ "sonuc": "indi",
+ "kod": 0,
+ "bitis_saat": "21:41:59"
+}

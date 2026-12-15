@@ -1,0 +1,6 @@
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 2)
+21:46:14 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+21:46:14 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+21:47:09 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+21:54:11 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 27 kare)
+21:54:29 bitti: TAMAM
