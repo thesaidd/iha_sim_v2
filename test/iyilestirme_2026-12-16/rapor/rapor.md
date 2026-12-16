@@ -31,7 +31,7 @@ Eski eş: [`../../gorev_tam_gercekci_2026-12-15/rapor/rapor.md`](../../gorev_tam
 | Bias σ'ları | GNSS 1,0 m, tutum 0,45°, yaw 1,5°, HAG 1,0 m (`KESIF_SIGMA`) | Değişmedi |
 | Dedektör ön ayarı | `--detector-preset gercekci` | Gazebo kareleriyle ayarlandı |
 | Rüzgâra duyarlı keşif inişi | PX4 `WIND_COV` okunur | **Simde etkisiz** (§4.2) |
-| Tarama dönüş payı 60, taşıma süpürme denetimi | `tarama_payi.md` | Yalnız kuru test; bu koşularda tarama engel payı ayrıca ölçülmedi |
+| Tarama dönüş payı 60, taşıma süpürme denetimi | `tarama_payi.md` | Kuru test; bu koşularda tüm uçuşta ölçülen engel payı ≥ 64,7 m (tarama dahil, §4.1); iyileştirmenin tek başına katkısı ayrıştırılmadı |
 | Keşif engel payı değerlendirmede | `tam_degerlendirme.json` `ihlaller` | Çalışıyor |
 
 Hata modeli eski gerçekçi koşuyla aynı (fıçı distorsiyonu, boresight 0,5°/0,5°/0,3°, GNSS bias + gezinme, magnetometre
@@ -151,7 +151,9 @@ bulanıklık ve gürültü farklıysa oran değişir.
 *Şekil K4 — Keşif İHA'nın el fırlatma sonrası ilk 100 s'si. Kırmızı kesikli çember: 140 m direklerin 40 m payı.*
 
 ### 4.1 Kalkış Hold'u — düzeldi
-Hold merkezi (0, 300)'e taşındı (6/6 `MAV_RESULT_ACCEPTED`). Keşif İHA engel payı 64,7–70,8 m, ihlal yok.
+Hold merkezi (0, 300)'e taşındı (6/6 `MAV_RESULT_ACCEPTED`). Keşif İHA engel payı 64,7–70,8 m, ihlal yok. Değerlendirme havadaki tüm izi kapsar (kalkış, tarama, iniş), yani
+tarama dönüşleri ve taşıma da dahildir. Direk bazında en küçük yüzey uzaklığı (6 koşu): direk D 64,7–75,7 m,
+silo 70,0–278 m, direk G 77,3–136,5 m, direk K 81,0–137,8 m, direk B 72,3–113,6 m.
 
 ### 4.2 Keşif inişi — rüzgâr kestirimi simde çalışmıyor
 PX4 rüzgâr kestirimi okundu (log: `PX4 rüzgâr kestirimi: …`), ama değer 0,3–1,1 m/s; simde ayarlı rüzgâr 4 m/s.
@@ -184,8 +186,9 @@ indi. **Rüzgâra duyarlı seçim mantığı simde sınanmadı.** Gerçek pitot 
 - **Düzelmedi:** hedef konum hatası (medyan 1,96 → 2,35 m, anlamlı fark yok) ve dalış geçişi (1,21 → 2,56 m).
   Keşif tarafındaki bias düzeltmesi dalış geçişini iyileştirmedi, çünkü dalış İHA'sının kendi GNSS biası
   düzeltilmiyor ve hata dalış eksenine dik düştü.
-- **Doğrulanamadı:** rüzgâra duyarlı iniş (sim sınırı), tarama dönüş payı ve taşıma süpürmesi (bu koşularda ölçülmedi),
-  yaw hatasının fiziksel nedeni, pitch hatası artışı.
+- **Doğrulanamadı:** rüzgâra duyarlı iniş (sim sınırı), yaw hatasının fiziksel nedeni, pitch hatası artışı.
+  Tarama dönüşü ve taşıma bu koşularda ≥ 40 m payı korudu (§4.1), ama eski tarama planıyla aynı tohumda
+  karşılaştırmalı koşu yapılmadığından katkı ayrıştırılmadı.
 - **σ95 / `KESIF_SIGMA`:** Kapsama %99,9 ≥ %95; σ95 medyanı hatanın ~1,5 katı. `KESIF_SIGMA` değişikliği **önerilmez**
   (1,0 / 0,45° / 1,5° / 1,0). t5'te hata (3,22 m) σ95'e (3,62 m) yakın; n = 6 ve kapsama dışı yalnız 2 rapor
   olduğundan daraltmak için erken.
@@ -209,3 +212,41 @@ I=test/iyilestirme_2026-12-16; G=test/gorev_tam_gercekci_2026-12-15
 
 Dosyalar (`rapor/`): `kars1…4` (karşılaştırma), `sekil1…8` (yeni mod), `karsilastirma.md/json`, `tablolar.md`,
 `kosular.csv`, `ozet.json`. Ham koşular: `../t1…t6`, başarısız ilk t3: `../t3_basarisiz`.
+
+## 8. Bu oturumun bulguları ve devir notu (başka bir ajan/kişi için)
+
+**Yapıldı:** 6 tohum koşuldu, analiz ve karşılaştırma üretildi, doğrulamalar (§2–§4) yapıldı, 2 düzeltme + 1 araç
+iyileştirmesi push edildi (`yer_gorevi.py` kalkış denetimi, `gorev_tam.sh` `faz()` JSON kaçışı, `karsilastir.py`
+`--etiket-*`). Analiz betikleri `analiz/` klasöründe (`~/bapp/.venv-ros/bin/python`, sim kökünden çalışır):
+
+| Betik | Ne yapar |
+|---|---|
+| `dogrula.py <t1 t2 …>` | Koşu başına Hold, PX4 rüzgâr kestirimi, iniş yönü/sapması, engel payı, `home_ref` biası (kestirilen / ulog gerçek), σ95 kapsaması, ön ayar |
+| `arsp2.py`, `loiter.py` | Sim hava hızı sensörünün rüzgârı yansıtmadığını gösterir (§4.2) |
+| `yaw_ulg.py`, `yaw_zaman.py`, `yaw_tespit.py`, `yaw_ilk.py` | PX4 yaw hatasının uçuş boyu / tespit anındaki dağılımı (§2.5) |
+| `dalis_neden.py` | Dalış geçişinin `yanal(e − b1)` ile ayrıştırması (§2.4) |
+| `olcek.py` | GNSS enlem/boylamını gz izine karşı karşılaştırır (aşağıdaki not) |
+
+**Tuzak (ölçüldü):** gz ENU izini enlem/boylamla karşılaştırırken `MapProjection`'ı doğrudan ENU'ya uygulamak ~%0,3
+(−2,9 ‰) ölçek hatası verir (1000 m'de ~3 m), çünkü gz WGS84, `MapProjection` küre (R = 6 371 000 m) kullanır.
+Dönüşümü `senaryo.enu_latlon` / `senaryo.gz_enu_ned` ile yap (`degerlendir_tam.py` böyle yapıyor). Dalış İHA'sının
+doğma noktası (E −950 m) bu hatayı en çok etkileyen yerdir.
+
+**Açık işler (öncelik sırasıyla):**
+1. **Rüzgâra duyarlı keşif inişini simde sına.** Gazebo hava hızı sensörü rüzgârı vermiyor, PX4 rüzgârı ~0 görüyor.
+   Seçenekler: `kesif_inis.py --ruzgar 0 -4` ile elle rüzgâr vererek tam koşu (özellikle t2: 270° seçildi, 137 m
+   uzak indi) ya da sim hava hızı sensörünü rüzgârlı hıza çevirmek. Gerçek pitot'la ayrıca uçuşta doğrulanmalı.
+2. **Dalış geçişini iyileştir.** Hata dalış eksenine dik düşüyor (yanal 2,4 m). Dalış İHA'sının kendi GNSS biası
+   düzeltilmiyor; dalış İHA'sının marker füzyonunun dalış kontrolünü etkileyip etkilemediği koddan okunmadı
+   (§2.4, tahmin).
+3. **Pitch hatası artışını (0,20° → 0,61°) ve toplam ray-cast hatasındaki artışı (1,93 → 2,39 m) açıkla.**
+   Neden bulunamadı.
+4. **Yaw'ın kalkış sonrası ilk 1–2 dakikadaki geçici sapmasını doğrula** (EKF yaw yakınsaması / sert demir
+   tahmini): uzun bekleme sonrası tarama ya da Hold değişikliği olmadan aynı tohumla tek bir sim koşusu yeterli.
+5. **Tarama dönüş payı iyileştirmesinin tek başına katkısını ayrıştır** (eski tarama planıyla aynı tohum).
+6. **Gerçek donanımda ölçülecekler:** boresight, gerçek kalkış noktası (RTK/jeodezik) ve hatası, dedektör ayarının
+   GS kamerasında geçerliliği, gerçek pitot ile rüzgâr kestirimi.
+7. `CLAUDE.md` / faz günlüğüne bu raporun bulguları henüz işlenmedi.
+
+**Koşu süreci uyarısı:** Çok tohumlu koşu sürerken `gorev_tam.sh` gibi bash betiklerini düzenleme (bash betiği bayt
+konumuyla okur; tohum 4'te bir satır kaydı, §5).
