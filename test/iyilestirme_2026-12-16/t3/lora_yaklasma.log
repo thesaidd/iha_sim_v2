@@ -1,0 +1,135 @@
+11:38:12  [uav1] ASPD_DO_CHECKS = 0 (zaten ayarlı)
+11:38:12  [uav1] ASPD_SCALE_APPLY = 0 (zaten ayarlı)
+11:38:12  [uav1] FW_AIRSPD_TRIM = 14.0 (zaten ayarlı)
+11:38:12  [uav1] NAV_DLL_ACT = 0 (zaten ayarlı)
+11:38:12  [uav1] RWTO_MAX_THR: 0.8500000238418579 → 0.8500000238418579
+11:38:12  [uav1] FW_TKO_PITCH_MIN = 20.0 (zaten ayarlı)
+11:38:12  [uav1] EKF2_IMU_CTRL = 5 (zaten ayarlı)
+11:38:12  [uav1] FW_T_SINK_R_SP = 4.0 (zaten ayarlı)
+11:38:12  [uav1] FW_T_SINK_MAX = 5.0 (zaten ayarlı)
+11:38:12  [uav1] FW_LND_USETER = 0 (zaten ayarlı)
+11:38:12  [uav1] MIS_TKO_LAND_REQ = 0 (zaten ayarlı)
+11:38:12  uav1 yerde hazır bekleniyor (arm=False, yerde=None)
+11:38:12  uav1 ÜSTE HAZIR: yerde, disarmed, yerel (0.0, -0.3); üs uav0 çerçevesinde (200, -950), pist yönü 90°; rota 93°
+11:38:12  uav1 üste (yerde); /hedef_konum_role bekleniyor (eşik 1 mesaj)
+11:42:28  rapor #1: id 0 (47.4007885, 8.5412219) σ 1.58/1.54 m n=6 → uav1 NED (114.8, 575.9)
+11:42:28  uav0 anında kip: LoRa mesajı alındı, yerde beklemeden kalkış planlanıyor (havada canlı trafik ayrımı ≥ 150 m yatay / 40 m dikey)
+11:42:28  hedef (uav1 NED) (114.8, 575.9); dalış planı {"hedef": [114.8, 575.9], "baslangic_yatay_m": 587.2, "gelis_yonu_deg": 75.9, "tercih_yon_deg": 75.9, "geo": {"durma_mesafesi_m": 20.0, "durma_irtifa_m": 15.0, "x_durma_m": 13.228756555322953, "aci_istenen_deg": 12.0, "aci_sinir_deg": 8.19, "aci_etkin_deg": 8.19, "aci_kirpildi": true, "egim": 0.14400000000000002, "alcalma_m_s": 2.16, "hat_uzunlugu_m": 250.0, "duz_giris_m": 75.0, "dalis_yatay_m": 161.77124344467705, "dalis_irtifa_kaybi_m": 23.3, "giris_irtifa_m": 38.295059056033494, "dalis_sn": 10.8, "hiz": 15.0, "irtifa_onalma_sn": 3.5, "min_irtifa_m": 8.0, "pullup_dip_tahmin_m": 11.8, "alcalma_siniri_etkin_m_s": 2.4, "uygun": true, "nedenler": []}, "uygun": true, "giris": "yer", "ara_noktalar": [], "yer": {"pist_yonu_deg": 90.0, "kalkis_mesafe_m": 120.0, "kalkis_irtifa_m": 25.0, "kalkis_sonu": [0.0, 120.0], "kalkis_sonu_hedef_m": 470.1, "inis": {"inis_yonu_deg": 90.0, "Td": [-0.0, -50.0], "G": [-0.0, -400.0], "Lc": [-80.0, -400.0], "yaricap": 80.0, "giris_irtifa_m": 25.0, "yaklasma_m": 350.0, "suzulme_deg": 4.09}}, "yon_deg": 75.9, "yon_sapma_deg": 0.0, "ilk_red": null, "giris_detay": {"s": -470.1, "x": 0.0, "s_otur": -449.0, "rota_farki_deg": -14.1}, "A": [53.7, 333.5], "H": [-23.8, 353.0], "S": [111.5, 563.1], "C": [243.0, 1085.3], "cikis_m": 538.5, "gecis_m": 215.8, "en_kucuk_aciklik_m": {"kule": 169.7, "direk_K": 205.6, "ev": 243.2}, "uav0_en_kucuk_3b_m": null, "donus": {"rota": [[243.0, 1085.3], [-80.0, -400.0]], "uzunluk_m": 1520.0, "en_kucuk_m": 135.3}, "sure_sn": {"katilma": 14.4, "hat": 15.8, "dalis": 10.8, "tirmanma": 34.4, "donus": 101.3}}
+11:42:28  UYARI: istenen dalış açısı 12.0° → 8.19° (alçalma sınırı 2.4 m/s = min(PX4 4.0, süzülme 2.4) × pay 0.9, hız 15.0 m/s)
+11:42:29  iniş görevi yükleme: ✔ (MISSION_ACK ✔, sıra 0. öğede (toplam 2))
+11:42:29  KALKIŞ KOMUTU: tespitten 1.3 sn sonra; hat yönü 76° (pist 90°, sapma +0°)
+11:42:29  [uav1] MIS_TAKEOFF_ALT = 25.0 (zaten ayarlı)
+11:42:31  MIS_TAKEOFF_ALT = 25 m doğrulandı (1.5 sn bekleme sonrası)
+11:42:31  [uav1] MIS_TAKEOFF_ALT = 25.0 (zaten ayarlı)
+11:42:33  [uav1] PX4 [sev 6]: Armed by external command	
+11:42:33  [uav1] Deneme 1: NAV_TAKEOFF → MAV_RESULT_ACCEPTED, ARM → MAV_RESULT_ACCEPTED
+11:42:33  KALKIŞ komutu kabul edildi (arm + Takeoff, MIS_TAKEOFF_ALT 25 m; 3.8 sn)
+11:42:33  kalkış: irtifa   0.5 m  yer_hızı  0.0 m/s  üsten     0 m  arm=True  yerde=True
+11:42:33  [uav1] PX4 [sev 6]: Using default takeoff altitude: 25.0 m	
+11:42:35  kalkış: irtifa   0.5 m  yer_hızı  0.0 m/s  üsten     0 m  arm=True  yerde=True
+11:42:36  [uav1] PX4 [sev 6]: Takeoff detected	
+11:42:36  kalkış: irtifa   0.5 m  yer_hızı 12.2 m/s  üsten     8 m  arm=True  yerde=False
+11:42:37  TEKER KESME: komuttan 8.5 sn sonra, yer koşusu 18 m, yer hızı 19.2 m/s
+11:42:38  kalkış: irtifa  13.6 m  yer_hızı 22.4 m/s  üsten    41 m  arm=True  yerde=False
+11:42:39  KALKIŞ İRTİFASI geçildi: 24.0 m, üsten yatay 55 m, komuttan 10.5 sn, yer hızı 24.6 m/s, rota 91°
+11:42:39  HEDEF GÜNCELLENDİ: LoRa füzyon güncellemesi (kayma 0.55 m, n_obs=23) → yeni hedef (115.3, 575.9)
+11:42:39  hizalama: s=-534 m  x=-14.5 m  rota hatası=+15.5°  irtifa=24.0 m  bekleyen: -
+11:42:40  DO_SET_MODE → OFFBOARD (deneme 1): s=-507 m, x=-7.0 m, rota hatası=+14.8°, irtifa=39.8 m
+11:42:40  OFFBOARD ✔ (hizalama 2 sn): s=-507 m, x=-7.0 m, irtifa=39.8 m; hat yönü 76°
+11:42:40  hat: s= -506.6 m  x= -6.9 m  irtifa= 39.9 m (profil  38.3)  3B= 508.3 m  yer_hızı=19.5  vz=+5.3 m/s
+11:42:41  hat: s= -491.9 m  x= -2.9 m  irtifa= 40.9 m (profil  38.3)  3B= 493.6 m  yer_hızı=17.1  vz=-2.1 m/s
+11:42:42  hat: s= -478.7 m  x= +0.6 m  irtifa= 39.0 m (profil  38.3)  3B= 480.3 m  yer_hızı=16.5  vz=-1.7 m/s
+11:42:43  hat: s= -465.3 m  x= +1.8 m  irtifa= 38.4 m (profil  38.3)  3B= 466.9 m  yer_hızı=15.5  vz=-0.1 m/s
+11:42:44  hat: s= -452.9 m  x= +1.5 m  irtifa= 38.6 m (profil  38.3)  3B= 454.5 m  yer_hızı=14.1  vz=+0.2 m/s
+11:42:45  hat: s= -441.2 m  x= +0.9 m  irtifa= 38.7 m (profil  38.3)  3B= 442.9 m  yer_hızı=13.2  vz=-0.3 m/s
+11:42:46  hat: s= -430.6 m  x= +0.4 m  irtifa= 38.2 m (profil  38.3)  3B= 432.3 m  yer_hızı=12.8  vz=-0.8 m/s
+11:42:47  hat: s= -419.4 m  x= +0.2 m  irtifa= 37.6 m (profil  38.3)  3B= 421.1 m  yer_hızı=12.7  vz=-0.7 m/s
+11:42:48  hat: s= -408.8 m  x= +0.1 m  irtifa= 37.1 m (profil  38.3)  3B= 410.4 m  yer_hızı=12.7  vz=-0.5 m/s
+11:42:49  hat: s= -397.9 m  x= +0.1 m  irtifa= 36.8 m (profil  38.3)  3B= 399.6 m  yer_hızı=12.6  vz=-0.4 m/s
+11:42:50  hat: s= -387.4 m  x= +0.1 m  irtifa= 36.6 m (profil  38.3)  3B= 389.1 m  yer_hızı=12.5  vz=-0.3 m/s
+11:42:51  hat: s= -376.9 m  x= +0.1 m  irtifa= 36.4 m (profil  38.3)  3B= 378.7 m  yer_hızı=12.5  vz=-0.3 m/s
+11:42:52  hat: s= -366.8 m  x= +0.1 m  irtifa= 36.3 m (profil  38.3)  3B= 368.6 m  yer_hızı=12.4  vz=-0.2 m/s
+11:42:53  hat: s= -356.4 m  x= +0.1 m  irtifa= 36.1 m (profil  38.3)  3B= 358.2 m  yer_hızı=12.5  vz=-0.2 m/s
+11:42:54  hat: s= -346.4 m  x= +0.1 m  irtifa= 36.0 m (profil  38.3)  3B= 348.3 m  yer_hızı=12.5  vz=-0.1 m/s
+11:42:55  hat: s= -335.9 m  x= +0.1 m  irtifa= 36.0 m (profil  38.3)  3B= 337.8 m  yer_hızı=12.5  vz=-0.1 m/s
+11:42:56  hat: s= -325.4 m  x= +0.1 m  irtifa= 35.9 m (profil  38.3)  3B= 327.4 m  yer_hızı=12.5  vz=-0.1 m/s
+11:42:57  hat: s= -315.4 m  x= +0.1 m  irtifa= 35.9 m (profil  38.3)  3B= 317.5 m  yer_hızı=12.5  vz=-0.0 m/s
+11:42:58  hat: s= -304.6 m  x= +0.1 m  irtifa= 36.0 m (profil  38.3)  3B= 306.7 m  yer_hızı=12.5  vz=-0.0 m/s
+11:42:59  hat: s= -293.9 m  x= +0.1 m  irtifa= 36.0 m (profil  38.3)  3B= 296.1 m  yer_hızı=12.6  vz=-0.0 m/s
+11:43:00  TRAFİK KAPISI AÇIK (s=-290 m): uav0 koridor dışı (yatay ≥ 165 m, 3B ≥ 178 m)
+11:43:00  hat: s= -283.3 m  x= +0.1 m  irtifa= 36.0 m (profil  38.3)  3B= 285.6 m  yer_hızı=12.6  vz=-0.0 m/s
+11:43:01  hat: s= -272.5 m  x= +0.1 m  irtifa= 36.1 m (profil  38.3)  3B= 274.9 m  yer_hızı=12.6  vz=-0.0 m/s
+11:43:02  hat: s= -261.7 m  x= +0.1 m  irtifa= 36.1 m (profil  38.3)  3B= 264.2 m  yer_hızı=12.6  vz=-0.0 m/s
+11:43:03  hat: s= -251.0 m  x= +0.1 m  irtifa= 36.1 m (profil  38.3)  3B= 253.5 m  yer_hızı=12.7  vz=+0.0 m/s
+11:43:03  HAT GİRİŞİ (A): yanal +0.1 m, irtifa 36.1 m (giriş 38.3), rota hatası -0.1°
+11:43:04  hat: s= -240.0 m  x= +0.0 m  irtifa= 36.2 m (profil  38.3)  3B= 242.7 m  yer_hızı=12.7  vz=+0.0 m/s
+11:43:05  hat: s= -229.1 m  x= +0.0 m  irtifa= 36.2 m (profil  38.3)  3B= 231.9 m  yer_hızı=12.7  vz=+0.0 m/s
+11:43:06  hat: s= -218.2 m  x= +0.0 m  irtifa= 36.2 m (profil  38.3)  3B= 221.2 m  yer_hızı=12.6  vz=-0.5 m/s
+11:43:07  hat: s= -207.4 m  x= +0.1 m  irtifa= 35.4 m (profil  38.3)  3B= 210.4 m  yer_hızı=12.6  vz=-1.2 m/s
+11:43:07  hat: s= -196.6 m  x= +0.1 m  irtifa= 34.3 m (profil  38.3)  3B= 199.6 m  yer_hızı=12.7  vz=-1.3 m/s
+11:43:08  hat: s= -185.6 m  x= +0.1 m  irtifa= 33.3 m (profil  38.3)  3B= 188.5 m  yer_hızı=12.8  vz=-1.2 m/s
+11:43:09  hat: s= -174.8 m  x= +0.0 m  irtifa= 32.3 m (profil  38.3)  3B= 177.8 m  yer_hızı=12.8  vz=-1.3 m/s
+11:43:10  hat: s= -163.7 m  x= +0.0 m  irtifa= 31.1 m (profil  36.7)  3B= 166.6 m  yer_hızı=12.7  vz=-1.4 m/s
+11:43:11  hat: s= -153.0 m  x= +0.0 m  irtifa= 29.9 m (profil  35.1)  3B= 155.9 m  yer_hızı=12.7  vz=-1.6 m/s
+11:43:12  hat: s= -142.1 m  x= +0.0 m  irtifa= 28.6 m (profil  33.6)  3B= 145.0 m  yer_hızı=12.8  vz=-1.6 m/s
+11:43:13  hat: s= -131.2 m  x= +0.0 m  irtifa= 27.3 m (profil  32.0)  3B= 134.0 m  yer_hızı=12.8  vz=-1.6 m/s
+11:43:14  hat: s= -120.2 m  x= +0.0 m  irtifa= 25.9 m (profil  30.4)  3B= 123.0 m  yer_hızı=12.8  vz=-1.6 m/s
+11:43:15  hat: s= -109.3 m  x= +0.0 m  irtifa= 24.5 m (profil  28.8)  3B= 112.0 m  yer_hızı=12.8  vz=-1.7 m/s
+11:43:16  hat: s=  -98.3 m  x= +0.1 m  irtifa= 23.1 m (profil  27.3)  3B= 101.0 m  yer_hızı=12.7  vz=-1.7 m/s
+11:43:17  hat: s=  -87.4 m  x= +0.1 m  irtifa= 21.7 m (profil  25.7)  3B=  90.1 m  yer_hızı=12.7  vz=-1.7 m/s
+11:43:18  hat: s=  -76.4 m  x= +0.1 m  irtifa= 20.2 m (profil  24.1)  3B=  79.1 m  yer_hızı=12.7  vz=-1.7 m/s
+11:43:19  hat: s=  -65.5 m  x= +0.0 m  irtifa= 18.7 m (profil  22.5)  3B=  68.2 m  yer_hızı=12.8  vz=-1.7 m/s
+11:43:20  hat: s=  -54.8 m  x= +0.0 m  irtifa= 17.3 m (profil  21.0)  3B=  57.5 m  yer_hızı=12.8  vz=-1.7 m/s
+11:43:20  KAMİKAZE OKUDU: ARUCO-0 — hedefe 3B 54 m, irtifa 17 m, kenar 37.16 px; kendi kestirimi dalış hedefinden 2.1 m
+11:43:21  hat: s=  -43.9 m  x= +0.0 m  irtifa= 15.8 m (profil  19.4)  3B=  46.6 m  yer_hızı=12.8  vz=-1.7 m/s
+11:43:22  hat: s=  -32.8 m  x= +0.0 m  irtifa= 14.3 m (profil  17.8)  3B=  35.8 m  yer_hızı=12.8  vz=-1.8 m/s
+11:43:23  hat: s=  -21.9 m  x= -0.0 m  irtifa= 12.8 m (profil  16.2)  3B=  25.4 m  yer_hızı=12.8  vz=-1.8 m/s
+11:43:24  DURDU: 3B 19.8 m, yatay 15.8 m, irtifa 12.0 m (neden durma-mesafesi (3b)); dalış {'olculen_aci_deg': 7.3, 'irtifa_kaybi_m': 20.3, 'sure_sn': 14.6, 'en_buyuk_yanal_m': 0.1}; tırmanış → 120 m
+11:43:26  rapor #10: id 0 (47.4007934, 8.5412213) σ 1.40/1.40 m n=23 → uav1 NED (115.3, 575.9)
+11:43:58  tırmanış tamam: irtifa 115.0 m (34.8 sn), dip 10.9 m; Hold veriliyor
+11:43:59  DÖNÜŞ bacağı 1/1: (243, 1085) → (-80, -400), yön 258°, 1520 m, irtifa 120 → 60 m (iniş deseni)
+11:43:59  dönüş: bacak 1  s=   120/1520 m  x=  -3.8 m  rota hatası=+178.0°  irtifa=115.4 m
+11:44:04  dönüş: bacak 1  s=   105/1520 m  x= +44.5 m  rota hatası= +38.1°  irtifa=117.8 m
+11:44:09  dönüş: bacak 1  s=   172/1520 m  x= +22.7 m  rota hatası= -43.2°  irtifa=119.2 m
+11:44:13  dönüş: bacak 1  s=   232/1520 m  x=  -1.0 m  rota hatası=  -1.7°  irtifa=120.1 m
+11:44:18  dönüş: bacak 1  s=   299/1520 m  x=  -0.0 m  rota hatası=  +0.5°  irtifa=119.9 m
+11:44:23  dönüş: bacak 1  s=   364/1520 m  x=  +0.0 m  rota hatası=  -0.0°  irtifa=119.9 m
+11:44:28  dönüş: bacak 1  s=   429/1520 m  x=  +0.1 m  rota hatası=  -0.1°  irtifa=119.9 m
+11:44:32  rapor #20: id 0 (47.4007934, 8.5412213) σ 1.40/1.40 m n=23 → uav1 NED (115.3, 575.9)
+11:44:33  dönüş: bacak 1  s=   493/1520 m  x=  -0.0 m  rota hatası=  +0.0°  irtifa=120.0 m
+11:44:38  dönüş: bacak 1  s=   557/1520 m  x=  -0.0 m  rota hatası=  -0.0°  irtifa=120.0 m
+11:44:42  dönüş: bacak 1  s=   621/1520 m  x=  +0.0 m  rota hatası=  -0.0°  irtifa=120.0 m
+11:44:47  dönüş: bacak 1  s=   684/1520 m  x=  +0.1 m  rota hatası=  +0.0°  irtifa=120.1 m
+11:44:52  dönüş: bacak 1  s=   749/1520 m  x=  +0.1 m  rota hatası=  -0.0°  irtifa=120.1 m
+11:44:57  dönüş: bacak 1  s=   813/1520 m  x=  +0.1 m  rota hatası=  -0.2°  irtifa=118.5 m
+11:45:02  dönüş: bacak 1  s=   877/1520 m  x=  -0.0 m  rota hatası=  -0.0°  irtifa=114.0 m
+11:45:07  dönüş: bacak 1  s=   944/1520 m  x=  -0.0 m  rota hatası=  +0.0°  irtifa=108.7 m
+11:45:12  dönüş: bacak 1  s=  1015/1520 m  x=  -0.2 m  rota hatası=  -0.1°  irtifa=102.5 m
+11:45:16  dönüş: bacak 1  s=  1089/1520 m  x=  -0.3 m  rota hatası=  -0.1°  irtifa= 95.2 m
+11:45:21  dönüş: bacak 1  s=  1168/1520 m  x=  -0.3 m  rota hatası=  -0.0°  irtifa= 86.8 m
+11:45:26  dönüş: bacak 1  s=  1251/1520 m  x=  -0.4 m  rota hatası=  +0.1°  irtifa= 77.2 m
+11:45:27  GÖREV DEVRİ: iniş orbitine 250 m; AUTO_MISSION isteniyor (LOITER_TO_ALT (-80, -400) R 80 → 25 m → LAND (-0, -50), iniş yönü 90°)
+11:45:27  [uav1] PX4 [sev 6]: Executing Mission	
+11:45:27  AUTO_MISSION ✔ — iniş deseni PX4'te
+11:45:27  iniş: nav=AUTO_MISSION  (   -27,   -157)  irtifa= 74.9 m  yer_hızı=19.0  vz=-2.3  Td'ye   110 m
+11:45:32  iniş: nav=AUTO_MISSION  (   -48,   -242)  irtifa= 61.5 m  yer_hızı=20.3  vz=-3.5  Td'ye   198 m
+11:45:37  iniş: nav=AUTO_MISSION  (  -100,   -309)  irtifa= 45.6 m  yer_hızı=20.0  vz=-3.8  Td'ye   278 m
+11:45:42  iniş: nav=AUTO_MISSION  (  -155,   -373)  irtifa= 34.7 m  yer_hızı=20.1  vz=-1.8  Td'ye   359 m
+11:45:43  rapor #30: id 0 (47.4007934, 8.5412213) σ 1.40/1.40 m n=23 → uav1 NED (115.3, 575.9)
+11:45:46  iniş: nav=AUTO_MISSION  (  -140,   -453)  irtifa= 29.0 m  yer_hızı=16.9  vz=-0.8  Td'ye   426 m
+11:45:51  iniş: nav=AUTO_MISSION  (   -81,   -480)  irtifa= 25.3 m  yer_hızı=14.2  vz=-0.7  Td'ye   438 m
+11:45:56  iniş: nav=AUTO_MISSION  (   -26,   -459)  irtifa= 23.4 m  yer_hızı=13.4  vz=-0.2  Td'ye   410 m
+11:46:01  iniş: nav=AUTO_MISSION  (    -0,   -408)  irtifa= 23.0 m  yer_hızı=13.2  vz=+0.0  Td'ye   358 m
+11:46:06  iniş: nav=AUTO_MISSION  (    -0,   -351)  irtifa= 21.7 m  yer_hızı=11.5  vz=-0.2  Td'ye   301 m
+11:46:11  iniş: nav=AUTO_MISSION  (    -0,   -302)  irtifa= 18.7 m  yer_hızı=10.9  vz=-0.6  Td'ye   252 m
+11:46:15  iniş: nav=AUTO_MISSION  (    -0,   -254)  irtifa= 15.6 m  yer_hızı=10.8  vz=-0.7  Td'ye   204 m
+11:46:20  iniş: nav=AUTO_MISSION  (    -0,   -207)  irtifa= 12.4 m  yer_hızı=10.6  vz=-0.7  Td'ye   157 m
+11:46:25  iniş: nav=AUTO_MISSION  (    -0,   -160)  irtifa=  9.3 m  yer_hızı=10.5  vz=-0.7  Td'ye   110 m
+11:46:30  iniş: nav=AUTO_MISSION  (    -0,   -113)  irtifa=  6.1 m  yer_hızı=10.5  vz=-0.7  Td'ye    63 m
+11:46:35  iniş: nav=AUTO_MISSION  (    -0,    -68)  irtifa=  3.0 m  yer_hızı=10.4  vz=-0.7  Td'ye    18 m
+11:46:40  iniş: nav=AUTO_MISSION  (    -0,    -25)  irtifa=  0.5 m  yer_hızı= 4.5  vz=+0.0  Td'ye    25 m
+11:46:42  YER ALGILANDI: Td'ye göre boyuna +28.4 m, yanal +0.1 m; yer hızı 0.1 m/s
+11:46:42  [uav1] PX4 [sev 6]: Landing detected	
+11:46:42  [uav1] PX4 [sev 6]: Mission finished, landed	
+11:46:45  DISARM ✔ (yer algılamadan 2.4 sn sonra); son konum (-0, -22), üsse 22 m
+11:46:45  [uav1] PX4 [sev 6]: Disarmed by landing	

@@ -56,7 +56,8 @@ rm -f "$OLAY" durum.json sonuc.jsonl tarama_sonuc.jsonl tarama.done tarama.abort
 rm -f /tmp/lora_yaklasma_sonuc.jsonl /tmp/lora_yaklasma.log /tmp/lora_yaklasma.log.1 /tmp/kesif_inis.abort
 
 faz() {   # faz <ad> <açıklama>
-    printf '{"t": %s, "faz": "%s", "aciklama": "%s", "kaynak": "gorev_tam.sh"}\n' "$(date +%s.%N)" "$1" "$2" >> "$OLAY"
+    local a=${2//\\/\\\\}; a=${a//\"/\\\"}   # JSON kaçışı (açıklamada tırnak olabilir: "sonuc": ...)
+    printf '{"t": %s, "faz": "%s", "aciklama": "%s", "kaynak": "gorev_tam.sh"}\n' "$(date +%s.%N)" "$1" "$a" >> "$OLAY"
     echo "$(date +%T) [$1] $2"
 }
 

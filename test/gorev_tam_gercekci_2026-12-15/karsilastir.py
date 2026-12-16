@@ -25,7 +25,7 @@ import rapor_analiz as ra  # noqa: E402
 import senaryo  # noqa: E402,F401  (sim kökü rapor_analiz ile sys.path'te)
 
 C_ID, C_GR = "#1f77b4", "#d62728"
-MOD = (("ideal", "İdeal (GERCEKCI=0)", C_ID), ("gercekci", "Gerçekçi (GERCEKCI=1)", C_GR))
+MOD = [("ideal", "İdeal (GERCEKCI=0)", C_ID), ("gercekci", "Gerçekçi (GERCEKCI=1)", C_GR)]   # etiketler --etiket-* ile
 
 
 def oku(klasorler):
@@ -79,7 +79,7 @@ def sekil_dogruluk(V, out):
     for m, et, c in MOD:
         ax.plot([], [], "s", color=c, label=et)
     ax.set_ylabel("Yatay hata [m]  (etiket: medyan)")
-    ax.set_title("İdeal ve gerçekçi hata modelinde konum doğruluğu (6 tohum, Gazebo gerçeğine göre)")
+    ax.set_title(f"{MOD[0][1]} ve {MOD[1][1]}: konum doğruluğu (6 tohum, Gazebo gerçeğine göre)")
     ax.grid(True, axis="y", lw=0.3, alpha=0.6)
     ax.legend(fontsize=8, loc="upper left")
     fig.tight_layout()
@@ -176,8 +176,8 @@ def tablo(V, out):
         ("Dalış iniş sapması [m]", "uav1_inis_m"),
         ("Toplam görev süresi [s]", "toplam_sn"),
     ]
-    L = ["## Tablo K1 — İdeal ve gerçekçi hata modeli (medyan [min – maks])\n",
-         "| Ölçüt | İdeal (GERCEKCI=0) | Gerçekçi (GERCEKCI=1) |", "|---|---|---|"]
+    L = [f"## Tablo K1 — {MOD[0][1]} ve {MOD[1][1]} (medyan [min – maks])\n",
+         f"| Ölçüt | {MOD[0][1]} | {MOD[1][1]} |", "|---|---|---|"]
     js = {}
     for et, a in olcut:
         hucre = []
@@ -207,7 +207,7 @@ def tablo(V, out):
                  f"keşif kare başı ray-cast medyan {krc.get('medyan', float('nan')):.2f} m, "
                  f"en çok {krc.get('max', float('nan')):.2f} m (n = {krc['n']}).")
     L.append("\n## Tablo K2 — Hata kaynakları (keşif kamerası, tespitli karelerde medyan)\n")
-    L.append("| Kaynak | İdeal | Gerçekçi |")
+    L.append(f"| Kaynak | {MOD[0][1]} | {MOD[1][1]} |")
     L.append("|---|---|---|")
     for et, a in (("Ray-cast hatası, Gazebo GERÇEK pozla [m] (kamera + tespit)", "rc_gercekpoz_hata"),
                   ("Ray-cast hatası, PX4 pozuyla [m] (toplam)", None),
@@ -222,7 +222,7 @@ def tablo(V, out):
             v = med(kare_rc(V[m][0])) if a is None else med(kaynak(V[m][0], "det0", a))
             h.append("—" if v is None else f"{v:.2f}")
         L.append(f"| {et} | " + " | ".join(h) + " |")
-    L.append("\n## Tablo K3 — Gerçekçi mod, koşu başına\n")
+    L.append(f"\n## Tablo K3 — {MOD[1][1]}, koşu başına\n")
     L.append("| Koşu | Sonuç | Faz | Son rapor hata [m] | σ95 [m] | n_obs | Keşif tespit | Dalış okuma | Dalış füzyon [m] | "
              "Geçiş [m] | Dip [m] | İki İHA min [m] | Keşif / dalış iniş [m] |")
     L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -243,7 +243,11 @@ def main():
     ap.add_argument("--ideal", nargs="+", required=True)
     ap.add_argument("--gercekci", nargs="+", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--etiket-ideal", default=MOD[0][1], help="--ideal kümesinin etiketi")
+    ap.add_argument("--etiket-gercekci", default=MOD[1][1], help="--gercekci kümesinin etiketi")
     a = ap.parse_args()
+    MOD[0] = ("ideal", a.etiket_ideal, C_ID)
+    MOD[1] = ("gercekci", a.etiket_gercekci, C_GR)
     os.makedirs(a.out, exist_ok=True)
     V = {"ideal": oku(a.ideal), "gercekci": oku(a.gercekci)}
     tablo(V, a.out)

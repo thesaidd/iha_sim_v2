@@ -1,0 +1,13 @@
+{"t": 1797408210.981257411, "faz": "hazirlik", "aciklama": "simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)", "kaynak": "gorev_tam.sh"}
+{"t": 1797408210.984853361, "faz": "kesif_kalkis", "aciklama": "keşif İHA el fırlatma → 100 m", "kaynak": "gorev_tam.sh"}
+{"t": 1797408264.588562537, "faz": "tarama", "aciklama": "çembere transit + şeritli tarama, 100 m (R 100.0 m)", "kaynak": "gorev_tam.sh"}
+{"t": 1797408463.651, "faz": "tespit", "aciklama": "keşif kamerası ARUCO-0 buldu: kenar 30.4 px, ilk kestirim N 317.5 E -375.7 m", "kaynak": "aruco_geolocator"}
+{"t": 1797408463.714, "faz": "kesif_cikis", "aciklama": "tespit sonrası üsse yönlü çıkış: Hold (-7, -377) → merkez (-58, -439)", "kaynak": "alan_tarama", "cikis": {"mod": "us", "S": [312.8, -439.1], "P": [-7.5, -376.9], "M": [-58.0, -438.9], "yol_m": 675.1, "donus": "sol", "donus_deg": 144.1, "D_m": 325.0, "ayrilma_yolu_plan_m": 567.1, "direk_m": 157.0, "us_yonu_deg": 130.2, "kamikaze_min_m": 226.0, "kamikaze_ok": true, "T_kestirim": [317.5, -375.7]}}
+{"t": 1797408464.167, "faz": "rapor_gonderildi", "aciklama": "LoRa raporu kamikazeye ulaştı: id 0, (47.4008234, 8.5411742), σ 1.74/1.73 m, n=3", "kaynak": "lora_relay"}
+{"t": 1797408465.45, "faz": "kamikaze_kalkis", "aciklama": "KALKIŞ KOMUTU: tespitten 1.1 sn sonra; hat yönü 76° (pist 90°, sapma +0°)", "kaynak": "lora_yaklasma"}
+{"t": 1797408468.95, "faz": "kamikaze_disarm", "aciklama": "DISARM ✔ — araç yerde, motor kesildi", "kaynak": "lora_yaklasma"}
+{"t": 1797408499.845, "faz": "kesif_cember_disi", "aciklama": "keşif çemberden ayrıldı: marker kestirimine 250 m", "kaynak": "alan_tarama", "konum": [77.0, -444.6], "marker_uzaklik_m": 250.2}
+{"t": 1797408540.933, "faz": "kesif_donus", "aciklama": "seyir halinde tırmanış 160 m → (-316, -124) (330 m, engel açıklığı 149 m) → iniş deseni, iniş yönü 35°", "kaynak": "kesif_inis"}
+{"t": 1797408692.972, "faz": "kesif_inis", "aciklama": "son yaklaşma: 25 m, Td'ye 308 m", "kaynak": "kesif_inis"}
+{"t": 1797408745.299, "faz": "kesif_disarm", "aciklama": "keşif İHA indi ve disarm: kalkış noktasına 30.0 m", "kaynak": "kesif_inis", "kalkis_noktasina_m": 30.0}
+{"t": 1797408746.894210503, "faz": "hata", "aciklama": "dalış İHA görevi tamamlanmadı ("sonuc": "kalkis_basarisiz")", "kaynak": "gorev_tam.sh"}

@@ -498,6 +498,8 @@ def kalkis(args, c, arac, log):
     if not kalkis_komutu(arac, args.kalkis_irtifa, args.param_bekleme, log):
         return guvenli_dur("arm / kalkış komutu kabul edilmedi")
     olc["arm_sn"] = round(time.monotonic() - t_komut, 2)
+    t_arm = time.monotonic()   # disarm denetimi arm kabulünden sayılır: arm ~3,8 sn sürüyor, t_komut'tan sayınca ilk
+    #                            döngüde eski (disarmed) kip okunup yanlış "kalkmadan disarm" veriliyordu (iyileştirme t3)
     log(f"KALKIŞ komutu kabul edildi (arm + Takeoff, MIS_TAKEOFF_ALT {args.kalkis_irtifa:.0f} m; {olc['arm_sn']:.1f} sn)")
     t_teker = None; nxt = time.monotonic(); v_maks = 0.0
     while True:
@@ -517,7 +519,7 @@ def kalkis(args, c, arac, log):
         # Havalanma YALNIZCA irtifa + dikey hızla doğrulanır: PX4 "Takeoff detected" yanlış bildirebiliyor
         # (a1: yerde yuvarlanırken bildirdi) → land_detected / STATUSTEXT'e güvenilmez.
         if t_teker is None:
-            if node.mode is not None and not node.mode.flag_armed and gecen > 3.0:
+            if node.mode is not None and not node.mode.flag_armed and time.monotonic() - t_arm > 3.0:
                 return guvenli_dur("araç kalkmadan disarm oldu (COM_DISARM_PRFLT?)")
             if gecen > args.kalkis_irtifa_asimi and alt < args.kalkis_irtifa_esik:
                 return guvenli_dur(f"{args.kalkis_irtifa_asimi:.0f} sn'de irtifa kazanılmadı "

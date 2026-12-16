@@ -1,0 +1,29 @@
+11:03:33  [uav1] ASPD_DO_CHECKS = 0 (zaten ayarlı)
+11:03:33  [uav1] ASPD_SCALE_APPLY = 0 (zaten ayarlı)
+11:03:33  [uav1] FW_AIRSPD_TRIM = 14.0 (zaten ayarlı)
+11:03:33  [uav1] NAV_DLL_ACT = 0 (zaten ayarlı)
+11:03:33  [uav1] RWTO_MAX_THR: 0.8500000238418579 → 0.8500000238418579
+11:03:33  [uav1] FW_TKO_PITCH_MIN = 20.0 (zaten ayarlı)
+11:03:33  [uav1] EKF2_IMU_CTRL = 5 (zaten ayarlı)
+11:03:33  [uav1] FW_T_SINK_R_SP = 4.0 (zaten ayarlı)
+11:03:33  [uav1] FW_T_SINK_MAX = 5.0 (zaten ayarlı)
+11:03:34  [uav1] FW_LND_USETER = 0 (zaten ayarlı)
+11:03:34  [uav1] MIS_TKO_LAND_REQ = 0 (zaten ayarlı)
+11:03:34  uav1 yerde hazır bekleniyor (arm=False, yerde=None)
+11:03:34  uav1 ÜSTE HAZIR: yerde, disarmed, yerel (-0.1, -0.1); üs uav0 çerçevesinde (200, -950), pist yönü 90°; rota 89°
+11:03:34  uav1 üste (yerde); /hedef_konum_role bekleniyor (eşik 1 mesaj)
+11:07:44  rapor #1: id 0 (47.4008234, 8.5411742) σ 1.74/1.73 m n=3 → uav1 NED (115.7, 570.5)
+11:07:44  uav0 anında kip: LoRa mesajı alındı, yerde beklemeden kalkış planlanıyor (havada canlı trafik ayrımı ≥ 150 m yatay / 40 m dikey)
+11:07:44  hedef (uav1 NED) (115.7, 570.5); dalış planı {"hedef": [115.7, 570.5], "baslangic_yatay_m": 582.2, "gelis_yonu_deg": 75.6, "tercih_yon_deg": 75.6, "geo": {"durma_mesafesi_m": 20.0, "durma_irtifa_m": 15.0, "x_durma_m": 13.228756555322953, "aci_istenen_deg": 12.0, "aci_sinir_deg": 8.19, "aci_etkin_deg": 8.19, "aci_kirpildi": true, "egim": 0.14400000000000002, "alcalma_m_s": 2.16, "hat_uzunlugu_m": 250.0, "duz_giris_m": 75.0, "dalis_yatay_m": 161.77124344467705, "dalis_irtifa_kaybi_m": 23.3, "giris_irtifa_m": 38.295059056033494, "dalis_sn": 10.8, "hiz": 15.0, "irtifa_onalma_sn": 3.5, "min_irtifa_m": 8.0, "pullup_dip_tahmin_m": 11.8, "alcalma_siniri_etkin_m_s": 2.4, "uygun": true, "nedenler": []}, "uygun": true, "giris": "yer", "ara_noktalar": [], "yer": {"pist_yonu_deg": 90.0, "kalkis_mesafe_m": 120.0, "kalkis_irtifa_m": 25.0, "kalkis_sonu": [0.0, 120.0], "kalkis_sonu_hedef_m": 465.2, "inis": {"inis_yonu_deg": 90.0, "Td": [-0.0, -50.0], "G": [-0.0, -400.0], "Lc": [-80.0, -400.0], "yaricap": 80.0, "giris_irtifa_m": 25.0, "yaklasma_m": 350.0, "suzulme_deg": 4.09}}, "yon_deg": 75.6, "yon_sapma_deg": 0.0, "ilk_red": null, "giris_detay": {"s": -465.2, "x": 0.0, "s_otur": -442.0, "rota_farki_deg": -14.4}, "A": [53.5, 328.4], "H": [-24.0, 348.3], "S": [112.4, 557.7], "C": [246.4, 1079.3], "cikis_m": 538.5, "gecis_m": 215.8, "en_kucuk_aciklik_m": {"kule": 174.9, "direk_K": 206.2, "ev": 246.7}, "uav0_en_kucuk_3b_m": null, "donus": {"rota": [[246.4, 1079.3], [-80.0, -400.0]], "uzunluk_m": 1514.9, "en_kucuk_m": 136.0}, "sure_sn": {"katilma": 14.4, "hat": 15.8, "dalis": 10.8, "tirmanma": 34.4, "donus": 101.0}}
+11:07:44  UYARI: istenen dalış açısı 12.0° → 8.19° (alçalma sınırı 2.4 m/s = min(PX4 4.0, süzülme 2.4) × pay 0.9, hız 15.0 m/s)
+11:07:45  iniş görevi yükleme: ✔ (MISSION_ACK ✔, sıra 0. öğede (toplam 2))
+11:07:45  KALKIŞ KOMUTU: tespitten 1.1 sn sonra; hat yönü 76° (pist 90°, sapma +0°)
+11:07:45  [uav1] MIS_TAKEOFF_ALT = 25.0 (zaten ayarlı)
+11:07:46  MIS_TAKEOFF_ALT = 25 m doğrulandı (1.5 sn bekleme sonrası)
+11:07:46  [uav1] MIS_TAKEOFF_ALT = 25.0 (zaten ayarlı)
+11:07:48  [uav1] PX4 [sev 6]: Armed by external command	
+11:07:48  [uav1] Deneme 1: NAV_TAKEOFF → MAV_RESULT_ACCEPTED, ARM → MAV_RESULT_ACCEPTED
+11:07:48  KALKIŞ komutu kabul edildi (arm + Takeoff, MIS_TAKEOFF_ALT 25 m; 3.8 sn)
+11:07:48  KALKIŞ BAŞARISIZ: araç kalkmadan disarm oldu (COM_DISARM_PRFLT?) — irtifa 0.4 m, |vz| 0.0 m/s, yer_hızı 0.0 m/s → DISARM
+11:07:48  [uav1] PX4 [sev 6]: Using default takeoff altitude: 25.0 m	
+11:07:48  DISARM ✔ — araç yerde, motor kesildi

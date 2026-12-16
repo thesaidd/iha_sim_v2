@@ -1,0 +1,37 @@
+{
+ "en_yakin_3b_m": 587.63,
+ "o_anda_yatay_m": 587.63,
+ "o_anda_irtifa_m": 0.07,
+ "t_sim": 31.18,
+ "en_yakin_yatay_m": 587.63,
+ "yatay_en_yakinda_irtifa_m": 0.07,
+ "sonuc": "kalkis_basarisiz",
+ "durma_nedeni": null,
+ "durma": null,
+ "kullanilan_rapor": {
+  "marker_id": 0,
+  "n_obs": 3,
+  "sigma_n": 1.74,
+  "sigma_e": 1.73,
+  "sayac": 1
+ },
+ "rapor_hedef_hatasi_m": {
+  "kuzey": 1.74,
+  "dogu": -2.82,
+  "yatay": 3.31
+ },
+ "plan_hedefi_hatasi_m": 3.34,
+ "kamikaze_okuma_ozet": {
+  "n": 0,
+  "ilk": null,
+  "son": null,
+  "kenar_max_px": 0.0
+ },
+ "kamikaze_okuma": {
+  "tespitli_kare": 0
+ },
+ "senaryo": {
+  "dosya": "/home/bap/sim/iha_sim_v2/test/iyilestirme_2026-12-16/t3/senaryo.json",
+  "tohum": 3
+ }
+}

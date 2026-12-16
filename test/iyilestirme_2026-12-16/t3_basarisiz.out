@@ -1,0 +1,7 @@
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 3)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0 --detector-preset gercekci
+11:03:30 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+11:03:30 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+11:04:24 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+11:12:26 [hata] dalış İHA görevi tamamlanmadı ("sonuc": "kalkis_basarisiz")
+11:12:40 bitti: DALIS IHA TAMAMLANMADI
