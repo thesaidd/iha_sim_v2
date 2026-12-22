@@ -6,7 +6,9 @@ Gazebo gerçek pozundan (gercek_poz.csv, WGS84 → PX4 NED) ve düğüm günlük
   1. 19/19 görev çizelgesi fazlarının (gorev_durum.FAZLAR) eksiksiz tamamlanması,
   2. LoRa raporunun ulaştığı an ile dalış İHA'sının kalkış komutu arasındaki tepki gecikmesi (anında kalkış kanıtı),
   3. Keşif ArUco tespiti, ilk rapor hatası vs dinamik güncellenen son dalış hedefi hatası, σ95 tutarlılığı,
-  4. Dalış İHA'sının dalış profili, 3B durma mesafesi, gerçek en yakın geçiş, dalışta ArUco okuma kare sayısı/boyutu,
+  4. Dalış İHA'sının dalış profili, 3B durma mesafesi (PX4 kestirimi VE durma anının Gazebo gerçek poziyla ölçümü:
+     `dalis_durma_gercek`, farkı PX4 konum hatası ile hedef kestirim hatasına ayrıştırır), gerçek en yakın geçiş,
+     dalışta ArUco okuma kare sayısı/boyutu,
   5. Çarpışma ve güvenlik denetimi (Gazebo gerçeği):
        - Dalış/pull-up esnasında gerçek en düşük yer irtifası (yere çarpma yok, devrilme yok),
        - Tüm 10 arena engeline (4× 140 m direk + 6 bina) en yakın yatay açıklık,
@@ -79,6 +81,61 @@ def engel_denetimi(ned_izh, engeller):
         if d < en_m:
             en_m, en_ad = d, ad
     return {"en_kucuk_m": None if math.isinf(en_m) else round(en_m, 1), "engel": en_ad, "tum": tum}
+
+
+def durma_gercek(g1, durma, gc, orijin):
+    """Dalış DURMA KARARININ Gazebo gerçek poziyla ölçümü (düğümün `durma` kaydı yalnız PX4 kestirimidir).
+
+    Aynı an (`durma.t_sim`, PX4 timestamp = gz sim saati) için gerçek 3B/yatay mesafe doğrudan **gz ENU
+    metrelerinde** hesaplanır; harita izdüşümü kullanılmaz, çünkü PX4 MapProjection küre, gz WGS84 kullanır
+    (~%0,29 ölçek farkı → uzak orijinlerde yapay metreler; rapor §8 tuzak notu).
+
+    PX4 − gerçek farkı iki kaynağa ayrıştırılır, ikisi de gerçek pozla ölçülür:
+      - `uav1_konum_hatasi_m`: PX4'ün kendi konum kestirimi − gerçek konum,
+      - `hedef_kestirim_hatasi_m`: dalışta hedef alınan kestirim − gerçek marker.
+    """
+    t_sim = (durma or {}).get("t_sim")
+    if g1 is None or not durma:
+        return {"not": "gerçek poz ya da durma kaydı yok"}
+    if t_sim is None:
+        return {"not": "durma kaydında t_sim yok (2026-12-22 öncesi koşu) — gerçek ölçüm yapılamaz"}
+    t1, enu1, _, _ = g1
+    if not (t1[0] <= t_sim <= t1[-1]):
+        return {"not": f"durma anı (t_sim {t_sim:.2f}) gerçek poz kaydının dışında"}
+    ac = np.array([np.interp(t_sim, t1, enu1[:, k]) for k in range(3)])     # uçak gerçek ENU
+    mk = np.array(gc["enu_gz"], dtype=float)                               # marker gerçek ENU
+    d = ac - mk
+    out = {
+        "t_sim": round(float(t_sim), 3),
+        "gercek_3b_m": round(float(np.linalg.norm(d)), 2),
+        "gercek_yatay_m": round(float(math.hypot(d[0], d[1])), 2),
+        "gercek_irtifa_m": round(float(ac[2] - mk[2]), 2),
+        "px4_3b_m": durma.get("3b_m"),
+        "px4_yatay_m": durma.get("yatay_m"),
+        "px4_irtifa_m": durma.get("irtifa_m"),
+        "ucak_gercek_enu": [round(float(v), 2) for v in ac],
+    }
+    if out["px4_3b_m"] is not None:
+        out["fark_3b_m"] = round(out["px4_3b_m"] - out["gercek_3b_m"], 2)
+        out["fark_yatay_m"] = round(out["px4_yatay_m"] - out["gercek_yatay_m"], 2)
+
+    # Ayrıştırma: PX4'ün kendi konumu ve hedef kestirimi, uav1 EKF NED'inden gz ENU'ya (kendi ref'iyle)
+    ref = durma.get("ref_latlon_alt")
+    if ref and all(v is not None and math.isfinite(v) for v in ref):
+        mp = MapProjection(ref[0], ref[1])
+        px4 = durma.get("px4_ned")
+        if px4:
+            la, lo = mp.reproject(px4[0], px4[1])
+            p_enu = np.array(sn.latlon_enu(la, lo, ref[2] + px4[2], orijin))
+            out["uav1_konum_hatasi_m"] = round(float(np.linalg.norm(p_enu - ac)), 2)
+            out["uav1_konum_hatasi_yatay_m"] = round(float(math.hypot(*(p_enu[:2] - ac[:2]))), 2)
+            out["uav1_konum_hatasi_dikey_m"] = round(float(p_enu[2] - ac[2]), 2)
+        hed = durma.get("hedef_ned")
+        if hed:
+            la, lo = mp.reproject(hed[0], hed[1])
+            h_enu = np.array(sn.latlon_enu(la, lo, ref[2], orijin))
+            out["hedef_kestirim_hatasi_m"] = round(float(math.hypot(*(h_enu[:2] - mk[:2]))), 2)
+    return out
 
 
 def iki_iha_ayrim(g0, g1):
@@ -229,6 +286,7 @@ def main():
             "dalis": sonuc.get("dalis"),
             "dip_irtifa_px4_m": sonuc.get("dip_irtifa_m"),
         },
+        "dalis_durma_gercek": durma_gercek(g1, sonuc.get("durma"), gc, orijin),
         "guvenlik_gercek_poz": guvenlik,
         "carpma_ve_ihlal_yok": carpma_yok,
         "kesif_rapor": baz.get("rapor"),

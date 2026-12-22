@@ -12,6 +12,8 @@ Sınananlar:
        (a) İlk LoRa paketinde beklemeden kalkış + uçuşta gelen yüksek gözlemli LoRa paketiyle hedef iyileştirme → 3B ≤ 20 m durma → iniş → disarm,
        (b) uav0 hedef üstünde oyalanırken uav1'in çarpışma yerine H çemberinde bekleyip koridor açılınca dalışı tamamlaması.
   6. 19 aşamalı görev çizelgesi (gorev_durum.FAZLAR) ve görev paneli (gorev_paneli.py) eksiksiz 19/19 çizim testi.
+  7. Dalış durma kararının Gazebo gerçek poziyla ölçümü (degerlendir_tam.durma_gercek): sentetik izde fark
+     ayrıştırmasının (PX4 konum hatası / hedef kestirim hatası) bilinen ofsetleri geri vermesi.
 """
 import math
 import os
@@ -297,6 +299,68 @@ def test_gorev_cizelgesi_19_faz_panel():
     dogrula(kare.shape == (gp.H, gp.W, 3), "19/19 görev çizelgesi panel karesi 1600×900 boyutunda çizildi")
 
 
+def test_durma_gercek_olcumu():
+    """degerlendir_tam.durma_gercek: durma anının Gazebo gerçek poziyla ölçümü ve fark ayrıştırması.
+
+    Sentetik gerçek iz (gercek_oku çıktısı biçiminde) + 'kusursuz PX4' girdisi → hata ~0; bilinen ofisler
+    verildiğinde ayrıştırma o ofsetleri geri vermeli (ölçümün kendisi doğru mu?).
+    """
+    import importlib.util
+    import numpy as np
+    from bap_geo.geodesy import MapProjection
+    yol = os.path.join(HERE, "test/gorev_tam_2026-12-15/degerlendir_tam.py")
+    spec = importlib.util.spec_from_file_location("degerlendir_tam", yol)
+    dt = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dt)
+
+    s = sn.uret(1)
+    gc = s["gercek"]
+    orijin = sn.dunya_orijini(os.path.join(HERE, s["dunya"]["kaynak_sdf"]))
+    mk = np.array(gc["enu_gz"], float)
+    # Marker'ın 15 m doğusunda, 12 m yükseklikte duran uçak; iz 10 sn, 0,1 sn adımlı (t_sim 220 = durma anı)
+    t = np.arange(215.0, 230.0, 0.1)
+    ac = mk + np.array([15.0, 0.0, 12.0 - mk[2]])
+    enu = np.repeat(ac[None, :], len(t), axis=0)
+    g1 = (t, enu, np.zeros_like(enu), np.tile(np.array([1.0, 0.0, 0.0, 0.0]), (len(t), 1)))
+    bekl_3b, bekl_yatay = math.hypot(15.0, 12.0 - mk[2]), 15.0
+
+    ref = [gc["lat"], gc["lon"], 0.0]                      # uav1 EKF orijini (marker'ın üstü: uzak orijin etkisi dışı)
+    mp = MapProjection(ref[0], ref[1])
+
+    def ned_of(e_enu, yukseklik):
+        la, lo, _ = sn.enu_latlon(e_enu[0], e_enu[1], e_enu[2], orijin)
+        n, e = mp.project(la, lo)
+        return [n, e, yukseklik]
+
+    kusursuz = ned_of(ac, ac[2])
+    hedef_kusursuz = ned_of(mk, 0.0)[:2]
+    temel = {"3b_m": round(bekl_3b, 2), "yatay_m": round(bekl_yatay, 2), "irtifa_m": round(ac[2], 2),
+             "t_sim": 220.0, "px4_ned": kusursuz, "hedef_ned": hedef_kusursuz, "ref_latlon_alt": ref}
+    r = dt.durma_gercek(g1, temel, gc, orijin)
+    dogrula(abs(r["gercek_3b_m"] - bekl_3b) <= 0.02 and abs(r["gercek_yatay_m"] - bekl_yatay) <= 0.02,
+            f"durma_gercek: gerçek 3B/yatay doğrudan gz ENU'dan ({r['gercek_3b_m']:.2f} / {r['gercek_yatay_m']:.2f} m, "
+            f"beklenen {bekl_3b:.2f} / {bekl_yatay:.2f})")
+    dogrula(abs(r["uav1_konum_hatasi_m"]) <= 0.05 and abs(r["hedef_kestirim_hatasi_m"]) <= 0.05
+            and abs(r["fark_3b_m"]) <= 0.05,
+            f"durma_gercek: kusursuz PX4 girdisinde fark ve ayrıştırma ~0 (konum {r['uav1_konum_hatasi_m']}, "
+            f"hedef {r['hedef_kestirim_hatasi_m']}, fark3B {r['fark_3b_m']} m)")
+
+    # Bilinen ofsetler: PX4 kendini 2 m kuzeyde + 1 m yüksekte sanıyor; hedefi 3 m doğuda sanıyor
+    sapan = dict(temel, px4_ned=[kusursuz[0] + 2.0, kusursuz[1], kusursuz[2] + 1.0],
+                 hedef_ned=[hedef_kusursuz[0], hedef_kusursuz[1] + 3.0])
+    r2 = dt.durma_gercek(g1, sapan, gc, orijin)
+    dogrula(abs(r2["uav1_konum_hatasi_yatay_m"] - 2.0) <= 0.05 and abs(r2["uav1_konum_hatasi_dikey_m"] - 1.0) <= 0.05,
+            f"durma_gercek: PX4 konum ofseti geri ölçülüyor (yatay {r2['uav1_konum_hatasi_yatay_m']} ≈ 2,0; "
+            f"dikey {r2['uav1_konum_hatasi_dikey_m']} ≈ 1,0 m)")
+    dogrula(abs(r2["hedef_kestirim_hatasi_m"] - 3.0) <= 0.05,
+            f"durma_gercek: hedef kestirim ofseti geri ölçülüyor ({r2['hedef_kestirim_hatasi_m']} ≈ 3,0 m)")
+
+    dogrula("t_sim yok" in (dt.durma_gercek(g1, {"3b_m": 20.0}, gc, orijin).get("not") or ""),
+            "durma_gercek: t_sim'siz eski koşuda çökmeden not döner")
+    dogrula("dışında" in (dt.durma_gercek(g1, {"3b_m": 20.0, "t_sim": 1e9}, gc, orijin).get("not") or ""),
+            "durma_gercek: kayıt aralığı dışındaki durma anı reddedilir")
+
+
 def main():
     test_ongorulu_irtifa()
     test_canli_trafik()
@@ -305,6 +369,7 @@ def main():
     test_aninda_kalkis_ve_dinamik_guncelleme_akisi()
     test_trafik_bekleme_akisi()
     test_gorev_cizelgesi_19_faz_panel()
+    test_durma_gercek_olcumu()
     print(f"\nTAMAM: {N_OK} yeni doğrulama eksiksiz geçti ✔")
 
 

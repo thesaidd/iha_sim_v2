@@ -951,6 +951,15 @@ def _dalis_akisi(args, c):
     res["durma_nedeni"] = neden
     res["durma"] = {"3b_m": round(math.sqrt(s * s + x * x + alt * alt), 2), "yatay_m": round(math.hypot(s, x), 2),
                     "irtifa_m": round(alt, 2), "s_m": round(s, 1), "x_m": round(x, 2)}
+    # Gazebo gerçek pozuyla ölçüm için ham veri (degerlendir_tam.py): karar anının sim zamanı (PX4 timestamp =
+    # gz sim saati, UXRCE_DDS_SYNCT=0), PX4'ün o andaki kendi konumu ve hedef olarak kullandığı kestirim — hepsi
+    # uav1'in KENDİ EKF NED'inde; ref_lat/lon/alt o çerçevenin orijini.
+    res["durma"]["t_sim"] = round(pp.timestamp / 1e6, 3) if getattr(pp, "timestamp", 0) else None
+    res["durma"]["px4_ned"] = [round(pp.x, 3), round(pp.y, 3), round(alt, 3)]
+    res["durma"]["hedef_ned"] = ([round(node.hedef[0], 3), round(node.hedef[1], 3)]
+                                 if getattr(node, "hedef", None) else None)
+    res["durma"]["ref_latlon_alt"] = ([pp.ref_lat, pp.ref_lon, pp.ref_alt]
+                                      if getattr(pp, "xy_global", False) and math.isfinite(pp.ref_lat) else None)
     if dalis_bas and s - dalis_bas[0] > 1.0:
         res["dalis"] = {"olculen_aci_deg": round(math.degrees(math.atan2(dalis_bas[1] - alt, s - dalis_bas[0])), 1),
                         "irtifa_kaybi_m": round(dalis_bas[1] - alt, 1), "sure_sn": round(time.monotonic() - dalis_bas[2], 1),
