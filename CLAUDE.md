@@ -207,6 +207,9 @@ DDS kare kaybı (`kesif.sh` başta kapatır; `ozet.py` iletim < %75 koşuyu geç
 ## Tam BAP Görevi — LoRa anında kalkışlı dalış İHA + 19/19 görev çizelgesi (2026-12-15, dal `gorev-cember`)
 Tek komut `GPU=1 TOHUM=N bash test/gorev_tam_2026-12-15/gorev_tam.sh <çıktı>` (görsel: `GOR=1 GPU=1 TOHUM=N bash …`): keşif Tulpar uzak çemberi tarar → ArUco tespit + LoRa (868 MHz duty %1, 24 B `TargetReport`) → ilk LoRa paketi ulaştığı **anda** dalış İHA (`lora_yaklasma.py --uav0-kaynak aninda --hedef-guncelle 1`) `(200, -950)` pistinden kalkar, yaklaşmada gelen yüksek `n_obs` raporlarla hedefini günceller, dalış girişinde 4B canlı trafik kapısını (`canli_trafik_acik`; doluysa `H @ 60 m` bekleme) doğrular, 8,19° dalışta burun kamerasıyla ArUco'yu okur (`aruco_geolocator_uav1` → `/bap/uav1/okuma`), `3B ≤ 20 m`'de (öngörülü çökme korumalı) pull-up yapıp 120 m'den üssüne dönerken keşif 160 m katmanından kendi üssüne döner; ikisi de kalktığı yere inip disarm olur. Kuru test: `gorev_cember_dalis_test.py` (26 ✔). SITL doğrulaması (`t1..t3`, tohum 1–3): **3/3 TAMAM, 19/19 faz**, LoRa→kalkış medyan 1,90 s, gerçek yatay geçiş 0,10–0,44 m, gerçek dip 13,7–14,4 m, iki İHA 3B min 86,3 m, dalış okuması 16–23 kare. Ayrıntı: `test/gorev_tam_2026-12-15/sonuc.md`.
 
+## İyileştirilmiş gerçekçi mod + makale/rapor (2026-12-16 / 12-21, dal `iyilestirme-gercekci`)
+`GERCEKCI=1 IYILESTIRME=1`, tohum 1–6 (`test/iyilestirme_2026-12-16/calistir.sh`): 6/6 TAMAM 19/19, ihlalsiz. Hold merkezi (0,300) → keşif engel payı 5,5–17,2 → 64,7–70,8 m; `--home-latlon` (`home_ref`) PX4 yatay hata 1,03 → 0,06 m; dedektör ön ayarı `gercekci` tespit %76,2 → %93,8; σ95 4,81 → 3,52 m (kapsama %99,9). **Düzelmeyen:** son rapor hatası medyan 1,96 → 2,35 m (fark anlamlı değil), dalış gerçek yatay geçiş 1,21 → 2,56 m (ideal 0,22 m; hata dalış eksenine dik). Boresight 0,845/0,396/0° (sim kamerasıyla ölçüldü). **Sim sınırı:** gz AirSpeed rüzgârı yansıtmıyor → PX4 rüzgâr kestirimi ~0, rüzgâra duyarlı keşif inişi simde sınanamadı (t2: 270° seçildi, 137 m uzak iniş; test için `kesif_inis.py --ruzgar 0 -4`). Tuzaklar: `MapProjection` küre, gz WGS84 → ENU'ya doğrudan uygulama ~%0,3 ölçek hatası (`senaryo.enu_latlon` kullan); koşan bash betiğini düzenleme. **Açık:** pitch hatası artışı (0,20 → 0,61°) nedeni, yaw'ın kalkış sonrası geçici sapması (EKF/sert demir hipotezi), dalış İHA'sı GNSS biası düzeltmesi, PX4 Offboard ivme işareti deneyi yapılmadı, gerçek donanım ölçümleri (boresight, RTK kalkış noktası, GS kamera dedektörü, pitot). Makale: `docs/makale_iskeleti.md`, `docs/makale_taslak.md` (sayılar `kosular.csv`'den yeniden hesaplandı, 2026-12-21). Ayrıntı `test/iyilestirme_2026-12-16/rapor/rapor.md`.
+
 ## Nereden devam edilecek (2026-12-22)
 **Çalışılan iş:** dalış İHA'sını (uav1) gerçekçi modda iyileştirme + makale sonuç paketi (Aşama 0–4). Başlangıç etiketi
 `pre-dalis-2026-12-21`. uav1 dalışı test manevrasıdır: hedefin 20 m üstünde durup yükselir, temas yok. uav0'a dokunulmaz.
@@ -217,15 +220,39 @@ Tek komut `GPU=1 TOHUM=N bash test/gorev_tam_2026-12-15/gorev_tam.sh <çıktı>`
 - **16 Aralık bulguları** (6 tohum, `test/iyilestirme_2026-12-16/rapor/rapor.md`): düzelen → kalkış Hold engel payı
   64,7–70,8 m, tespit %76,2 → %93,8, PX4 yatay konum hatası 1,03 → 0,06 m (`home_ref`). Düzelmeyen → son rapor hatası
   medyan 1,96 → 2,35 m, dalış yatay geçişi 1,21 → 2,56 m (hata dalış eksenine dik).
+- **Aşama 1 TAMAM** (`docs/sonuclar/asama1_dalis_durma_olcumu_2026-12-22.md`, commit 67e9c69 + ebaf852): durma kararı
+  artık sim zaman damgası + ham veriyle kaydediliyor (`lora_yaklasma.py`), `degerlendir_tam.py` bunu `gercek_poz.csv`
+  ile **doğrudan gz ENU metrelerinde** ölçüyor (`dalis_durma_gercek`; izdüşüm yok). PX4–gerçek farkı İKİ terimli,
+  ikisi de iki koşuda doğrulandı: (a) düşey artık = PX4 düşey konum hatası − EKF orijininin marker üstü yüksekliği
+  (durma ölçütü `tz=0`, yani hedefi orijin irtifasında varsayıyor); (b) hedef kestirim hatasının geliş hattı boyunca
+  bileşeni. İşaret koşudan koşuya dönüyor: t1 +0,28 m, t1_homeref −1,55 m.
+- **Aşama 2 kısmen tamam** (`docs/sonuclar/asama2_dalis_yatay_sapma_2026-12-22.md`, commit 777c4ee). Kanıtlandı:
+  (1) uav1 kamera okuması dalış hedefini değiştirmiyor (`on_okuma` yalnız kaydeder; güncelleme kapısı dalış
+  kilidinden sonra reddeder; `launch_all.sh:507`); (2) hedefin enlem/boylamı ham EKF orijiniyle çevrildiğinden
+  **ıskalama = keşif rapor hatası e − uav1 orijin biası b1** (saf geometriyle 200 örnekte 0,000 m sapma).
+  Uygulandı: `lora_yaklasma.py --home-latlon` (+ `--home-pencere`, araç yerde durdukça bias kestirimi YENİLENİR,
+  kalkışta donar — tek seferlik kestirim yetmiyor: 3. sn'de 0,06 m, dalışta gerçek bias 0,28 m), `gorev_tam.sh`
+  IYILESTIRME=1 iken geçiriyor; varsayılan/ideal mod değişmedi. **≤ 1,0 m hedefi KARŞILANMADI:** b1 kolu ~%10–15,
+  baskın terim e (6 tohumda medyan 2,35 m, uav0 kapsam dışı).
 **Sıradaki iş (sırayla):**
-1. Dalış durma mesafesini gz gerçek pozuna göre ölç; PX4–gerçek ~0,3 m farkın nedenini bul.
-2. Dalış yatay sapması: uav1'in kendi GNSS biası ve marker füzyonunun kontrolde kullanımı koddan/logdan doğrulanmadı;
-   hedef gerçekçi modda medyan ≤ 1,0 m.
-3. Setpoint − gerçek pitch/yaw takip hatası (hiç ölçülmedi); kalkış sonrası −5…−6° yaw sapması; pitch hatası 0,20 → 0,61°.
-4. İdeal + gerçekçi 10'ar tohum, `docs/sonuclar/makale/`.
+1. **Aşama 2'nin kalanı — KULLANICI ONAYLADI (2026-12-22):** dalışın son fazında uav1'in KENDİ okumasıyla yanal
+   düzeltme. Dayanak: okuma 19 kare, 3B 54 → 21 m (~3 s); uav1'in kendi kestirimi GNSS biasından bağımsız; ölçülen
+   kalite t1 / t1_homeref → son füzyon 0,61 / 1,99 m, kare başına ray-cast 0,59 / 2,12 m, **PnP 0,46 / 0,68 m**
+   (yani füzyon ray-cast ağırlıklı ve güvenilmez; PnP tercih edilmeli). Geometri uygun: 1,75 m yanal kayma 3 s'de
+   ~0,4 m/s² ≈ 2,3° yatış. Dokunulacak yerler: dalış kilidi, engel/ayrım paylarının yeniden denetimi, okuma kalitesi
+   kapısı (n_obs + σ), kaymanın üst sınırı ve durma kararında dondurulması. Temas yok kuralı değişmez.
+2. Setpoint − gerçek pitch/yaw takip hatası (hiç ölçülmedi); kalkış sonrası −5…−6° yaw sapması; pitch 0,20 → 0,61°.
+   Hazır betik: `test/dalis_olcum_2026-12-22/analiz/` yanındaki scratchpad `tutum_takip.py` (koşulmadı); ulg'ler
+   `test/dalis_olcum_2026-12-22/t1{,_homeref}/uav{0,1}.ulg` (commit'lenmedi, diskte var).
+3. İdeal + gerçekçi 10'ar tohum, `docs/sonuclar/makale/`.
+**Ölçüm tuzağı (Aşama 2'de bulundu):** gz NavSat gürültüsü **TOHUM ile tohumlanmıyor** → aynı tohumda bile b1 ve e
+koşudan koşuya değişiyor (b1 1,19 → 0,28 m, e 1,33 → 2,16 m, ıskalama 0,71 → 1,75 m). Tek tohumlu önce/sonra
+karşılaştırması anlamsız; etki ya çok tohumlu kümeden ya da koşu başına ölçülen b1/e ayrışımından çıkar.
+`analiz/durma_fark.py <koşu...>` bu ayrışımı veriyor.
 **Bu makinede:** `~/bapp` → `~/aruco-geolocalization-main/aruco-geolocalization-main`, `.venv-ros` kurulu (matplotlib
-venv'in kendisinde). Görev betikleri `~/sim/iha_sim_v2` yolunu sabit bekliyor, bu yol yok → uçuştan önce sembolik bağ
-gerekir. 12-15/16 koşularının `.ulg`'leri bu makinede yok; Aşama 2–3'ün ulg analizi yeni koşu ister.
+venv'in kendisinde; kuru testler ve analiz `~/bapp/.venv-ros/bin/python` ile koşuyor). `~/sim/iha_sim_v2` →
+`~/iha_sim_v2` sembolik bağı kuruldu (görev betikleri bu yolu sabit bekliyor). 12-15/16 koşularının `.ulg`'leri bu
+makinede yok; 12-22 koşularınınki var. Bir tam görev koşusu ~7 dk, RTF ~0,92.
 **Hâlâ açık:** rüzgâra duyarlı iniş simde doğrulanamıyor (gz hava hızı rüzgârı yansıtmıyor); gerçek donanım ölçümleri.
 
 ### (eski başlık) Nereden devam edilecek (2026-11-16 13:15)

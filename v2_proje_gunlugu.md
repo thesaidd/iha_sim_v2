@@ -6,7 +6,36 @@
 
 ---
 
+## 2026-12-22 — Dalış İHA'sı (uav1) iyileştirme: Aşama 0–2
+
+**Aşama 0 — toparlama.** 8 ROS'lu kuru test koşuldu; 4'ü önce `bap_geo` yokluğundan düştü → `~/bapp` sembolik bağı
++ `.venv-ros` kuruldu (bapp'in kendi pytest'i 372 ✔ / 2 atlandı, matplotlib numpy uyumsuzluğu venv'de giderildi),
+ardından 8/8 geçti. `docs/sonuclar/asama0_kuru_testler_2026-12-22.md`. Parametre değişikliği yok.
+
+**Aşama 1 — dalış durma ölçümü.** Durma kararına sim zaman damgası + PX4 konumu + hedef kestirimi + EKF referansı
+eklendi; `degerlendir_tam.py` bunu `gercek_poz.csv` ile doğrudan gz ENU metrelerinde ölçüyor (`dalis_durma_gercek`).
+Ölçümün kendisi sentetik izde bilinen ofsetlerle doğrulandı (6 yeni kuru doğrulama). İki koşuda PX4–gerçek farkı:
++0,28 ve −1,55 m; iki terimli olduğu gösterildi — düşey artık (PX4 düşey hatası − EKF orijininin marker üstü
+yüksekliği; ölçüt hedefi `tz=0` ile orijin irtifasında varsayıyor) artı hedef hatasının hat boyunca bileşeni.
+Düzeltme yapılmadı (ölçüt güvenlik tarafında muhafazakâr; karar kullanıcıda).
+
+**Aşama 2 — dalış yatay sapması.** Kök neden kanıtlandı: uav1'in kamera okuması dalış hedefini değiştirmiyor (üç
+bağımsız yer) ve hedefin enlem/boylamı ham EKF orijiniyle çevrildiğinden ıskalama = e − b1 (200 örnekte 0,000 m).
+Uçuşta b1 1,19 / 0,28 m, e 1,33 / 2,16 m; ıskalama iki koşuda da neredeyse tamamen yanal. `--home-latlon` ile
+düzeltme uygulandı (yalnız hedef çevriminde; PX4 görev noktaları ham orijinde). Uçuş sırasında bulundu: tek
+seferlik bias kestirimi yetmiyor (3. sn'de 0,06 m, dalışta 0,28 m) → kestirim araç yerde durdukça yenileniyor,
+kalkışta donuyor. Kuru test 26 → 37 ✔. **≤ 1,0 m hedefi karşılanmadı**: baskın terim keşif rapor hatası (kapsam
+dışı); hedefe giden kapsam-içi tek yol uav1'in kendi okumasıyla son faz yanal düzeltmesi — kullanıcı onayladı,
+yeni oturumda yapılacak. Ayrıca ölçüm tuzağı bulundu: gz NavSat gürültüsü TOHUM ile tohumlanmıyor, tek tohumlu
+önce/sonra karşılaştırması anlamsız.
+
+**Veri:** `test/dalis_olcum_2026-12-22/t1` ve `t1_homeref` (ikisi de tohum 1, GERCEKCI=1 IYILESTIRME=1, 19/19 faz,
+ihlalsiz). Commit'ler 625d4b5, 67e9c69, ebaf852, 777c4ee (push edilmedi).
+
 ## Kayıtlar
+
+### [2026-12-21 Makale/rapor taslağı ve CLAUDE.md güncellemesi] - uçuş yok, yalnız belge
+Muhammet'in `iyilestirme-gercekci` dalı yerelde açıldı. İdeal / eski gerçekçi / iyileştirilmiş gerçekçi `kosular.csv`'lerinden medyanlar yeniden hesaplandı (rapordakilerle örtüştü: son rapor hatası 0,48 / 1,96 / 2,35 m; tespit %98,6 / %76,2 / %93,8; dalış geçişi 0,22 / 1,21 / 2,56 m). `docs/makale_iskeleti.md` ve `docs/makale_taslak.md` yazıldı; CLAUDE.md'ye 16 Aralık bulguları işlendi. Literatür, kaynakça, yazar/dergi kararı ve gerçek donanım ölçümleri açık; simülasyon çalıştırılmadı.
 
 ### [2026-12-16 Gerçekçi kamerada ArUco tespiti — dedektör ön ayarı] - kare başı tespit %91,6 → %100 (statik gz), köşe RMS 0,80 → 0,78 px, sahte id azaldı
 Dal `iyilestirme-gercekci`. Ham gz kareleri (gs_kamera öncesi) `test/iyilestirme_2026-12-16/tespit/kare_yakala.py` ile 108 + 36 (doğrulama) pozda yakalandı (95–105 m, yanal 0–30 m, ψ 0–60°, alt piksel, eğim 0/6°; 1152 kare, ROI npz, git dışı `kareler/`); `ayar.py` çok tohumlu gs_kamera gürültüsüyle (shot 8 / read 3, σ 1) ~56 dedektör/ön işleme/demozaik varyantı taradı. **Neden:** OpenCV bit okumasında `perspectiveRemoveIgnoredMarginPerCell 0,13` → int(4·0,13) = 0 px kenar payı: hücre sınırındaki bulanık/demozaik geçişi bit hatası yapıyor (0 bit düzeltme). bapp'e seçmeli `--detector-preset gercekci` (marj 0,3 + uyarlamalı eşik 7–27) eklendi, varsayılan aynı: tespit ayar kümesi %91,6 → %100, doğrulama %93,9 → %100, tam kare (distorsiyon + boresight) 107/128 → 128/128; yanlış dörtgenle id 0 çözümü 117 → 0; `run_false_id.py --detector-preset`: karmaşa sahte 8 → 3, H3 150 m %97,5 → %99,4; +2 ms/kare (laptop). Ön işleme (Gauss/bilateral/median/2×/yeşil) zararlı. bapp pytest 354 ✔. Sim gürültü modeli varsayım — GS kamerada yeniden ölçülmeli; uçuş doğrulaması yapılmadı. Ayrıntı `test/iyilestirme_2026-12-16/tespit/sonuc.md`.
