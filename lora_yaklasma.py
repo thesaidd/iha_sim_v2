@@ -23,6 +23,16 @@ süreci bağlama): nav_state RTL/iniş, irtifa tabanı, RTF < --rtf-min, gz RSS 
 
 Çıktı: --sonuc JSONL (bir satır/koşum), --log klasörüne. Parametreler komut satırından (sabit gömme yok).
 
+--home-latlon (2026-12-22, yalnız --girdi paket): uav1'in ÖLÇÜLMÜŞ kalkış noktası. PX4'ün yerel konumu kendi EKF
+origin'ine göre biassızdır, ama hedefin enlem/boylamı bu origin'le yerel NED'e çevrildiğinde origin'deki GNSS biası
+(b1) hedefe geçer: uçak nişan noktasına vardığında gerçek konumu (marker + rapor hatası − b1) olur, yani dalış
+marker'ı b1 kadar ıskalar. Araç yerde dururken b1 kestirilir (bap_geo.home_ref.HomeOriginCorrector) ve çevrimde
+giderilir; PX4'e verilen görev noktaları HAM origin'le çevrilmeye devam eder (PX4 enlem/boylamı kendi GNSS'iyle
+yorumlar). Verilmezse eski davranış. Kestirim araç yerde durdukça `--home-pencere` saniyelik pencerelerle YENİLENİR,
+kalkışta donar: tek seferlik kestirim bu görevde yetmez, çünkü PX4 EKF origin'i açılıştan sonra yeniden kurulabilir
+ve biasın gezinen bileşeni (Gauss–Markov, τ ~300 s) uav1'in pistte beklediği dakikalar içinde değişir. Kalan hata:
+kalkıştan dalışa kadarki gezinme ve ölçülen noktanın kendi hatası.
+
 --profil dalis (2026-11-10; uçuşta 3 aşamada doğrulandı 2026-11-11, gerçek açı 5,5–7,8°; kuru test lora_dalis_test.py): yukarıdaki düz yaklaşmada alçalma
 toplam mesafeyle orantılıydı — yakın Hold'dan başlayınca alçalma olmuyordu. dalis profili hedefin çevresinde SABİT
 bir son yaklaşma hattı kurar: hizalanma noktası A (hedefin --hat-uzunlugu gerisi) → --duz-giris → sabit açılı alçalma
@@ -1050,7 +1060,7 @@ def _run_flight(args):
             self.create_subscription(VehicleControlMode, f"{pre}/out/vehicle_control_mode",
                                      lambda m: setattr(self, "mode", m), SENSOR_QOS)
             self.create_subscription(VehicleLocalPosition, f"{pre}/out/vehicle_local_position_v1",
-                                     lambda m: setattr(self, "pos", m), SENSOR_QOS)
+                                     self.on_pos, SENSOR_QOS)
             self.create_subscription(VehicleLandDetected, f"{pre}/out/vehicle_land_detected",
                                      lambda m: setattr(self, "landed", m.landed), SENSOR_QOS)
             self.create_subscription(VehicleCommandAck, f"{pre}/out/vehicle_command_ack",
@@ -1058,6 +1068,17 @@ def _run_flight(args):
             # Hedef uav0 NED'de; kendi ad alanından dinle (/hedef_konum_role küresel)
             self.hedef = None            # (tN_uav1, tE_uav1)
             self.hedef_sayac = 0
+            # Kendi EKF origin'indeki GNSS biasının giderilmesi (ölçülmüş kalkış noktasıyla). PX4 yerel konumu
+            # origin'e göre biassızdır, ama hedefin enlem/boylamı yerel çerçeveye ÇEVRİLİRKEN bias origin
+            # üzerinden girer → dalış, gerçek marker'ı b1 kadar ıskalar (ıskalama = rapor hatası − b1).
+            self.home_corr = None        # kabul edilen (en son) kestirim
+            self._hc_aday = None         # biriken aday pencere
+            self._hc_n = 0               # kaç kez yenilendi
+            self._HC = None
+            if args.home_latlon:
+                sys.path.insert(0, os.path.expanduser(os.environ.get("BAPP", "~/bapp")))
+                from bap_geo.home_ref import HomeOriginCorrector
+                self._HC = HomeOriginCorrector
             self.son_mesaj_t = None
             # Kamikaze kamerası okuması (bapp aruco_geolocator uav1 örneği, /bap/uav1/okuma JSON): dalış hedefini
             # DEĞİŞTİRMEZ; kare başına kayıt + özet (res["okuma"]): ilk/son okuma anında 3B mesafe, kenar px, kendi
@@ -1114,6 +1135,33 @@ def _run_flight(args):
             self.hedef_sayac += 1
             self.son_mesaj_t = time.monotonic()
 
+        def on_pos(self, m):
+            self.pos = m
+            # Bias kestirimi araç YERDE durdukça YENİLENİR (kalkışta donar). Tek seferlik kestirim bu görevde
+            # yetmiyor: PX4 EKF origin'i açılıştan sonra yeniden kurulabiliyor ve GNSS biasının gezinen bileşeni
+            # (Gauss–Markov, τ ~300 s) dakikalar içinde değişiyor; uav1 ise LoRa paketini pistte ~3 dk bekliyor.
+            # Kalkışa en yakın pencere, dalış anındaki biasla en ilintili olanıdır.
+            if self._HC is None or self.landed is False:
+                return
+            if self._hc_aday is None:
+                self._hc_aday = self._HC(*args.home_latlon, rest_s=args.home_pencere)
+            if self._hc_aday.add(m.timestamp / 1e6, m.x, m.y, m.vx, m.vy, m.ref_lat, m.ref_lon, bool(m.xy_global)):
+                onceki = self.home_corr.bias_ne if self.home_corr is not None else None
+                self.home_corr, self._hc_aday = self._hc_aday, None
+                self._hc_n += 1
+                d = (math.hypot(self.home_corr.bias_ne[0] - onceki[0], self.home_corr.bias_ne[1] - onceki[1])
+                     if onceki else None)
+                if onceki is None or d > 0.25 or self._hc_n % 20 == 0:
+                    _log(f"kalkış noktası düzeltmesi #{self._hc_n}: {self.home_corr.note}"
+                         + (f" (öncekine göre {d:.2f} m)" if d is not None else ""))
+
+        def ref_duzeltilmis(self, p):
+            """Hedefin enlem/boylamını yerel NED'e çevirirken kullanılacak origin: düzeltme hazırsa origin − bias."""
+            hc = self.home_corr
+            if hc is None or not hc.ready:
+                return p.ref_lat, p.ref_lon
+            return hc.corrected_ref(p.ref_lat, p.ref_lon)
+
         def on_paket(self, msg):
             data = bytes(msg.data)
             if len(data) != self._TargetReport.SIZE:
@@ -1124,12 +1172,16 @@ def _run_flight(args):
             p = self.pos
             if p is None or not p.xy_global or not math.isfinite(p.ref_lat):
                 return                                  # kendi global referansı yoksa çeviremez
-            ned, cov = rep.to_local_ned(p.ref_lat, p.ref_lon, p.ref_alt)
+            ref_la, ref_lo = self.ref_duzeltilmis(p)
+            ned, cov = rep.to_local_ned(ref_la, ref_lo, p.ref_alt)
             self.hedef = (float(ned[0]), float(ned[1]))
             self.son_rapor = {"marker_id": rep.marker_id, "lat": rep.lat_deg, "lon": rep.lon_deg,
                               "sigma_n": rep.sigma_n_m, "sigma_e": rep.sigma_e_m, "n_obs": rep.n_obs,
                               "t_px4_ms": rep.t_px4_ms, "uav1_n": self.hedef[0], "uav1_e": self.hedef[1],
-                              "uav1_ref": [p.ref_lat, p.ref_lon, p.ref_alt], "sayac": self.hedef_sayac + 1}
+                              "uav1_ref": [p.ref_lat, p.ref_lon, p.ref_alt], "sayac": self.hedef_sayac + 1,
+                              "ref_duzeltildi": (ref_la, ref_lo) != (p.ref_lat, p.ref_lon),
+                              "home_bias_ne_m": (list(self.home_corr.bias_ne)
+                                                 if self.home_corr is not None and self.home_corr.ready else None)}
             self.hedef_sayac += 1
             self.son_mesaj_t = time.monotonic()
             if self.hedef_sayac == 1 or self.hedef_sayac % 10 == 0:
@@ -1308,6 +1360,19 @@ def _run_flight(args):
                 _log(f"HATA: {args.bekleme_asimi:.0f} sn içinde /hedef_konum_role gelmedi"); return 1
         tespit_t = time.monotonic()
         res["tespit_bekleme_sn"] = round(tespit_t - t, 2)
+        hc = getattr(node, "home_corr", None)
+        self_n = getattr(node, "_hc_n", 0)
+        if hc is not None:
+            res["home_ref"] = {"home_latlon": list(args.home_latlon), "hazir": hc.ready, "yenileme": self_n,
+                               "bias_ne_m": list(hc.bias_ne) if hc.ready else None,
+                               "ekf_origin": list(hc.ref_used) if hc.ready else None, "not": hc.note}
+            _log(f"home_ref: {'hazır' if hc.ready else 'HAZIR DEĞİL'} ({self_n} yenileme) — "
+                 f"{hc.note or 'yerde örnek birikmedi'}")
+        elif args.home_latlon:
+            res["home_ref"] = {"home_latlon": list(args.home_latlon), "hazir": False, "yenileme": 0,
+                               "bias_ne_m": None, "ekf_origin": None,
+                               "not": "yerde geçerli küresel referanslı örnek birikmedi (havada başlangıç?)"}
+            _log("home_ref: HAZIR DEĞİL — yerde örnek birikmedi, hedef HAM origin'le çevriliyor")
         if args.profil == "duz":
             plan = yaklasma_plani((p.x, p.y, -p.z), node.hedef[0], node.hedef[1], args.yaklasma_irtifa,
                                   args.durma_mesafesi, args.guvenli_irtifa, args.hiz, mesafe_turu=args.mesafe_turu)
@@ -1520,6 +1585,13 @@ def build_parser():
                          "(enlem/boylam → uav1 kendi EKF origin'i; kaynak farkı hedefte kullanılmaz)")
     ap.add_argument("--paket-konu", default="/bap/hedef_rapor_role")
     ap.add_argument("--hedef-id", type=int, default=0, help="paket modu: beklenen ArUco id (-1 = hepsi)")
+    ap.add_argument("--home-pencere", type=float, default=10.0,
+                    help="[paket] --home-latlon bias kestiriminde ortalama alınan en kısa süre [s]; araç yerde "
+                         "durdukça pencere yenilenir, kalkışta son kestirim donar")
+    ap.add_argument("--home-latlon", nargs=2, type=float, default=None, metavar=("LAT", "LON"),
+                    help="[paket] uav1'in ÖLÇÜLMÜŞ kalkış noktası: EKF origin'indeki GNSS biası yerde dururken "
+                         "kestirilir ve hedefin enlem/boylamı yerel NED'e çevrilirken giderilir (bap_geo.home_ref). "
+                         "Verilmezse eski davranış (ham origin). Gerçek uçuşta RTK/jeodezik ölçüm gerekir.")
     ap.add_argument("--okuma-konu", default="/bap/uav1/okuma", help="kamikaze kamerası okuma JSON'u (aruco_geolocator uav1)")
     ap.add_argument("--durma-mesafesi", type=float, default=20.0, help="durma mesafesi [m] (--mesafe-turu'na göre)")
     ap.add_argument("--mesafe-turu", choices=("3b", "yatay"), default="3b",

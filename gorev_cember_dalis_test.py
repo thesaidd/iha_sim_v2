@@ -12,6 +12,8 @@ Sınananlar:
        (a) İlk LoRa paketinde beklemeden kalkış + uçuşta gelen yüksek gözlemli LoRa paketiyle hedef iyileştirme → 3B ≤ 20 m durma → iniş → disarm,
        (b) uav0 hedef üstünde oyalanırken uav1'in çarpışma yerine H çemberinde bekleyip koridor açılınca dalışı tamamlaması.
   6. 19 aşamalı görev çizelgesi (gorev_durum.FAZLAR) ve görev paneli (gorev_paneli.py) eksiksiz 19/19 çizim testi.
+  8. uav1 EKF origin'indeki GNSS biasının dalış ıskalamasına geçişi ve --home-latlon ile giderilmesi
+     (bap_geo.home_ref); biassız durumda ve yanlış/uzak kalkış noktasında davranışın değişmemesi.
   7. Dalış durma kararının Gazebo gerçek poziyla ölçümü (degerlendir_tam.durma_gercek): sentetik izde fark
      ayrıştırmasının (PX4 konum hatası / hedef kestirim hatası) bilinen ofsetleri geri vermesi.
 """
@@ -361,6 +363,79 @@ def test_durma_gercek_olcumu():
             "durma_gercek: kayıt aralığı dışındaki durma anı reddedilir")
 
 
+def test_home_ref_bias_giderme():
+    """uav1 EKF origin'indeki GNSS biasının (b1) dalış ıskalamasına geçişi ve --home-latlon ile giderilmesi.
+
+    Model (saf geometri, sim yok): PX4 yerel konumu origin'e göre biassızdır; hedefin enlem/boylamı HAM origin'le
+    çevrilince b1 hedefe geçer → uçak nişan noktasına vardığında gerçek konumu marker + e − b1 olur. Ölçülmüş
+    kalkış noktasıyla (bap_geo.home_ref) origin düzeltilince ıskalama yalnız rapor hatası e'ye iner.
+    """
+    import numpy as np
+    from bap_geo.geodesy import MapProjection
+    from bap_geo.home_ref import HomeOriginCorrector
+
+    s = sn.uret(1)
+    gc = s["gercek"]
+    orijin = sn.dunya_orijini(os.path.join(HERE, s["dunya"]["kaynak_sdf"]))
+    M = np.array(gc["enu_gz"][:2], float)               # gerçek marker (gz ENU)
+    X0 = np.array([-950.0, 200.0])                      # uav1'in gerçek doğma noktası (UAV1_POSE, gz ENU)
+
+    def ll(p, z=0.0):
+        return sn.enu_latlon(p[0], p[1], z, orijin)[:2]
+
+    def varis(ref_ll, o_ll, r_ll, b1):
+        """Hedefi ref_ll ile yerel NED'e çevir → uçağın o noktaya vardığındaki GERÇEK konumu."""
+        tn, te = MapProjection(*ref_ll).project(*r_ll)
+        g_la, g_lo = MapProjection(*o_ll).reproject(tn, te)     # uçağın kendi GNSS'inin okuduğu konum
+        return np.array(sn.latlon_enu(g_la, g_lo, 0.0, orijin)[:2]) - b1
+
+    def duzeltici(o_ll):
+        hc = HomeOriginCorrector(*ll(X0), rest_s=0.0)
+        for t in (0.0, 1.0):                            # yerde duruyor: yerel konum (0, 0), hız 0
+            hc.add(t, 0.0, 0.0, 0.0, 0.0, o_ll[0], o_ll[1], True)
+        return hc
+
+    rng = np.random.default_rng(7)
+    ham, duz, model = [], [], []
+    for _ in range(200):
+        b1 = rng.normal(0.0, 1.0, 2)
+        e = rng.normal(0.0, 1.7, 2)
+        o_ll = ll(X0 + b1)                              # PX4'ün bildirdiği EKF origin'i = gerçek nokta + b1
+        r_ll = ll(M + e, gc["enu_gz"][2])               # keşif raporu = gerçek marker + e
+        iska = varis(o_ll, o_ll, r_ll, b1) - M
+        ham.append(float(np.linalg.norm(iska)))
+        model.append(float(np.linalg.norm(iska - (e - b1))))
+        hc = duzeltici(o_ll)
+        assert hc.ready, hc.note
+        duz.append(float(np.linalg.norm(varis(hc.corrected_ref(*o_ll), o_ll, r_ll, b1) - M)))
+
+    dogrula(max(model) < 0.05,
+            f"home_ref: ıskalama = rapor hatası − b1 modeli 200 örnekte tutuyor (en büyük sapma {max(model):.3f} m)")
+    dogrula(np.median(duz) < np.median(ham),
+            f"home_ref: düzeltme medyan ıskalamayı küçültüyor ({np.median(ham):.2f} → {np.median(duz):.2f} m)")
+
+    # b1 = 0 iken düzeltme bir şey değiştirmemeli (gereksiz kazanç eklemediğinin denetimi)
+    o0 = ll(X0)
+    r0 = ll(M + np.array([1.0, -0.5]), gc["enu_gz"][2])
+    s0 = np.linalg.norm(varis(o0, o0, r0, np.zeros(2)) - M)
+    s1 = np.linalg.norm(varis(duzeltici(o0).corrected_ref(*o0), o0, r0, np.zeros(2)) - M)
+    dogrula(abs(s0 - s1) < 0.02 and abs(s0 - math.hypot(1.0, 0.5)) < 0.05,
+            f"home_ref: biassız durumda ıskalama değişmiyor ve yalnız rapor hatası kadar ({s0:.2f} → {s1:.2f} m)")
+
+    # Araç kalkış noktasında değilse düzeltme UYGULANMAZ (yanlış noktayla hedefi kaydırmasın)
+    hc_uzak = HomeOriginCorrector(*ll(X0 + np.array([100.0, 0.0])), rest_s=0.0)
+    for t in (0.0, 1.0):
+        hc_uzak.add(t, 0.0, 0.0, 0.0, 0.0, o0[0], o0[1], True)
+    dogrula(not hc_uzak.ready and "kalkış noktasında değil" in hc_uzak.note,
+            f"home_ref: 100 m uzaktaki kalkış noktasıyla düzeltme reddedilir ({hc_uzak.note})")
+
+    # Hareket hâlindeyken (havada) birikim başlamaz
+    hc_hiz = HomeOriginCorrector(*ll(X0), rest_s=0.0)
+    for t in (0.0, 1.0):
+        hc_hiz.add(t, 0.0, 0.0, 15.0, 0.0, o0[0], o0[1], True)
+    dogrula(not hc_hiz.ready, "home_ref: 15 m/s hızdayken (havada) bias kestirimi başlamaz")
+
+
 def main():
     test_ongorulu_irtifa()
     test_canli_trafik()
@@ -370,6 +445,7 @@ def main():
     test_trafik_bekleme_akisi()
     test_gorev_cizelgesi_19_faz_panel()
     test_durma_gercek_olcumu()
+    test_home_ref_bias_giderme()
     print(f"\nTAMAM: {N_OK} yeni doğrulama eksiksiz geçti ✔")
 
 

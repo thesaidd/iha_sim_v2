@@ -71,7 +71,7 @@ bitir() {   # bitir <DURUM>
     fi
     cp /tmp/lora_yaklasma_sonuc.jsonl sonuc.jsonl 2>/dev/null
     cp /tmp/{aruco_geolocator,aruco_geolocator_uav1,gs_kamera,gs_kamera_uav1,lora_relay,lora_yaklasma,px4_0,px4_1,senaryo_dunya}.log . 2>/dev/null
-    printf '{"hold_merkez": "%s", "iyilestirme": %s, "aruco_ek": "%s", "gercekci": "%s"}\n' "$HOLD_MERKEZ" "$IYILESTIRME" "$ARUCO_EK" "${GERCEKCI:-0}" > ayarlar_gorev.json
+    printf '{"hold_merkez": "%s", "iyilestirme": %s, "aruco_ek": "%s", "yaklasma_ek": "%s", "gercekci": "%s"}\n' "$HOLD_MERKEZ" "$IYILESTIRME" "$ARUCO_EK" "$YAKLASMA_EK" "${GERCEKCI:-0}" > ayarlar_gorev.json
     kill $(pgrep -f "[g]z_gercek_poz.py") $(pgrep -f "[r]tf_kayit.py") 2>/dev/null
     if [[ $KAPAT == 1 ]]; then
         kill $(pgrep -f "[g]orev_durum.py") $(pgrep -f "[g]orev_paneli.py") $(pgrep -f "[c]anli_kamera.py") 2>/dev/null
@@ -101,11 +101,24 @@ read GLAT GLON GR < <($PY -c "import json,sys; g=json.load(open(sys.argv[1]))['g
 echo "görev: arama çemberi merkezi ($GLAT, $GLON), R=$GR m (tohum $TOHUM)"
 
 ARUCO_EK=""
+YAKLASMA_EK=""
 if [[ $IYILESTIRME == 1 ]]; then
     [[ ${GERCEKCI:-0} == 1 ]] || echo "UYARI: IYILESTIRME=1 gerçekçi mod için ayarlandı (boresight GERCEKCI=1 kamerasına ait)"
     read HLAT HLON < <($PY -c "import json,sys; o=json.load(open(sys.argv[1]))['dunya']['orijin']; print(o['lat'], o['lon'])" "$D/senaryo.json")
     ARUCO_EK="--boresight-deg $BORESIGHT --home-latlon $HLAT $HLON $KESIF_SIGMA"
     echo "iyileştirme: keşif geolocator ek argümanları: $ARUCO_EK"
+    # Dalış İHA'sının KENDİ kalkış noktası (UAV1_POSE gz ENU) → enlem/boylam: yaklaşma düğümü hedefin
+    # enlem/boylamını yerel NED'e çevirirken EKF origin'indeki GNSS biasını giderir (2026-12-22, Aşama 2).
+    read ULAT ULON < <(cd $SIM && $PY -c "
+import json, sys
+sys.path.insert(0, '.')
+import senaryo as sn
+o = json.load(open(sys.argv[1]))['dunya']['orijin']
+e, n = [float(v) for v in sys.argv[2].split(',')[:2]]
+la, lo, _ = sn.enu_latlon(e, n, 0.0, (o['lat'], o['lon'], o.get('alt_m', 0.0)))
+print(repr(la), repr(lo))" "$D/senaryo.json" "$UAV1_POSE")
+    YAKLASMA_EK="--home-latlon $ULAT $ULON"
+    echo "iyileştirme: dalış yaklaşma düğümü ek argümanları: $YAKLASMA_EK"
 fi
 HOLD_ARG=""
 [[ $HOLD_MERKEZ != yok ]] && HOLD_ARG="--hold-merkez $HOLD_MERKEZ"
@@ -125,7 +138,7 @@ kill $(pgrep -f "[g]orev_paneli.py") $(pgrep -f "[g]orev_durum.py") $(pgrep -f "
 # Dalış İHA'sı: --uav0-kaynak aninda ile LoRa'dan ilk TargetReport ulaştığı AN yerde beklemeden kalkar!
 (cd $SIM && env CAM=W10 ARUCO=1 YAKLASMA=1 SENARYO="$D/senaryo.json" ARUCO_EK_ARGS="$ARUCO_EK" $GORSEL_ENV \
     YAKLASMA_ARGS="--profil dalis --alcalma-siniri 4.0 --baslangic yer $US_ARGS --guvenli-irtifa 120 \
-                   --uav0-kaynak aninda --hedef-guncelle 1 --bekleme-asimi 1200 --abort-file $D/abort" \
+                   --uav0-kaynak aninda --hedef-guncelle 1 --bekleme-asimi 1200 --abort-file $D/abort $YAKLASMA_EK" \
     ./launch_all.sh) > baslatma.log 2>&1
 if ! grep -q "PX4-0: başlangıç betiği tamamlandı" baslatma.log || ! grep -q "PX4-1: başlangıç betiği tamamlandı" baslatma.log; then
     faz hata "başlatma başarısız (baslatma.log)"; bitir "BASLATMA BASARISIZ"
