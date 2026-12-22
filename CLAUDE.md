@@ -207,7 +207,28 @@ DDS kare kaybı (`kesif.sh` başta kapatır; `ozet.py` iletim < %75 koşuyu geç
 ## Tam BAP Görevi — LoRa anında kalkışlı dalış İHA + 19/19 görev çizelgesi (2026-12-15, dal `gorev-cember`)
 Tek komut `GPU=1 TOHUM=N bash test/gorev_tam_2026-12-15/gorev_tam.sh <çıktı>` (görsel: `GOR=1 GPU=1 TOHUM=N bash …`): keşif Tulpar uzak çemberi tarar → ArUco tespit + LoRa (868 MHz duty %1, 24 B `TargetReport`) → ilk LoRa paketi ulaştığı **anda** dalış İHA (`lora_yaklasma.py --uav0-kaynak aninda --hedef-guncelle 1`) `(200, -950)` pistinden kalkar, yaklaşmada gelen yüksek `n_obs` raporlarla hedefini günceller, dalış girişinde 4B canlı trafik kapısını (`canli_trafik_acik`; doluysa `H @ 60 m` bekleme) doğrular, 8,19° dalışta burun kamerasıyla ArUco'yu okur (`aruco_geolocator_uav1` → `/bap/uav1/okuma`), `3B ≤ 20 m`'de (öngörülü çökme korumalı) pull-up yapıp 120 m'den üssüne dönerken keşif 160 m katmanından kendi üssüne döner; ikisi de kalktığı yere inip disarm olur. Kuru test: `gorev_cember_dalis_test.py` (26 ✔). SITL doğrulaması (`t1..t3`, tohum 1–3): **3/3 TAMAM, 19/19 faz**, LoRa→kalkış medyan 1,90 s, gerçek yatay geçiş 0,10–0,44 m, gerçek dip 13,7–14,4 m, iki İHA 3B min 86,3 m, dalış okuması 16–23 kare. Ayrıntı: `test/gorev_tam_2026-12-15/sonuc.md`.
 
-## Nereden devam edilecek (2026-11-16 13:15)
+## Nereden devam edilecek (2026-12-22)
+**Çalışılan iş:** dalış İHA'sını (uav1) gerçekçi modda iyileştirme + makale sonuç paketi (Aşama 0–4). Başlangıç etiketi
+`pre-dalis-2026-12-21`. uav1 dalışı test manevrasıdır: hedefin 20 m üstünde durup yükselir, temas yok. uav0'a dokunulmaz.
+- **Aşama 0:** 8 kuru test sorunsuz tamamlandı (`docs/sonuclar/asama0_kuru_testler_2026-12-22.md`).
+- **9 m konum anomalisi:** büyük olasılıkla kapandı (kullanıcının durum raporu, 2026-12-21; rapor depoda yok). Depodaki
+  destek: 18 tam görev koşusunda (12-15/16) en büyük son rapor hatası 4,06 m. Kök neden kanıtlanmadı.
+- **YOLO:** depoda ağırlık ya da YOLO kodu yok, yalnız belgelerde geçiyor; hedef QR/ArUco ile temsil ediliyor.
+- **16 Aralık bulguları** (6 tohum, `test/iyilestirme_2026-12-16/rapor/rapor.md`): düzelen → kalkış Hold engel payı
+  64,7–70,8 m, tespit %76,2 → %93,8, PX4 yatay konum hatası 1,03 → 0,06 m (`home_ref`). Düzelmeyen → son rapor hatası
+  medyan 1,96 → 2,35 m, dalış yatay geçişi 1,21 → 2,56 m (hata dalış eksenine dik).
+**Sıradaki iş (sırayla):**
+1. Dalış durma mesafesini gz gerçek pozuna göre ölç; PX4–gerçek ~0,3 m farkın nedenini bul.
+2. Dalış yatay sapması: uav1'in kendi GNSS biası ve marker füzyonunun kontrolde kullanımı koddan/logdan doğrulanmadı;
+   hedef gerçekçi modda medyan ≤ 1,0 m.
+3. Setpoint − gerçek pitch/yaw takip hatası (hiç ölçülmedi); kalkış sonrası −5…−6° yaw sapması; pitch hatası 0,20 → 0,61°.
+4. İdeal + gerçekçi 10'ar tohum, `docs/sonuclar/makale/`.
+**Bu makinede:** `~/bapp` → `~/aruco-geolocalization-main/aruco-geolocalization-main`, `.venv-ros` kurulu (matplotlib
+venv'in kendisinde). Görev betikleri `~/sim/iha_sim_v2` yolunu sabit bekliyor, bu yol yok → uçuştan önce sembolik bağ
+gerekir. 12-15/16 koşularının `.ulg`'leri bu makinede yok; Aşama 2–3'ün ulg analizi yeni koşu ister.
+**Hâlâ açık:** rüzgâra duyarlı iniş simde doğrulanamıyor (gz hava hızı rüzgârı yansıtmıyor); gerçek donanım ölçümleri.
+
+### (eski başlık) Nereden devam edilecek (2026-11-16 13:15)
 **Yerden kalkış senaryosu Aşama 0–3 TAMAMLANDI** (bkz. yukarıdaki bölüm): a1 kalkış arızasının kök nedeni bulundu
 (spawn yaw ≠ 0 → model aerodinamiği), üs (200, −950) / pist 90°'ye taşındı, güvenli durdurma + MIS_TAKEOFF_ALT
 doğrulaması + görev dizini (MISSION_SET_CURRENT) düzeltmeleri yapıldı; Aşama 1 (1/3), Aşama 2 (3/3 — 2'si eski
