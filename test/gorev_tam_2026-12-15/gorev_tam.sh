@@ -41,6 +41,7 @@ set -u
 SIM=~/sim/iha_sim_v2
 D=${1:?çıktı klasörü}; mkdir -p "$D"; D=$(cd "$D" && pwd); cd "$D"
 HOLD_MERKEZ=${HOLD_MERKEZ:-0 300}; IYILESTIRME=${IYILESTIRME:-0}
+YANAL=${YANAL:-1}   # IYILESTIRME=1 iken dalışta uav1 kendi kamerasıyla yanal düzeltme (1=açık varsayılan; 0=ölçüm temeli)
 BORESIGHT=${BORESIGHT:-0.845 0.396 0.000}
 KESIF_SIGMA=${KESIF_SIGMA:---sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0}
 GOR=${GOR:-0}; GPU=${GPU:-1}; KAPAT=${KAPAT:-$([[ $GOR == 1 ]] && echo 0 || echo 1)}; PANEL=${PANEL:-1}
@@ -102,6 +103,7 @@ echo "görev: arama çemberi merkezi ($GLAT, $GLON), R=$GR m (tohum $TOHUM)"
 
 ARUCO_EK=""
 YAKLASMA_EK=""
+ARUCO_UAV1_EK=""
 if [[ $IYILESTIRME == 1 ]]; then
     [[ ${GERCEKCI:-0} == 1 ]] || echo "UYARI: IYILESTIRME=1 gerçekçi mod için ayarlandı (boresight GERCEKCI=1 kamerasına ait)"
     read HLAT HLON < <($PY -c "import json,sys; o=json.load(open(sys.argv[1]))['dunya']['orijin']; print(o['lat'], o['lon'])" "$D/senaryo.json")
@@ -117,8 +119,18 @@ o = json.load(open(sys.argv[1]))['dunya']['orijin']
 e, n = [float(v) for v in sys.argv[2].split(',')[:2]]
 la, lo, _ = sn.enu_latlon(e, n, 0.0, (o['lat'], o['lon'], o.get('alt_m', 0.0)))
 print(repr(la), repr(lo))" "$D/senaryo.json" "$UAV1_POSE")
+    # Aşama 2'nin kalanı (2026-12-23): dalışın son fazında uav1 KENDİ burun kamerası okumasıyla YANAL hat düzeltmesi
+    # (kestirim uçağın kendi pozundan türediğinden GNSS biası kapalı çevrimde söner, Aşama 2 §4) + dalış İHA'sı
+    # geolocator füzyonu PnP (kare-başı 0,46–0,68 m; ray-cast füzyonu t1_homeref'te 1,99 m ile güvenilmez ölçüldü).
+    # Yalnız IYILESTIRME=1'de açılır; ideal mod ve launch_all.sh varsayılanı değişmez.
+    # YANAL=0 → yalnız b1 düzeltmesi (yanal düzeltme kapalı), ölçüm temeli (before).
     YAKLASMA_EK="--home-latlon $ULAT $ULON"
-    echo "iyileştirme: dalış yaklaşma düğümü ek argümanları: $YAKLASMA_EK"
+    if [[ $YANAL == 1 ]]; then
+        YAKLASMA_EK="$YAKLASMA_EK --yanal-duzeltme 1"
+        ARUCO_UAV1_EK="--methods pnp"
+    fi
+    echo "iyileştirme: dalış yaklaşma düğümü ek argümanları: $YAKLASMA_EK (YANAL=$YANAL)"
+    echo "iyileştirme: dalış İHA'sı geolocator ek argümanları: ${ARUCO_UAV1_EK:-(yok)}"
 fi
 HOLD_ARG=""
 [[ $HOLD_MERKEZ != yok ]] && HOLD_ARG="--hold-merkez $HOLD_MERKEZ"
@@ -136,7 +148,7 @@ kill $(pgrep -f "[g]orev_paneli.py") $(pgrep -f "[g]orev_durum.py") $(pgrep -f "
 (cd $SIM && ./launch_all.sh stop) > kapatma0.log 2>&1
 
 # Dalış İHA'sı: --uav0-kaynak aninda ile LoRa'dan ilk TargetReport ulaştığı AN yerde beklemeden kalkar!
-(cd $SIM && env CAM=W10 ARUCO=1 YAKLASMA=1 SENARYO="$D/senaryo.json" ARUCO_EK_ARGS="$ARUCO_EK" $GORSEL_ENV \
+(cd $SIM && env CAM=W10 ARUCO=1 YAKLASMA=1 SENARYO="$D/senaryo.json" ARUCO_EK_ARGS="$ARUCO_EK" ARUCO_UAV1_EK="$ARUCO_UAV1_EK" $GORSEL_ENV \
     YAKLASMA_ARGS="--profil dalis --alcalma-siniri 4.0 --baslangic yer $US_ARGS --guvenli-irtifa 120 \
                    --uav0-kaynak aninda --hedef-guncelle 1 --bekleme-asimi 1200 --abort-file $D/abort $YAKLASMA_EK" \
     ./launch_all.sh) > baslatma.log 2>&1

@@ -42,6 +42,16 @@ hatta devralır. Yön = geliş yönü; arena engelleri (direk, bina) ve uav0'ın
 değilse en küçük sapmayla döndürülür; açık yön yoksa NO-GO (Hold'da kalır). Alçalma açısı PX4 TECS alçalma sınırına
 (--alcalma-siniri) kırpılır. Ayrıntı: "dalis profili" bölümündeki fonksiyon belgeleri.
 
+--yanal-duzeltme (2026-12-23, yalnız --profil dalis; OPSİYONEL, varsayılan KAPALI): dalışın son fazında uav1'in
+KENDİ burun kamerası okumasıyla (geolocator füzyon tahmini, /bap/uav1/okuma) dalış hattının YANAL kaydırılması.
+Kestirim uçağın kendi pozundan türediği için EKF orijinindeki GNSS biası (b1) kapalı çevrimde söner → ıskalama
+uçağın kendi algılama hatasına iner (Aşama 2 §4; dalış ıskalaması neredeyse tümüyle yanal). Yalnız yanal bileşen,
+kalite kapısından (--yanal-duzeltme-nobs, --yanal-duzeltme-s95f: ortak biası İÇERMEYEN filtre σ; içerik) geçen
+okumalarda, --yanal-duzeltme-maks ile kırpılarak, kaydırılmış hattın engel/ayrım yeniden denetimiyle ve
+--yanal-duzeltme-hiz yumuşatmasıyla uygulanır; durma kararına yaklaşınca dondurulur. 20 m durma ölçütü ve "temas
+yok" kuralı DEĞİŞMEZ (yalnız nişan alınan nokta yanal olarak gerçek marker'a kayar). Verilmezse davranış birebir
+eski; görev betiğinde yalnız IYILESTIRME=1 iken açılır, ideal mod ve launch_all varsayılanı değişmez.
+
 Kullanım:
   source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash
   python3 lora_yaklasma.py --uav 1 --sonuc test/.../yaklasma_sonuc.jsonl
@@ -502,6 +512,39 @@ def hedef_guncelle_uygun(konum, T_eski, T_yeni, yon_deg, geo, engeller, yol_kw, 
     return True, f"kayma {kayma:.2f} m", hn
 
 
+def yanal_duzeltme_degerlendir(T, yon_deg, T_cam, oku, geo, engeller, yol_kw,
+                               maks=5.0, nobs_min=5, s95f_max=3.0, hedef_id=None):
+    """Dalışın son fazında uav1'in KENDİ burun kamerası okumasından (geolocator füzyon tahmini; uav1 RAW EKF
+    NED'inde — uçağın yerel konumuyla AYNI çerçeve) YANAL hat düzeltmesi. T_cam = (x_kuzey, y_dogu).
+
+    Kestirim uçağın kendi pozundan türediği için EKF orijinindeki GNSS biası (b1) kapalı çevrimde söner: kaydırılmış
+    hatta uçmak uçağı gerçek marker'a (± kameranın kendi hatası) götürür, b1'den bağımsız (Aşama 2 §4). Yalnız YANAL
+    bileşen uygulanır — ıskalama Aşama 2'de neredeyse tümüyle dalış eksenine dikti; boyuna düzeltme doğrulanmış durma
+    geometrisini/zamanlamasını bozardı. Dönüş: (kabul, hedef_yanal_kayma_m, neden).
+
+    Kapılar: (1) içerik beklenen marker (hedef_id); (2) n_obs ≥ nobs_min; (3) s95_filter ≤ s95f_max — ortak GNSS
+    biasını İÇEREN s95 DEĞİL, yalnız N ile küçülen filtre belirsizliği (ortak bias zaten kapalı çevrimde sönüyor,
+    t1'de s95 6,3 m iken s95_filter 1,2–2,4 m ölçüldü); (4) kayma [−maks, +maks] kırpılır; (5) kaydırılmış hat arena
+    engelleri + uav0 çemberi açısından yeniden denetlenir (hedef_guncelle_uygun ile aynı desen)."""
+    if hedef_id is not None and hedef_id >= 0 and oku.get("icerik") not in (None, f"ARUCO-{hedef_id}"):
+        return False, 0.0, f"içerik ({oku.get('icerik')})"
+    n_obs = oku.get("n_obs") or 0
+    if n_obs < nobs_min:
+        return False, 0.0, f"n_obs {n_obs} < {nobs_min}"
+    s95f = oku.get("s95f")
+    if s95f is None or s95f > s95f_max:
+        return False, 0.0, f"s95_filter {s95f} > {s95f_max}"
+    _d, r = yon_birim(yon_deg)
+    dy = (T_cam[0] - T[0]) * r[0] + (T_cam[1] - T[1]) * r[1]            # yanal bileşen (sağ +)
+    hedef = max(-maks, min(maks, dy))
+    T_shift = (T[0] + hedef * r[0], T[1] + hedef * r[1])
+    pts, _hn = sabit_yol(T_shift, yon_deg, geo, bas_irtifa=yol_kw.get("guvenli_irtifa", 120.0), **yol_kw)
+    ihl, _ = yol_ihlalleri([q for q in pts if q[3] != "hizalanma çemberi"], engeller)
+    if ihl:
+        return False, 0.0, f"engel ihlali ({ihl[0][0]} ↔ {ihl[0][1]})"
+    return True, hedef, f"yanal {dy:+.2f}→{hedef:+.2f} m (n_obs={n_obs}, s95f={s95f:.2f})"
+
+
 class Uav0Izleyici:
     """uav0'ın canlı konum geçmişinden (uav1 NED) KARARLI Hold çemberi kestirimi (ayrim.hold_tahmini).
     ekle() her yeni örnekte çağrılır; kararli() → {"merkez", "irtifa", "tur", "sure"} ya da None.
@@ -758,6 +801,47 @@ def _dalis_akisi(args, c):
         _log(f"HEDEF GÜNCELLENDİ: LoRa füzyon güncellemesi ({acik_g}, n_obs={kayit_g['n_obs']}) → "
              f"yeni hedef ({T[0]:.1f}, {T[1]:.1f})")
 
+    # Dalışta uav1'in KENDİ kamera okumasıyla YANAL hat düzeltmesi (opsiyonel, 2026-12-23). Okuma uçağın kendi
+    # pozundan türediğinden GNSS biası kapalı çevrimde söner (Aşama 2 §4); yalnız yanal bileşen uygulanır (boyuna
+    # değil). Kalite kapısı + kırpma + engel/ayrım yeniden denetimi yanal_duzeltme_degerlendir'de; setpoint'te
+    # yumuşatma (slew) ve durma kararına yaklaşınca dondurma burada. Kapalıyken (varsayılan) Td = T → birebir eski.
+    yanal_aktif = getattr(args, "yanal_duzeltme", 0) == 1
+    yanal_kayma = 0.0            # uygulanan yanal kayma [m] (sağ +)
+    yanal_hedef = 0.0            # okumadan kabul edilen hedef kayma [m]
+    yanal_son_okuma = -1
+    yanal_dondu = False
+    if yanal_aktif:
+        res["yanal_duzeltme"] = {"aktif": True, "maks_m": args.yanal_duzeltme_maks, "nobs_min": args.yanal_duzeltme_nobs,
+                                 "s95f_max": args.yanal_duzeltme_s95f, "guncellemeler": []}
+
+    def yanal_guncelle(pp):
+        """HAT döngüsünde her turda: durma kararına yaklaşıldıysa dondur; değilse yeni okumayı değerlendirip hedef
+        yanal kaymayı ayarla; uygulanan kaymayı hedefe doğru yumuşat (slew). yanal_kayma'yı günceller."""
+        nonlocal yanal_kayma, yanal_hedef, yanal_son_okuma, yanal_dondu
+        if not yanal_aktif:
+            return
+        Td0 = (T[0] + yanal_kayma * _r[0], T[1] + yanal_kayma * _r[1])
+        s0, x0 = hat_koordinat(pp.x, pp.y, Td0, yon)
+        uz0 = math.sqrt(s0 * s0 + x0 * x0 + (-pp.z) ** 2)
+        if uz0 <= geo["durma_mesafesi_m"] + args.yanal_duzeltme_dondur_pay:
+            yanal_dondu = True
+        oku = getattr(node, "son_okuma_duz", None)
+        if not yanal_dondu and oku and oku.get("seq", -1) != yanal_son_okuma:
+            yanal_son_okuma = oku["seq"]
+            kabul, hedef_k, neden = yanal_duzeltme_degerlendir(
+                T, yon, (oku["tN"], oku["tE"]), oku, geo, engeller, yol_kw,
+                maks=args.yanal_duzeltme_maks, nobs_min=args.yanal_duzeltme_nobs,
+                s95f_max=args.yanal_duzeltme_s95f, hedef_id=getattr(args, "hedef_id", -1))
+            if kabul:
+                yanal_hedef = hedef_k
+                res["yanal_duzeltme"]["guncellemeler"].append(
+                    {"s_m": round(s0, 1), "3b_m": round(uz0, 1), "hedef_kayma_m": round(hedef_k, 2),
+                     "n_obs": oku.get("n_obs"), "s95f": oku.get("s95f")})
+                _log(f"YANAL DÜZELTME: okuma (n_obs={oku.get('n_obs')}, s95f={oku.get('s95f')}) → "
+                     f"hedef yanal kayma {hedef_k:+.2f} m [{neden}]")
+        adim = args.yanal_duzeltme_hiz / c.LOOP_HZ
+        yanal_kayma += max(-adim, min(adim, yanal_hedef - yanal_kayma))
+
     # A) HİZALANMA (Hold modunda; OFFBOARD yok)
     t_hiz = time.monotonic()
     if plan["giris"] == "hizalan":
@@ -854,6 +938,7 @@ def _dalis_akisi(args, c):
     dalis_bas = None; neden = None; nxt = time.monotonic(); kayma_log = 0.0
     nxt0 = nxt
     en_buyuk_x = 0.0
+    Td = T                      # kontrol hedefi (yanal düzeltme kapalıysa = T; HAT döngüsünde güncellenir)
     trafik_kapisi_gecildi = not (aninda and args.uav0_yaricap > 0)
     while True:
         rclpy.spin_once(node, timeout_sec=1.0 / c.LOOP_HZ)
@@ -863,7 +948,9 @@ def _dalis_akisi(args, c):
         pp = node.pos
         alt = -pp.z
         hedef_yenile(pp)
-        s, x = hat_koordinat(pp.x, pp.y, T, yon)
+        yanal_guncelle(pp)
+        Td = (T[0] + yanal_kayma * _r[0], T[1] + yanal_kayma * _r[1]) if yanal_aktif else T
+        s, x = hat_koordinat(pp.x, pp.y, Td, yon)
         n = c.abort_nedeni()
         u = uav0_ne() if args.uav0_yaricap > 0 else None
         if not trafik_kapisi_gecildi and s >= -geo["hat_uzunlugu_m"] - 40.0:
@@ -948,7 +1035,7 @@ def _dalis_akisi(args, c):
                  f"rota hatası {res['hat_girisi']['rota_hatasi_deg']:+.1f}°")
         if s >= s_d0:
             en_buyuk_x = max(en_buyuk_x, abs(x))
-        node.stream((T[0] + s * d[0], T[1] + s * d[1], -komut_irtifa(s, geo, on_irtifa)),
+        node.stream((Td[0] + s * d[0], Td[1] + s * d[1], -komut_irtifa(s, geo, on_irtifa)),
                     (args.hiz * d[0], args.hiz * d[1], 0.0))
         kayma = math.hypot(node.hedef[0] - T[0], node.hedef[1] - T[1])
         if kayma > 10.0 and kayma - kayma_log > 5.0:
@@ -970,6 +1057,11 @@ def _dalis_akisi(args, c):
                                  if getattr(node, "hedef", None) else None)
     res["durma"]["ref_latlon_alt"] = ([pp.ref_lat, pp.ref_lon, pp.ref_alt]
                                       if getattr(pp, "xy_global", False) and math.isfinite(pp.ref_lat) else None)
+    if yanal_aktif:
+        # Kontrol hedefi = LoRa hedefi (hedef_ned) + uygulanan yanal kayma. Gerçek ıskalama degerlendir_tam'da
+        # px4_ned ↔ gercek_poz'dan ölçülür (hedeften bağımsız); bu alanlar kaymayı açıklamak için.
+        res["durma"]["hedef_ctrl_ned"] = [round(Td[0], 3), round(Td[1], 3)]
+        res["durma"]["yanal_kayma_m"] = round(yanal_kayma, 2)
     if dalis_bas and s - dalis_bas[0] > 1.0:
         res["dalis"] = {"olculen_aci_deg": round(math.degrees(math.atan2(dalis_bas[1] - alt, s - dalis_bas[0])), 1),
                         "irtifa_kaybi_m": round(dalis_bas[1] - alt, 1), "sure_sn": round(time.monotonic() - dalis_bas[2], 1),
@@ -986,8 +1078,8 @@ def _dalis_akisi(args, c):
             res["sonuc"] = "abort"; res["neden"] = "OFFBOARD kaybı (tırmanış)"; return 2
         pp = node.pos
         dip = min(dip, -pp.z)
-        s, _x = hat_koordinat(pp.x, pp.y, T, yon)
-        node.stream((T[0] + (s + 200.0) * d[0], T[1] + (s + 200.0) * d[1], -args.guvenli_irtifa),
+        s, _x = hat_koordinat(pp.x, pp.y, Td, yon)
+        node.stream((Td[0] + (s + 200.0) * d[0], Td[1] + (s + 200.0) * d[1], -args.guvenli_irtifa),
                     (args.hiz * d[0], args.hiz * d[1], 0.0))
         if time.monotonic() - t_pu > args.tirmanma_asimi:
             _log(f"UYARI: {args.tirmanma_asimi:.0f} sn'de güvenli irtifaya ulaşılamadı (irtifa {-pp.z:.1f})")
@@ -1007,8 +1099,8 @@ def _dalis_akisi(args, c):
     while time.monotonic() - t_hold < 10.0:
         rclpy.spin_once(node, timeout_sec=1.0 / c.LOOP_HZ)
         pp = node.pos
-        s, _x = hat_koordinat(pp.x, pp.y, T, yon)
-        node.stream((T[0] + (s + 200.0) * d[0], T[1] + (s + 200.0) * d[1], -args.guvenli_irtifa),
+        s, _x = hat_koordinat(pp.x, pp.y, Td, yon)
+        node.stream((Td[0] + (s + 200.0) * d[0], Td[1] + (s + 200.0) * d[1], -args.guvenli_irtifa),
                     (args.hiz * d[0], args.hiz * d[1], 0.0))
         ack = node.ack.get(VC.VEHICLE_CMD_DO_SET_MODE)
         if (ack == VCA.VEHICLE_CMD_RESULT_ACCEPTED and node.mode and node.mode.flag_control_auto_enabled
@@ -1084,6 +1176,7 @@ def _run_flight(args):
             # DEĞİŞTİRMEZ; kare başına kayıt + özet (res["okuma"]): ilk/son okuma anında 3B mesafe, kenar px, kendi
             # kestirimi (uav1 NED'ine çevrilmiş) ile dalış hedefi farkı.
             self.okuma = {"n": 0, "ilk": None, "son": None, "kenar_max_px": 0.0}
+            self.son_okuma_duz = None    # yanal düzeltme tüketicisi için son okuma (füzyon tahmini + kalite)
             self.create_subscription(String, args.okuma_konu, self.on_okuma, 20)
             if args.girdi == "paket":
                 # bapp TargetReport (24 bayt, LoRa yükü): enlem/boylam → uav1'in KENDİ EKF origin'i (ref_lat/lon,
@@ -1212,6 +1305,14 @@ def _run_flight(args):
                 _log(f"KAMİKAZE OKUDU: {d.get('icerik')} — hedefe 3B {r3:.0f} m, irtifa {-p.z:.0f} m, "
                      f"kenar {d.get('kenar_px')} px; kendi kestirimi dalış hedefinden {kay['kestirim_hedef_farki_m']} m")
             ok["son"] = kay
+            # Yanal düzeltme tüketicisi için (dalış akışı okur; özet davranışı değiştirmez): füzyon tahmini uav1
+            # RAW EKF NED'inde + kalite. s95_filter = ortak GNSS biası HARİÇ filtre σ (kapalı çevrimde kullanılacak).
+            try:
+                self.son_okuma_duz = {"tN": float(d["x_kuzey"]), "tE": float(d["y_dogu"]),
+                                      "n_obs": d.get("n_obs"), "s95f": d.get("s95_filter"),
+                                      "icerik": d.get("icerik"), "t_sim": d.get("damga_sim"), "seq": ok["n"]}
+            except (KeyError, TypeError, ValueError):
+                pass
 
         def okuma_ozet(self):
             return dict(self.okuma)
@@ -1704,6 +1805,21 @@ def build_parser():
                     help="[yer] bilinen hedef, uav0 NED [m]; verilirse /hedef_konum_role beklenmez")
     ap.add_argument("--yalniz-kalkis-inis", action="store_true",
                     help="[yer] hedef / dalış yok: kalkış → pist doğrultusunda güvenli irtifaya tırmanış → dönüş → iniş")
+    # Dalışta uav1'in KENDİ kamera okumasıyla yanal hat düzeltmesi (2026-12-23; opsiyonel, varsayılan KAPALI =
+    # eski davranış). Ayrıntı: yanal_duzeltme_degerlendir ve modül belgesi. Görev betiğinde yalnız IYILESTIRME=1
+    # iken açılır; ideal mod ve launch_all.sh varsayılanı değişmez.
+    ap.add_argument("--yanal-duzeltme", type=int, choices=(0, 1), default=0,
+                    help="[dalis] dalışta uav1 kamera okumasıyla yanal hat düzeltmesi (0 = eski davranış)")
+    ap.add_argument("--yanal-duzeltme-maks", type=float, default=5.0,
+                    help="[dalis] yanal kaymanın üst sınırı [m]")
+    ap.add_argument("--yanal-duzeltme-nobs", type=int, default=5,
+                    help="[dalis] okuma kabulü için asgari füzyon gözlem sayısı n_obs")
+    ap.add_argument("--yanal-duzeltme-s95f", type=float, default=3.0,
+                    help="[dalis] okuma kabulü için azami filtre σ95 (s95_filter; ortak GNSS biası HARİÇ) [m]")
+    ap.add_argument("--yanal-duzeltme-hiz", type=float, default=2.0,
+                    help="[dalis] yanal kaymanın setpoint'te en büyük değişim hızı (yumuşatma) [m/s]")
+    ap.add_argument("--yanal-duzeltme-dondur-pay", type=float, default=5.0,
+                    help="[dalis] hedefe 3B (durma-mesafesi + pay) m kalınca yeni okuma kabul edilmez (dondurma) [m]")
     ap.add_argument("--sonuc", default=None, help="sonuç JSONL yolu")
     return ap
 

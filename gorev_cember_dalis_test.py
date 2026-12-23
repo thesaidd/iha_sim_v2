@@ -436,6 +436,121 @@ def test_home_ref_bias_giderme():
     dogrula(not hc_hiz.ready, "home_ref: 15 m/s hızdayken (havada) bias kestirimi başlamaz")
 
 
+def test_yanal_duzeltme_geometri():
+    """Saf fonksiyon yanal_duzeltme_degerlendir: yalnız yanal bileşen, kalite kapısı (n_obs/s95_filter/içerik),
+    üst sınır kırpma ve kaydırılmış hattın engel yeniden denetimi (dalışın son fazı, uav1 kendi kamerası)."""
+    geo = ly.dalis_geometrisi(alcalma_siniri=4.0, suzulme_siniri=2.4)
+    dN, dE = 200.0, -950.0
+    T0 = (180.0, 560.0)
+    eng = ly.dalis_engelleri(dN, dE, T0, uav0_yaricap=0.0, direk_pay=45.0)
+    kw = dict(yaricap=80.0, guvenli_irtifa=120.0, tirmanma_hizi=3.0, tirmanma_tol=5.0)
+    d, r = ly.yon_birim(68.0)
+    iyi = {"n_obs": 12, "s95f": 1.8, "icerik": "ARUCO-0"}
+    # Kamera: gerçek marker hattın 2,2 m SAĞINDA ve 5 m İLERİDE → yalnız yanal (2,2 m) uygulanmalı, boyuna yok sayılmalı
+    T_cam = (T0[0] + 2.2 * r[0] + 5.0 * d[0], T0[1] + 2.2 * r[1] + 5.0 * d[1])
+    kabul, hedef, ac = ly.yanal_duzeltme_degerlendir(T0, 68.0, T_cam, iyi, geo, eng, kw, hedef_id=0)
+    dogrula(kabul and abs(hedef - 2.2) < 1e-6, f"yalnız yanal bileşen uygulanıyor (boyuna 5 m yok sayıldı → {hedef:.2f} m)")
+    # Üst sınır: 20 m yanal kayma maks 5 m'ye kırpılır
+    T_uzak = (T0[0] + 20.0 * r[0], T0[1] + 20.0 * r[1])
+    kabul2, hedef2, _ = ly.yanal_duzeltme_degerlendir(T0, 68.0, T_uzak, iyi, geo, eng, kw, maks=5.0, hedef_id=0)
+    dogrula(kabul2 and abs(hedef2 - 5.0) < 1e-6, f"kayma üst sınıra kırpıldı (20 → {hedef2:.1f} m)")
+    # Kalite kapısı: düşük n_obs / yüksek s95_filter / yanlış içerik → ret
+    dogrula(not ly.yanal_duzeltme_degerlendir(T0, 68.0, T_cam, {"n_obs": 3, "s95f": 1.8, "icerik": "ARUCO-0"},
+            geo, eng, kw, nobs_min=5, hedef_id=0)[0], "düşük n_obs okuması reddedildi")
+    dogrula(not ly.yanal_duzeltme_degerlendir(T0, 68.0, T_cam, {"n_obs": 12, "s95f": 4.5, "icerik": "ARUCO-0"},
+            geo, eng, kw, s95f_max=3.0, hedef_id=0)[0], "yüksek s95_filter okuması reddedildi")
+    dogrula(not ly.yanal_duzeltme_degerlendir(T0, 68.0, T_cam, {"n_obs": 12, "s95f": 1.8, "icerik": "ARUCO-7"},
+            geo, eng, kw, hedef_id=0)[0], "beklenmeyen marker içeriği reddedildi")
+    # Güvenlik: kaydırılmış hattın durma noktasına sentetik engel → ret (engelsiz hâlde kabul)
+    Ts = (T0[0] + 4.0 * r[0], T0[1] + 4.0 * r[1])
+    Snt = (Ts[0] - geo["x_durma_m"] * d[0], Ts[1] - geo["x_durma_m"] * d[1])
+    eng_blok = list(eng) + [{"ad": "sentetik", "n": Snt[0], "e": Snt[1], "yuk": 60.0, "r": 10.0, "pay_y": 15.0, "pay_d": 10.0}]
+    T_cam4 = (T0[0] + 4.0 * r[0], T0[1] + 4.0 * r[1])
+    dogrula(ly.yanal_duzeltme_degerlendir(T0, 68.0, T_cam4, iyi, geo, eng, kw, hedef_id=0)[0], "engelsiz 4 m kayma kabul")
+    dogrula(not ly.yanal_duzeltme_degerlendir(T0, 68.0, T_cam4, iyi, geo, eng_blok, kw, hedef_id=0)[0],
+            "kaydırılmış hat engele girerse yeniden denetimde reddedilir")
+
+
+def _yanal_akis_kosu(yanal, T_lora, dN, dE, T_cam=None):
+    """test_aninda ölçeğinde sahte dalış akışı; --yanal-duzeltme ve (T_cam verilirse) dalışta kamera okuması
+    enjeksiyonu. uav0 çemberden uzaklaşır (trafik kapısı açılır). Dönüş: (kod, res)."""
+    args = ly.build_parser().parse_args([
+        "--profil", "dalis", "--alcalma-siniri", "4.0", "--baslangic", "yer",
+        "--uav0-kaynak", "aninda", "--hedef-guncelle", "0", "--yanal-duzeltme", str(yanal),
+        "--kaynak-fark-n", str(dN), "--kaynak-fark-e", str(dE), "--pist-yonu", "90.0",
+    ])
+    zaman = ygt._Zaman()
+    desen = yg.inis_deseni(args.pist_yonu, args.td_uzaklik, args.inis_yaklasma, args.inis_giris_irtifa, args.loiter_yaricap)
+    arac = ygt._YerArac(zaman, 90.0, args.kalkis_irtifa, desen)
+    arac.hedef = T_lora
+    arac.son_rapor = {"marker_id": 0, "n_obs": 19, "sayac": 1, "uav1_n": T_lora[0], "uav1_e": T_lora[1]}
+    u0_t0 = zaman.t
+    mn, me = T_lora[0] + dN, T_lora[1] + dE
+
+    def guncel_pos0(t):
+        dt = t - u0_t0
+        alt0 = 100.0 if dt < 35.0 else min(160.0, 100.0 + 2.5 * (dt - 35.0))
+        return types.SimpleNamespace(x=mn - 12.0 * dt, y=me - 2.0 * dt, z=-alt0, vx=-12.0, vy=-2.0, vz=0.0, xy_global=False)
+    arac.pos0 = guncel_pos0(zaman.t)
+    say = [0]
+
+    def spin_once(node, timeout_sec=0.05):
+        dt = max(0.02, min(timeout_sec, 0.1)); zaman.t += dt
+        node.pos0 = guncel_pos0(zaman.t)
+        if T_cam is not None and node.offboard() and math.hypot(node.n - T_lora[0], node.e - T_lora[1]) < 55.0:
+            say[0] += 1
+            node.son_okuma_duz = {"tN": T_cam[0], "tE": T_cam[1], "n_obs": min(19, 3 + say[0]),
+                                  "s95f": 1.5, "icerik": "ARUCO-0", "t_sim": zaman.t, "seq": say[0]}
+        node.adim(dt)
+    adlar = {3: "AUTO_MISSION", 4: "AUTO_LOITER", 14: "OFFBOARD", 17: "AUTO_TAKEOFF"}
+    nav = type("Nav", (), {"nav": property(lambda self: arac.nav()), "fresh": lambda self, a=2.0: True,
+                           "name": lambda self: adlar[arac.nav()]})()
+    res = {}
+    c = types.SimpleNamespace(
+        node=arac, nav=nav, res=res, rclpy=types.SimpleNamespace(spin_once=spin_once), LOOP_HZ=20, tespit_t=zaman.t,
+        rtf_ort=lambda: 0.98, abort_nedeni=lambda: None, abort_nedeni_kritik=lambda: None, AUTO_LOITER=4,
+        VehicleCommand=ygt._VC, VehicleCommandAck=ygt._VCA,
+        make_vehicle_command=lambda uav, ts, cmd, *prm: (cmd, tuple(float(v) for v in prm)),
+        ne_to_latlon=lambda n, e, rl, ro: (n, e),
+        control_mode_name=lambda m: "OFFBOARD" if m.flag_control_offboard_enabled else "AUTO", arac=arac)
+    eski = (ly.time, ly._log, yg.time, yg.kalkis_komutu, yg.gorev_yukle)
+    ly.time = yg.time = zaman
+    ly._log = lambda m: None
+    yg.kalkis_komutu = lambda a, irtifa, param_bekleme=0.0, log=None: a.kalkis_komutu(irtifa)
+    yg.gorev_yukle = lambda a, og, asim=10.0: (True, "sahte ACK")
+    try:
+        kod = ly._dalis_akisi(args, c)
+    finally:
+        ly.time, ly._log, yg.time, yg.kalkis_komutu, yg.gorev_yukle = eski
+    return kod, res
+
+
+def test_yanal_duzeltme_akisi():
+    """Uçtan uca (sahte araç): KAPALI iken res birebir eski; AÇIK iken dalışta enjekte edilen kamera okuması hattı
+    yanal kaydırıp duruşu kamera hedefine (gerçek marker) yaklaştırır — 3B ≤ 20 m durma ve güvenli dip korunur."""
+    s = sn.uret(1)
+    mn, me = s["gercek"]["ned"]
+    dN, dE = 200.0, -950.0
+    T_lora = (mn - dN, me - dE)
+    kod0, r0 = _yanal_akis_kosu(0, T_lora, dN, dE)
+    dogrula("yanal_duzeltme" not in r0 and kod0 == 0 and r0.get("sonuc") == "indi",
+            "yanal düzeltme KAPALI: res'te anahtar yok, akış birebir eski (indi)")
+    yon = r0["plan"]["yon_deg"]
+    d, r = ly.yon_birim(yon)
+    T_cam = (T_lora[0] + 3.0 * r[0], T_lora[1] + 3.0 * r[1])     # kamera gerçek marker'ı hattın 3 m sağında görüyor
+    kod1, r1 = _yanal_akis_kosu(1, T_lora, dN, dE, T_cam)
+    dogrula(kod1 == 0 and r1["durma_nedeni"] == "durma-mesafesi (3b)" and r1["durma"]["3b_m"] <= 20.0,
+            f"yanal düzeltme AÇIK: 3B ≤ 20 m durma ölçütü korunur ({r1['durma']['3b_m']} m)")
+    yd = r1.get("yanal_duzeltme", {})
+    dogrula(yd.get("aktif") and len(yd.get("guncellemeler", [])) >= 1 and 0.2 < r1["durma"]["yanal_kayma_m"] <= 5.0 + 1e-6,
+            f"okuma kabul edildi, yanal kayma uygulandı ve ≤ maks ({r1['durma'].get('yanal_kayma_m')} m)")
+    lat = lambda P, Tt: abs((P[0] - Tt[0]) * r[0] + (P[1] - Tt[1]) * r[1])
+    P0, P1 = r0["durma"]["px4_ned"], r1["durma"]["px4_ned"]
+    dogrula(lat(P1, T_cam) < lat(P0, T_cam) - 0.5,
+            f"duruş noktası kamera hedefine (gerçek marker) yaklaştı (yanal {lat(P0, T_cam):.2f} → {lat(P1, T_cam):.2f} m)")
+    dogrula(r1["dip_irtifa_m"] >= 8.0, f"pull-up dip güvenli, temas yok korunur ({r1['dip_irtifa_m']} m)")
+
+
 def main():
     test_ongorulu_irtifa()
     test_canli_trafik()
@@ -446,6 +561,8 @@ def main():
     test_gorev_cizelgesi_19_faz_panel()
     test_durma_gercek_olcumu()
     test_home_ref_bias_giderme()
+    test_yanal_duzeltme_geometri()
+    test_yanal_duzeltme_akisi()
     print(f"\nTAMAM: {N_OK} yeni doğrulama eksiksiz geçti ✔")
 
 

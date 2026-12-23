@@ -52,6 +52,8 @@
 #                              Ek argümanlar: ARUCO_ARGS (geolocator), LORA_ARGS (röle), YAKLASMA_ARGS.
 #                              ARUCO_EK_ARGS: YALNIZ keşif (uav0) geolocator'ına SONA eklenir (varsayılanları ezmeden;
 #                              ör. --boresight-deg, --home-latlon, bias σ'ları — argparse'ta son değer geçerli).
+#                              ARUCO_UAV1_EK: aynısının dalış İHA'sı (uav1) geolocator'ına karşılığı (ör. --methods pnp;
+#                              varsayılan boş → uav1 geolocator davranışı değişmez).
 #   GERCEKCI=1 (ARUCO=1 ile) → simin iyimser yanlarını kapatan hata kaynakları (2026-11-24; varsayılan KAPALI, değerler
 #                              VARSAYIM — gerçek donanımda ölçülüp güncellenecek; test/aruco_tulpar_2026-11-24/sonuc.md):
 #                              GERCEKCI_KAMERA=1  gs_kamera --gercekci (6 mm fıçı distorsiyonu, boresight 0,5/0,5/0,3°,
@@ -519,6 +521,7 @@ if [[ $ARUCO == 1 ]]; then
                 --image /uav1/camera/image_gs --camera-info /uav1/camera/camera_info_gs --fmu /px4_1/fmu \
                 --mount-deg 75 0 0 --t-body-cam 0.5 0 0 --report-topic /bap/uav1/hedef_rapor --json-topic /bap/uav1/okuma \
                 ${ARUCO_UAV1_ARGS:---corner-sensor color --camera-json $ARUCO_KAMERA_JSON $SIM_BIAS_ARGS} \
+                ${ARUCO_UAV1_EK:-} \
                 --node-name aruco_geolocator_uav1 2>&1 | limit_log /tmp/aruco_geolocator_uav1.log"
             echo "      + uav1 kamera (ileri 15° aşağı) → gs_kamera → aruco_geolocator (uav1); log /tmp/aruco_geolocator_uav1.log"
             start_bg "$ROS_SETUP && cd $SIM_DIR && BAPP=$BAPP $PY_BAPP -u lora_yaklasma.py --uav 1 --girdi paket \
