@@ -6,6 +6,41 @@
 
 ---
 
+## 2026-12-24 — Makale taslağının 10 tohumlu sonuç paketine göre yeniden yazımı (uçuş yok, kod değişmedi)
+
+Bu oturumda simülasyon çalıştırılmadı; yalnız `docs/makale_taslak.md` güncellendi. Önceki taslak (2026-12-21)
+16 Aralık'ın 6 tohumlu üç koşullu kümesine dayanıyordu; Aşama 4'ün 10'ar tohumlu paketi (`docs/sonuclar/makale/`,
+commit 99edea5) ile Aşama 1–3'ün bulguları taslağa işlenmemişti.
+
+**Doğrulama:** `karsilastirma.md`'deki K1 ve K3 değerleri ham `kosular.csv`'den bağımsız olarak yeniden
+hesaplandı (medyan + [min–maks], tespit/σ95 toplamları); hepsi tuttu. Taslaktaki her sayı artık bu pakettendir.
+
+**Taslakta değişenler:**
+- Özet ve §4 tabloları n = 6 → **ideal n = 9 / gerçekçi n = 10**; son rapor hatası 0,48/1,96/2,35 m üçlüsü yerine
+  **ideal 0,75 m [0,55–2,56] / gerçekçi 1,83 m [0,51–5,36]**. "Üç koşul" kurgusu iki koşula indi (eski gerçekçi kol
+  artık tarihsel karşılaştırma olarak §4.3/§4.5/§4.7'de geçiyor).
+- σ95 kapsaması: eski taslaktaki "%99,9" yerine ölçülen **%88,8 / %79,7**; düşüşün tamamının iki az-gözlemli
+  koşudan (t4: 6 gözlem, t7: 12 gözlem, ikisi de %0) geldiği, kalan sekiz koşunun %99,7–100 olduğu eklendi.
+- **Dalış geçişi artık "düzelmeyen" değil çözülen bir sonuç:** yeni §4.5 kök nedeni (ıskalama = e − b1),
+  `--home-latlon` kolunun ~%10–15'lik sınırını ve eşli OFF/AÇIK ölçümü (1,46 → 0,40 m, ≤ 1,0 m karşılandı;
+  10 tohumda 0,14 m) güvenlik denetimleriyle birlikte veriyor.
+- Yeni bölümler: §3.4 ölçüm tuzağı (gürültü tohumlanmıyor), §3.5 kuru test taban çizgisi, §4.4 durma ölçütünün
+  PX4–gerçek farkının iki terimi (Aşama 1), §4.6 tutum takip/kestirim hatası + yaw teşhisi (Aşama 3),
+  §4.8 tamamlanamayan üç koşu (ideal t6 RTF iptali, gerçekçi t1/t5 iniş).
+- Sınırlılıklar 10 → 13 madde (`acik.md` ile hizalandı: iniş kararsızlığı, artık yaw sapması, FW yaw takibinin
+  yapısal sıfırlığı eklendi). Ek A–C gerçek dosya yollarına ve `5631954` commit'ine güncellendi.
+- Kalan `[TODO]`: giriş bağlamı + literatür, kaynakça, mimari blok diyagramı (6 işaret).
+
+**`docs/makale_iskeleti.md` de hizalandı (aynı oturum):** 6 tohumlu sayılar ve "dalış geçişi iyileşmedi"
+yargısı kaldırıldı; iskelet artık metni tekrar etmiyor, **kalan işi ve karar noktalarını** izliyor (bölüm başına
+durum tablosu, alt bölüm → kaynak eşlemesi, güncel yapılacaklar + tamamlananlar). Tutarlılık denetimi: iskeletteki
+her sayı taslakta birebir geçiyor, atıf yapılan 3.1–3.5 / 4.1–4.8 alt bölümlerinin hepsi taslakta mevcut.
+
+Yedekler: scratchpad `makale_taslak_2026-12-21_yedek.md` ve `makale_iskeleti_2026-12-21_yedek.md` (eski hâlleri
+`git show 5631954:docs/makale_{taslak,iskeleti}.md` ile de alınabilir). Commit edilmedi.
+
+---
+
 ## 2026-12-23 — Dalış İHA'sı (uav1) iyileştirme: Aşama 2b–4 (yanal düzeltme + tutum teşhisi + makale paketi)
 
 Önceki oturumun "sıradaki iş" listesindeki üç iş de tamamlandı; her biri ayrı commit. uav1 dalışı test
