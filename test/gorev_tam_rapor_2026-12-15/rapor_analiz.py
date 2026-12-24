@@ -91,7 +91,7 @@ def kosu_oku(K):
         bek = [r for r in rows if r["beklenen"] == "True"]
         tes = [r for r in bek if int(r["n_det"] or 0) > 0]
         sahte = [r for r in rows if r["beklenen"] != "True" and int(r["n_det"] or 0) > 0]
-        rc = [_f(r["rc_hata"]) for r in rows if int(r["n_det"] or 0) > 0 and _f(r["rc_hata"]) is not None]
+        rc = [_f(r.get("rc_hata")) for r in rows if int(r["n_det"] or 0) > 0 and _f(r.get("rc_hata")) is not None]
         detr = [r for r in rows if int(r["n_det"] or 0) > 0]
         kaynak = {a: [abs(v) for v in (_f(r.get(a)) for r in detr) if v is not None]
                   for a in ("rc_gercekpoz_hata", "px4_poz_hata_yatay", "px4_poz_hata_d", "px4_roll_hata",
