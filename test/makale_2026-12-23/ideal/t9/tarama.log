@@ -1,0 +1,61 @@
+01:40:10  GÖREV: merkez (47.4012085, 8.5413805), R 100 m → NED (360.0, -360.0) [enlem/boylam → NED (uçağın EKF referansı); ref 47.3979708, 8.5461635]
+01:40:10  ŞERİT (kamera w_nadir_10_sim.json, 100 m, roll ±2°, pitch ±2°, kenar 15 px): tespit şeridi W 71.0 m [-35.5, +35.5], marker ≥ 34 px; görüntü şeridi 75.6 m → hat aralığı ≤ 71.0 m
+01:40:11  zincir: qr_online yayıncı 1, kamera köprüsü 1, lora_relay dinleyici 1, /hedef_konum_role dinleyici (uav1) 0
+01:40:11  UYARI: röle / uav1 yaklaşma düğümü dinlemiyor — tespit olsa da zincir devam ETMEYECEK
+01:40:18  ayrım denetimi: uav1 duruyor, irtifa -0 m; eşik 3B 40 m
+01:40:19    yön adayları (yön: kapsama, toplam m + taşıma, hata): 0°: %100.0, 2736; 15°: %100.0, 2763; 30°: %100.0, 2684; 45°: %100.0, 2607; 60°: %100.0, 2527; 75°: %100.0, 2453; 90°: %100.0, 2401; 105°: %100.0, 2387; 120°: %100.0, 3000; 135°: %100.0, 2974; 150°: %100.0, 2937; 165°: %100.0, 2888
+01:40:19  PLAN (daire R 100 m): 3 hat (aralık ≤ 71.0 m, W 71.0 m), yön 105°, toplam 1938 m ≈ 129 sn; geometrik kapsama %100.0, C 1.14; dönüşler: 0 stadyum + 2 ampul, R 85 m; direk: hat ≥ 250.7 m, dönüş ≥ 117.6 m
+01:40:19    sıra (yanal c, m): +0↓ → -64↑ → +64↓
+01:40:19    giriş: hizalama Hold merkezi (357, -40), hat başı (319, -205)
+01:40:19    transit: (41, 231) → H 449 m ≈ 30 sn, 1 ara nokta (41, 231) → (345, 61) → (357, -40); direğe ≥ 82 m (denetim ≥ 65 = 40 + iz payı), Hold girişi süpürmesi ≥ 62 m (denetim ≥ 60); binalar dikeyde ayrık (en yüksek 24 m + 15 < 100 m)
+01:40:19    doğrulama: uygun
+01:40:19  bekleme: (41, 231)'den rota kapısı tutmadı (rota farkı +62°, sınır ±45°) — Hold çemberinde uygun an bekleniyor (en fazla 60 sn)
+01:40:48  DO_REPOSITION → ara nokta (268, 225), 100 m: kabul (1. deneme); uçaktan yol–direk mesafesi 110 m (denetlendi ≥ 40 + iz payı 25), dönüş + giriş süpürmesi 73 m (≥ 60), koridor serbest; rota farkı -34°; ayrım: bacak: öteki araç duruyor, en kötü durum yatay boşluk 1152 m, dikey boşluk 90 m → 3B 1155 m ≥ 40 m
+01:41:03  DO_REPOSITION → H (357, -40), 100 m: kabul (1. deneme); uçaktan yol–direk mesafesi 121 m (denetlendi ≥ 40 + iz payı 25), dönüş + giriş süpürmesi 100 m (≥ 60), koridor serbest; rota farkı +32°; ayrım: bacak: öteki araç duruyor, en kötü durum yatay boşluk 899 m, dikey boşluk 88 m → 3B 903 m ≥ 40 m
+01:41:03  HAT 1/3: c=+0.0 m, yön geri (kalan 2)
+01:41:03  hizalama: H'ye   330 m  s=  -452  x= -54.8 m  rota hatası= +56.5°  irtifa= 98.2 m  mod=AUTO
+01:41:08  hizalama: H'ye   261 m  s=  -391  x= -20.5 m  rota hatası= +23.1°  irtifa= 99.5 m  mod=AUTO
+01:41:13  hizalama: H'ye   190 m  s=  -327  x=  +8.8 m  rota hatası= +22.2°  irtifa= 99.6 m  mod=AUTO
+01:41:18  hizalama: H'ye   120 m  s=  -259  x= +29.9 m  rota hatası=  +2.8°  irtifa= 99.9 m  mod=AUTO
+01:41:24  hizalama: H'ye    81 m  s=  -191  x=  +9.7 m  rota hatası= -22.5°  irtifa=100.1 m  mod=AUTO
+01:41:25  DO_SET_MODE → OFFBOARD (deneme 1): s=-176 m, x=+4.5 m, rota hatası=-14.9°
+01:41:25  OFFBOARD ✔ (21 sn hizalama): s=-176 m, x=+4.5 m, irtifa=100.7 m
+01:41:25  hat   hat      0/320 m  x= +4.41 m  irtifa=100.73 m  yer_hızı=15.02  direk=142 m
+01:41:27  hat   hat      0/320 m  x= +0.94 m  irtifa=100.74 m  yer_hızı=15.00  direk=154 m  ayrım_min=898 m
+01:41:29  hat   hat      0/320 m  x= +0.79 m  irtifa= 99.94 m  yer_hızı=15.57  direk=172 m  ayrım_min=872 m
+01:41:31  hat   hat      0/320 m  x= +0.28 m  irtifa=100.33 m  yer_hızı=15.08  direk=193 m  ayrım_min=846 m
+01:41:33  hat   hat      0/320 m  x= -0.20 m  irtifa=100.46 m  yer_hızı=14.68  direk=215 m  ayrım_min=821 m
+01:41:35  hat   hat      0/320 m  x= +0.07 m  irtifa= 99.79 m  yer_hızı=15.41  direk=238 m  ayrım_min=796 m
+01:41:37  hat   hat      0/320 m  x= +0.22 m  irtifa=100.11 m  yer_hızı=14.98  direk=263 m  ayrım_min=770 m
+01:41:39  hat   hat     17/320 m  x= +0.09 m  irtifa=100.05 m  yer_hızı=15.09  direk=288 m  ayrım_min=745 m
+01:41:41  hat   hat     44/320 m  x= +0.20 m  irtifa=100.17 m  yer_hızı=14.87  direk=313 m  ayrım_min=721 m
+01:41:43  TESPİT: {'x_kuzey': 314.3873309877, 'y_dogu': -313.4993176687467, 'icerik': 'ARUCO-0', 'damga_sim': 165.9, 'kare_no': 988} — faz hat; üsse yönlü çıkış planlanıyor
+01:41:43  ÜSSE YÖNLÜ ÇIKIŞ: hat 96 m daha, sol dönüş 133° (R 85) → düz 253 m → Hold (16, -340), merkez (-22, -411); marker kestirimine 250 m'ye plan yolu 552 m; direk ≥ 121 m; kamikaze üs→hedef hattına ≥ 209 m
+01:41:43  [faz] kesif_cikis: tespit sonrası üsse yönlü çıkış: Hold (16, -340) → merkez (-22, -411)
+01:41:43  cikis hat     71/163 m  x= +0.28 m  irtifa=100.03 m  yer_hızı=15.09  direk=338 m  ayrım_min=697 m
+01:41:45  cikis hat    100/163 m  x= +0.20 m  irtifa= 99.56 m  yer_hızı=15.44  direk=365 m  ayrım_min=672 m
+01:41:47  cikis hat    127/163 m  x= +0.13 m  irtifa=100.14 m  yer_hızı=14.92  direk=391 m  ayrım_min=648 m
+01:41:49  cikis hat    155/163 m  x= +0.16 m  irtifa=100.02 m  yer_hızı=15.10  direk=417 m  ayrım_min=624 m
+01:41:51  cikis yay     19/198 m  x= +2.72 m  irtifa= 99.93 m  yer_hızı=15.08  direk=439 m  ayrım_min=598 m
+01:41:53  cikis yay     42/198 m  x=+11.53 m  irtifa=100.00 m  yer_hızı=14.74  direk=459 m  ayrım_min=552 m
+01:41:55  cikis yay     67/198 m  x=+14.97 m  irtifa= 98.98 m  yer_hızı=15.78  direk=470 m  ayrım_min=480 m
+01:41:58  cikis yay     91/198 m  x=+14.03 m  irtifa= 99.93 m  yer_hızı=15.12  direk=470 m  ayrım_min=416 m
+01:42:00  cikis yay    114/198 m  x=+14.51 m  irtifa=100.09 m  yer_hızı=15.16  direk=466 m  ayrım_min=362 m
+01:42:02  cikis yay    138/198 m  x=+14.82 m  irtifa= 99.70 m  yer_hızı=15.61  direk=455 m  ayrım_min=314 m
+01:42:04  cikis yay    162/198 m  x=+14.70 m  irtifa=100.15 m  yer_hızı=15.24  direk=439 m  ayrım_min=280 m
+01:42:06  cikis yay    186/198 m  x=+14.57 m  irtifa= 99.77 m  yer_hızı=15.39  direk=418 m  ayrım_min=257 m
+01:42:08  cikis hat     14/253 m  x=+13.09 m  irtifa=100.07 m  yer_hızı=15.12  direk=392 m  ayrım_min=245 m
+01:42:10  cikis hat     42/253 m  x= +4.11 m  irtifa=100.10 m  yer_hızı=15.05  direk=364 m  ayrım_min=243 m
+01:42:12  cikis hat     69/253 m  x= -0.27 m  irtifa=100.52 m  yer_hızı=15.09  direk=338 m  ayrım_min=241 m
+01:42:14  cikis hat     96/253 m  x= +1.08 m  irtifa=100.64 m  yer_hızı=14.81  direk=315 m  ayrım_min=239 m
+01:42:16  cikis hat    124/253 m  x= +0.70 m  irtifa=100.18 m  yer_hızı=15.31  direk=292 m  ayrım_min=239 m
+01:42:18  cikis hat    152/253 m  x= -0.47 m  irtifa=100.13 m  yer_hızı=15.38  direk=269 m  ayrım_min=239 m
+01:42:20  cikis hat    180/253 m  x= -0.28 m  irtifa=100.63 m  yer_hızı=14.85  direk=248 m  ayrım_min=239 m
+01:42:21  ÇEMBER DIŞI: marker kestirimine 250 m (≥ 250), çember merkezine 290 m — faz kesif_cember_disi
+01:42:21  [faz] kesif_cember_disi: keşif çemberden ayrıldı: marker kestirimine 250 m
+01:42:22  cikis hat    207/253 m  x= +0.06 m  irtifa=100.35 m  yer_hızı=15.07  direk=229 m  ayrım_min=239 m
+01:42:24  cikis hat    234/253 m  x= -0.07 m  irtifa=100.06 m  yer_hızı=15.43  direk=212 m  ayrım_min=239 m
+01:42:26  Hold: ✔ (nav_state AUTO_LOITER; akış mod değişene kadar sürdü)
+01:42:26  DO_REPOSITION → çıkış Hold merkezi (-22, -411), 100 m: kabul
+01:42:26  ÖZET: tespit — 1/3 hat, tarama 59 sn; neden: tespit; tespit {'x_kuzey': 314.3873309877, 'y_dogu': -313.4993176687467, 'icerik': 'ARUCO-0', 'damga_sim': 165.9, 'kare_no': 988, 'hat': 1, 'faz': 'hat', 'ucus_sirasi': 1, 'tarama_sn': 17.8, 'ucak': [336.4, -270.7, 100.1]}
+01:42:26  AYRIM ÖZETİ: uav1 ile gerçekleşen en küçük 3B ayrım {'3b_m': 239.4, 'yatay_m': 230.9, 'dikey_m': 63.2, 'saat': '01:42:14'}

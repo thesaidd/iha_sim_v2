@@ -1,0 +1,33 @@
+[INFO] [1798062649.704551446] [gorev_durum]: [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+[INFO] [1798062649.705069522] [gorev_durum]: [kesif_kalkis] keşif İHA el fırlatma → 100 m
+[INFO] [1798062710.181786806] [gorev_durum]: [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+[INFO] [1798062818.012401456] [gorev_durum]: [tespit] keşif kamerası ARUCO-0 buldu: kenar 33.5 px, ilk kestirim N 398.0 E -438.0 m
+[INFO] [1798062818.181985222] [gorev_durum]: [kesif_cikis] tespit sonrası üsse yönlü çıkış: Hold (73, -451) → merkez (26, -515)
+[INFO] [1798062818.434194765] [gorev_durum]: [rapor_gonderildi] LoRa raporu kamikazeye ulaştı: id 0, (47.4015498, 8.5403439), σ 1.09/1.09 m, n=3
+[INFO] [1798062819.181749461] [gorev_durum]: [kamikaze_kalkis] KALKIŞ KOMUTU: tespitten 0.5 sn sonra; hat yönü 63° (pist 90°, sapma +0°)
+[INFO] [1798062830.681877669] [gorev_durum]: [yaklasma] KALKIŞ İRTİFASI geçildi: 24.3 m, üsten yatay 62 m, komuttan 10.4 sn, yer hızı 25.3 m/s, rota 89°
+[INFO] [1798062853.681965547] [gorev_durum]: [kesif_cember_disi] keşif çemberden ayrıldı: marker kestirimine 250 m
+[INFO] [1798062888.681980849] [gorev_durum]: [dalis] HAT GİRİŞİ (A): yanal -0.2 m, irtifa 37.9 m (giriş 38.3), rota hatası -2.2°
+[INFO] [1798062894.182084479] [gorev_durum]: [kesif_donus] seyir halinde tırmanış 160 m → (-316, -124) (448 m, engel açıklığı 149 m) → iniş deseni, iniş yönü 35°
+[INFO] [1798062898.682194332] [gorev_durum]: [tirmanis] DURDU: 3B 172.5 m, yatay 169.2 m, irtifa 33.7 m (neden abort: RTF(5s) 0.439 < 0.5); dalış {'olculen_aci_deg': 5.3, 'irtifa_kaybi_m': 0.5, 'sure_sn': 2.8, 'en_buyuk_yanal_m': 0.3}; tırmanış → 120 m
+[INFO] [1798063059.182386899] [gorev_durum]: [kesif_inis] son yaklaşma: 26 m, Td'ye 309 m
+[INFO] [1798063106.681790849] [gorev_durum]: [kesif_disarm] keşif İHA indi ve disarm: kalkış noktasına 6.3 m
+[INFO] [1798063108.182031646] [gorev_durum]: [hata] dalış İHA görevi tamamlanmadı ("sonuc": "abort")
+Traceback (most recent call last):
+  File "/home/yusuf24/iha_sim_v2/gorev_durum.py", line 218, in <module>
+    main()
+  File "/home/yusuf24/iha_sim_v2/gorev_durum.py", line 208, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 793, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException

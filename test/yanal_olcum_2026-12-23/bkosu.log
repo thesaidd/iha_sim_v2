@@ -1,0 +1,136 @@
+=== parti başladı 2026-12-23 14:00:16 — tohumlar: 1 ===
+=== tohum 1 kapali (YANAL=0) başlıyor 14:00:16 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 1)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 (YANAL=0)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: (yok)
+14:00:53 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+14:00:53 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+14:01:48 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+14:07:56 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 23 kare)
+14:08:12 bitti: TAMAM
+    -> tohum 1 kapali: TAMAM  14:08:12
+=== tohum 1 acik (YANAL=1) başlıyor 14:08:12 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 1)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 --yanal-duzeltme 1 (YANAL=1)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: --methods pnp
+14:08:48 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+14:08:48 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+14:09:43 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+14:15:12 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 21 kare)
+14:15:28 bitti: TAMAM
+    -> tohum 1 acik: TAMAM  14:15:28
+HEPSI BİTTİ 2026-12-23 14:15:28
+=== parti başladı 2026-12-23 14:18:37 — tohumlar: 2 3 4 5 6 ===
+=== tohum 2 kapali (YANAL=0) başlıyor 14:18:37 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 2)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 (YANAL=0)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: (yok)
+14:19:13 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+14:19:13 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+14:20:03 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+14:26:29 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 25 kare)
+14:26:44 bitti: TAMAM
+    -> tohum 2 kapali: TAMAM  14:26:44
+=== tohum 2 acik (YANAL=1) başlıyor 14:26:44 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 2)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 --yanal-duzeltme 1 (YANAL=1)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: --methods pnp
+14:27:21 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+14:27:21 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+14:28:11 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+14:34:34 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 23 kare)
+14:34:51 bitti: TAMAM
+    -> tohum 2 acik: TAMAM  14:34:51
+=== tohum 3 kapali (YANAL=0) başlıyor 14:34:51 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 3)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 (YANAL=0)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: (yok)
+14:35:28 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+14:35:28 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+14:36:18 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+14:43:20 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 17 kare)
+14:43:38 bitti: TAMAM
+    -> tohum 3 kapali: TAMAM  14:43:38
+=== tohum 3 acik (YANAL=1) başlıyor 14:43:38 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 3)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 --yanal-duzeltme 1 (YANAL=1)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: --methods pnp
+14:44:15 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+14:44:15 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+14:45:05 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+14:52:10 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 12 kare)
+14:52:27 bitti: TAMAM
+    -> tohum 3 acik: TAMAM  14:52:27
+=== tohum 4 kapali (YANAL=0) başlıyor 14:52:27 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 4)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 (YANAL=0)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: (yok)
+14:53:04 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+14:53:04 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+14:53:54 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+15:06:13 [hata] keşif İHA inişi başarısız (kod 4, kesif_inis.log)
+15:06:38 bitti: KESIF INIS YOK
+    -> tohum 4 kapali: KESIF INIS YOK  15:06:38
+=== tohum 4 acik (YANAL=1) başlıyor 15:06:38 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 4)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 --yanal-duzeltme 1 (YANAL=1)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: --methods pnp
+15:07:14 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+15:07:14 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+15:08:04 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+15:13:33 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 18 kare)
+15:13:50 bitti: TAMAM
+    -> tohum 4 acik: TAMAM  15:13:50
+=== tohum 5 kapali (YANAL=0) başlıyor 15:13:50 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 5)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 (YANAL=0)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: (yok)
+15:14:26 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+15:14:26 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+15:15:16 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+15:21:15 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 20 kare)
+15:21:31 bitti: TAMAM
+    -> tohum 5 kapali: TAMAM  15:21:31
+=== tohum 5 acik (YANAL=1) başlıyor 15:21:31 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 5)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 --yanal-duzeltme 1 (YANAL=1)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: --methods pnp
+15:22:08 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+15:22:08 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+15:22:58 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+15:29:30 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 23 kare)
+15:29:43 bitti: TAMAM
+    -> tohum 5 acik: TAMAM  15:29:43
+=== tohum 6 kapali (YANAL=0) başlıyor 15:29:43 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 6)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 (YANAL=0)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: (yok)
+15:30:20 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+15:30:20 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+15:31:10 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+15:37:06 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 18 kare)
+15:37:18 bitti: TAMAM
+    -> tohum 6 kapali: TAMAM  15:37:18
+=== tohum 6 acik (YANAL=1) başlıyor 15:37:18 ===
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 6)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 --yanal-duzeltme 1 (YANAL=1)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: --methods pnp
+15:37:54 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+15:37:54 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+15:38:44 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+15:44:40 [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 18 kare)
+15:44:53 bitti: TAMAM
+    -> tohum 6 acik: TAMAM  15:44:53
+HEPSI BİTTİ 2026-12-23 15:44:53

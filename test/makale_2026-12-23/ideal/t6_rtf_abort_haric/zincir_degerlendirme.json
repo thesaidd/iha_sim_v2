@@ -1,0 +1,58 @@
+{
+ "en_yakin_3b_m": 69.75,
+ "o_anda_yatay_m": 22.25,
+ "o_anda_irtifa_m": 66.11,
+ "t_sim": 258.22,
+ "en_yakin_yatay_m": 1.64,
+ "yatay_en_yakinda_irtifa_m": 73.55,
+ "sonuc": "abort",
+ "durma_nedeni": "abort: RTF(5s) 0.439 < 0.5",
+ "durma": {
+  "3b_m": 172.51,
+  "yatay_m": 169.18,
+  "irtifa_m": 33.73,
+  "s_m": -169.2,
+  "x_m": -0.26,
+  "t_sim": 247.696,
+  "px4_ned": [
+   121.073,
+   358.432,
+   33.728
+  ],
+  "hedef_ned": [
+   197.643,
+   509.291
+  ],
+  "ref_latlon_alt": [
+   47.39976935157673,
+   8.533578480538305,
+   0.1848587542772293
+  ]
+ },
+ "kullanilan_rapor": {
+  "marker_id": 0,
+  "n_obs": 29,
+  "sigma_n": 0.69,
+  "sigma_e": 0.69,
+  "sayac": 2
+ },
+ "rapor_hedef_hatasi_m": {
+  "kuzey": 0.63,
+  "dogu": -1.8,
+  "yatay": 1.91
+ },
+ "plan_hedefi_hatasi_m": 1.88,
+ "kamikaze_okuma_ozet": {
+  "n": 0,
+  "ilk": null,
+  "son": null,
+  "kenar_max_px": 0.0
+ },
+ "kamikaze_okuma": {
+  "tespitli_kare": 0
+ },
+ "senaryo": {
+  "dosya": "/home/yusuf24/sim/iha_sim_v2/test/makale_2026-12-23/ideal/t6/senaryo.json",
+  "tohum": 6
+ }
+}

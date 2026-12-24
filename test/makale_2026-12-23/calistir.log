@@ -1,0 +1,74 @@
+=== MAKALE KOŞU PAKETİ başladı Wed Dec 23 16:38:52 +03 2026 | tohumlar: 1 2 3 4 5 6 7 8 9 10 ===
+16:38:52 [ideal]    tohum 1 başladı
+16:46:41 [ideal]    tohum 1 -> TAMAM
+16:46:41 [gercekci] tohum 1 başladı
+16:54:26 [gercekci] tohum 1 -> KESIF INIS YOK
+16:54:26 [ideal]    tohum 2 başladı
+17:03:27 [ideal]    tohum 2 -> TAMAM
+17:03:27 [gercekci] tohum 2 başladı
+17:11:35 [gercekci] tohum 2 -> TAMAM
+17:11:35 [ideal]    tohum 3 başladı
+17:20:59 [ideal]    tohum 3 -> TAMAM
+17:20:59 [gercekci] tohum 3 başladı
+17:30:18 [gercekci] tohum 3 -> TAMAM
+17:30:18 [ideal]    tohum 4 başladı
+=== MAKALE KOŞU PAKETİ başladı Wed Dec 23 23:06:50 +03 2026 | tohumlar: 4 5 6 7 8 9 10 ===
+23:06:50 [ideal]    tohum 4 başladı
+23:11:29 [ideal]    tohum 4 -> BASLATMA BASARISIZ
+23:11:29 [gercekci] tohum 4 başladı
+23:16:08 [gercekci] tohum 4 -> BASLATMA BASARISIZ
+23:16:08 [ideal]    tohum 5 başladı
+23:20:46 [ideal]    tohum 5 -> BASLATMA BASARISIZ
+23:20:46 [gercekci] tohum 5 başladı
+23:25:24 [gercekci] tohum 5 -> BASLATMA BASARISIZ
+23:25:24 [ideal]    tohum 6 başladı
+23:30:02 [ideal]    tohum 6 -> BASLATMA BASARISIZ
+23:30:02 [gercekci] tohum 6 başladı
+23:34:35 [gercekci] tohum 6 -> BASLATMA BASARISIZ
+23:34:35 [ideal]    tohum 7 başladı
+23:39:06 [ideal]    tohum 7 -> BASLATMA BASARISIZ
+23:39:06 [gercekci] tohum 7 başladı
+23:43:36 [gercekci] tohum 7 -> BASLATMA BASARISIZ
+23:43:36 [ideal]    tohum 8 başladı
+23:48:07 [ideal]    tohum 8 -> BASLATMA BASARISIZ
+23:48:07 [gercekci] tohum 8 başladı
+23:52:38 [gercekci] tohum 8 -> BASLATMA BASARISIZ
+23:52:38 [ideal]    tohum 9 başladı
+23:57:09 [ideal]    tohum 9 -> BASLATMA BASARISIZ
+23:57:09 [gercekci] tohum 9 başladı
+00:01:40 [gercekci] tohum 9 -> BASLATMA BASARISIZ
+00:01:40 [ideal]    tohum 10 başladı
+00:06:11 [ideal]    tohum 10 -> BASLATMA BASARISIZ
+00:06:11 [gercekci] tohum 10 başladı
+00:10:42 [gercekci] tohum 10 -> BASLATMA BASARISIZ
+=== HEPSİ BİTTİ Thu Dec 24 00:10:42 +03 2026 ===
+=== MAKALE KOŞU PAKETİ başladı Thu Dec 24 00:16:50 +03 2026 | tohumlar: 4 5 6 7 8 9 10 ===
+00:16:50 [ideal]    tohum 4 başladı
+00:25:15 [ideal]    tohum 4 -> TAMAM
+00:25:15 [gercekci] tohum 4 başladı
+00:33:02 [gercekci] tohum 4 -> TAMAM
+00:33:02 [ideal]    tohum 5 başladı
+00:42:08 [ideal]    tohum 5 -> TAMAM
+00:42:08 [gercekci] tohum 5 başladı
+00:50:05 [gercekci] tohum 5 -> DALIS IHA TAMAMLANMADI
+00:50:05 [ideal]    tohum 6 başladı
+00:58:52 [ideal]    tohum 6 -> DALIS IHA TAMAMLANMADI
+00:58:52 [gercekci] tohum 6 başladı
+01:06:53 [gercekci] tohum 6 -> TAMAM
+01:06:53 [ideal]    tohum 7 başladı
+01:15:22 [ideal]    tohum 7 -> TAMAM
+01:15:22 [gercekci] tohum 7 başladı
+01:22:55 [gercekci] tohum 7 -> TAMAM
+01:22:55 [ideal]    tohum 8 başladı
+01:31:08 [ideal]    tohum 8 -> TAMAM
+01:31:08 [gercekci] tohum 8 başladı
+01:38:33 [gercekci] tohum 8 -> TAMAM
+01:38:33 [ideal]    tohum 9 başladı
+01:46:42 [ideal]    tohum 9 -> TAMAM
+01:46:42 [gercekci] tohum 9 başladı
+01:53:55 [gercekci] tohum 9 -> TAMAM
+01:53:55 [ideal]    tohum 10 başladı
+02:03:41 [ideal]    tohum 10 -> TAMAM
+02:03:41 [gercekci] tohum 10 başladı
+02:13:09 [gercekci] tohum 10 -> TAMAM
+=== HEPSİ BİTTİ Thu Dec 24 02:13:09 +03 2026 ===

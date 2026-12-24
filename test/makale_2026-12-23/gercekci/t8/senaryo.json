@@ -1,0 +1,110 @@
+{
+ "sema": "bap-senaryo/1",
+ "gorev": {
+  "_not": "Keşife verilen TEK bilgi: arama çemberi (merkez enlem/boylam + yarıçap). Tohumdan bağımsızdır.",
+  "lat": 47.401208516,
+  "lon": 8.5413805414,
+  "yaricap_m": 100.0,
+  "merkez_ned": [
+   360.0,
+   -360.0
+  ],
+  "ned_referansi": {
+   "lat": 47.397971057728974,
+   "lon": 8.546163739800146,
+   "alt_m": 0.0,
+   "not": "uav0 home = dünya orijini (uav0 gz ENU (0, 0)'da doğar); enlem/boylam ↔ NED: PX4 map_projection (bap_geo.geodesy)"
+  }
+ },
+ "gercek": {
+  "_not": "YALNIZ değerlendirme/görselleştirme. Keşif/kamikaze (uçuş/karar) kodu bu bölümü OKUMAZ.",
+  "tohum": 8,
+  "id": 0,
+  "sozluk": "DICT_4X4_50",
+  "boyut_m": 2.0,
+  "levha_m": 2.6667,
+  "kenar_modul": 1,
+  "lat": 47.4016039376,
+  "lon": 8.5412394525,
+  "ned": [
+   403.9695,
+   -370.6161
+  ],
+  "enu_gz": [
+   -371.706,
+   403.9104,
+   0.05
+  ],
+  "yaw_ned_deg": 45.4791,
+  "yaw_gz_rad": -0.79376,
+  "kose_ned": [
+   [
+    405.3837,
+    -370.6042
+   ],
+   [
+    403.9577,
+    -369.2019
+   ],
+   [
+    402.5554,
+    -370.6279
+   ],
+   [
+    403.9814,
+    -372.0302
+   ]
+  ],
+  "merkeze_r_m": 45.233,
+  "merkeze_aci_deg": 346.4262,
+  "kenar_payi_m": 5.0,
+  "yaw_not": "yaw_ned_deg = dokunun üst kenarının kerterizi (Kuzeyden saat yönü); gz pozu yaw = −yaw_ned (ENU, saat tersi). Köşe 0 = sol-üst (yaw 0'da kuzeybatı)."
+ },
+ "dunya": {
+  "orijin": {
+   "lat": 47.397971057728974,
+   "lon": 8.546163739800146,
+   "alt_m": 0.0
+  },
+  "kaynak_sdf": "gz_worlds/iha_arena_aruco.sdf",
+  "cember_enu_gz": [
+   -361.0587,
+   359.9473
+  ],
+  "not": "gz ENU = enlem/boylamdan WGS84 teğet düzlem (gz NavSat ile aynı); PX4 NED ile ölçek farkı doğuda %0,29"
+ },
+ "duzen": {
+  "kesif_kalkis_ned": [
+   0.0,
+   0.0
+  ],
+  "kamikaze_us_ned": [
+   200.0,
+   -950.0
+  ],
+  "kamikaze_pist_deg": 90.0
+ },
+ "denetim": {
+  "merkez_orijin_m": 509.1,
+  "merkez_us_m": 611.3,
+  "en_yakin_engel": {
+   "ad": "kule",
+   "merkeze_m": 317.6,
+   "cember_kenarina_m": 210.6
+  },
+  "kesif_rotasi_direk_yanal_m": {
+   "direk_K": 99.0,
+   "direk_G": 140.0,
+   "direk_B": 99.0,
+   "direk_D": 140.0
+  },
+  "kamikaze_rotasi_engel_yanal_min_m": 310.6,
+  "rotalar_arasi_aci_deg": 119.8,
+  "rotalar_cember_disinda_kesisir": false,
+  "orijin_kamikaze_rotasina_m": 509.1,
+  "kesif_koridoru_cembere_m": 369.1,
+  "kamikaze_koridoru_cembere_m": 108.4,
+  "kesif_hold_cembere_m": 329.1,
+  "ihlaller": []
+ }
+}

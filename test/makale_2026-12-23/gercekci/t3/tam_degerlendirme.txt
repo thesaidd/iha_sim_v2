@@ -1,0 +1,198 @@
+{
+  "klasor": "/home/yusuf24/sim/iha_sim_v2/test/makale_2026-12-23/gercekci/t3",
+  "durum": "TAMAM",
+  "tohum": 3,
+  "gorev_cizelgesi": {
+    "toplam_faz": 19,
+    "tamamlanan_faz": 19,
+    "eksiksiz": true,
+    "eksik_fazlar": [],
+    "lora_kalkis_tepki_sn": 2.2,
+    "faz_zamanlari_sn": {
+      "hazirlik": 0.0,
+      "kesif_kalkis": 0.0,
+      "tarama": 50.0,
+      "tespit": 242.0,
+      "kesif_cikis": 242.1,
+      "rapor_gonderildi": 242.4,
+      "kamikaze_kalkis": 244.6,
+      "yaklasma": 254.6,
+      "dalis": 277.6,
+      "kesif_cember_disi": 277.7,
+      "okuma": 294.6,
+      "tirmanis": 297.6,
+      "kesif_donus": 315.8,
+      "kamikaze_donus": 332.1,
+      "kamikaze_inis": 417.6,
+      "kesif_inis": 459.1,
+      "kamikaze_disarm": 494.6,
+      "kesif_disarm": 505.3,
+      "tamam": 508.3
+    }
+  },
+  "hedef_dinamik_guncelleme": {
+    "guncelleme_sayisi": 1,
+    "guncellemeler": [
+      {
+        "hedef": [
+          113.77,
+          574.91
+        ],
+        "kayma_m": 0.58,
+        "s_m": -530.9,
+        "n_obs": 32,
+        "sayac": 2
+      }
+    ],
+    "ilk_rapor_hata_m": 2.42,
+    "ilk_rapor_n_obs": 3,
+    "son_kilitli_rapor_hata_m": 1.82,
+    "rapor_n_obs": 32
+  },
+  "dalis_okuma": {
+    "n": 17,
+    "ilk": {
+      "t_sim": 298.40000000000003,
+      "mesafe_3b_m": 52.2,
+      "irtifa_m": 16.2,
+      "kenar_px": 35.75,
+      "id": "ARUCO-0",
+      "kestirim_hedef_farki_m": 2.67,
+      "n_obs": 1
+    },
+    "son": {
+      "t_sim": 300.70000000000005,
+      "mesafe_3b_m": 23.5,
+      "irtifa_m": 12.1,
+      "kenar_px": 99.55,
+      "id": "ARUCO-0",
+      "kestirim_hedef_farki_m": 2.31,
+      "n_obs": 17
+    },
+    "kenar_max_px": 99.55
+  },
+  "dalis_ozet": {
+    "durma_nedeni": "durma-mesafesi (3b)",
+    "durma": {
+      "3b_m": 19.9,
+      "yatay_m": 16.2,
+      "irtifa_m": 11.56,
+      "s_m": -16.1,
+      "x_m": 1.58,
+      "t_sim": 301.064,
+      "px4_ned": [
+        110.583,
+        559.092,
+        11.557
+      ],
+      "hedef_ned": [
+        113.775,
+        574.911
+      ],
+      "ref_latlon_alt": [
+        47.399757935783946,
+        8.533569924995591,
+        2.8593671321868896
+      ],
+      "hedef_ctrl_ned": [
+        116.014,
+        574.353
+      ],
+      "yanal_kayma_m": -2.31
+    },
+    "dalis": {
+      "olculen_aci_deg": 7.3,
+      "irtifa_kaybi_m": 20.3,
+      "sure_sn": 13.7,
+      "en_buyuk_yanal_m": 2.2
+    },
+    "dip_irtifa_px4_m": 10.38
+  },
+  "dalis_durma_gercek": {
+    "t_sim": 301.064,
+    "gercek_3b_m": 20.42,
+    "gercek_yatay_m": 16.01,
+    "gercek_irtifa_m": 12.66,
+    "px4_3b_m": 19.9,
+    "px4_yatay_m": 16.2,
+    "px4_irtifa_m": 11.56,
+    "ucak_gercek_enu": [
+      -389.06,
+      310.51,
+      12.71
+    ],
+    "fark_3b_m": -0.52,
+    "fark_yatay_m": 0.19,
+    "uav1_konum_hatasi_m": 2.29,
+    "uav1_konum_hatasi_yatay_m": 1.55,
+    "uav1_konum_hatasi_dikey_m": 1.68,
+    "hedef_kestirim_hatasi_m": 2.99
+  },
+  "guvenlik_gercek_poz": {
+    "uav0_engel": {
+      "en_kucuk_m": 64.0,
+      "engel": "direk_D",
+      "tum": {
+        "direk_K": 95.9,
+        "direk_G": 78.0,
+        "direk_B": 112.4,
+        "direk_D": 64.0,
+        "ev": 189.6,
+        "depo": 81.4,
+        "kule": 217.7,
+        "atolye": 170.1,
+        "silo": 70.7,
+        "hangar": 252.2
+      }
+    },
+    "uav0_inis_yatay_m": 34.73,
+    "uav0_devrildi": false,
+    "uav1_engel": {
+      "en_kucuk_m": 227.2,
+      "engel": "direk_K",
+      "tum": {
+        "direk_K": 227.2,
+        "direk_G": 506.5,
+        "direk_B": 360.5,
+        "direk_D": 308.8,
+        "ev": 287.3,
+        "depo": 431.5,
+        "kule": 228.1,
+        "atolye": 666.2,
+        "silo": 539.4,
+        "hangar": 510.1
+      }
+    },
+    "uav1_inis_yatay_m": 18.92,
+    "uav1_devrildi": false,
+    "uav1_dalis_gercek_dip_irtifa_m": 11.58,
+    "uav1_hedefe_gercek_en_yakin_3b_m": 11.64,
+    "uav1_hedefe_gercek_en_yakin_yatay_m": 0.14,
+    "uav1_yatay_en_yakinda_irtifa_m": 11.71,
+    "iki_iha_es_zamanli_ayrim": {
+      "en_kucuk_3b_m": 206.4,
+      "o_anda_yatay_m": 196.5,
+      "o_anda_dikey_m": 63.2,
+      "o_anda_uav0_irtifa_m": 100.1,
+      "o_anda_uav1_irtifa_m": 36.9,
+      "t_sim": 273.83,
+      "en_kucuk_yatay_m": 196.5,
+      "yatay_en_yakinda_dikey_m": 63.2
+    },
+    "ihlaller": []
+  },
+  "carpma_ve_ihlal_yok": true,
+  "kesif_rapor": {
+    "n": 270,
+    "son_hata_m": 1.82,
+    "son_s95_m": 3.537,
+    "son_n_obs": 32,
+    "s95_icinde_oran": 1.0
+  },
+  "rtf": {
+    "n": 101,
+    "ort": 0.916,
+    "p05": 0.894,
+    "min": 0.881
+  }
+}

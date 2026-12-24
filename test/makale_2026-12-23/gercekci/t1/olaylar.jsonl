@@ -1,0 +1,18 @@
+{"t": 1798033637.529310621, "faz": "hazirlik", "aciklama": "simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)", "kaynak": "gorev_tam.sh"}
+{"t": 1798033637.531765476, "faz": "kesif_kalkis", "aciklama": "keşif İHA el fırlatma → 100 m", "kaynak": "gorev_tam.sh"}
+{"t": 1798033687.556607779, "faz": "tarama", "aciklama": "çembere transit + şeritli tarama, 100 m (R 100.0 m)", "kaynak": "gorev_tam.sh"}
+{"t": 1798033754.601, "faz": "tespit", "aciklama": "keşif kamerası ARUCO-0 buldu: kenar 31.5 px, ilk kestirim N 376.6 E -391.7 m", "kaynak": "aruco_geolocator"}
+{"t": 1798033754.654, "faz": "kesif_cikis", "aciklama": "tespit sonrası üsse yönlü çıkış: Hold (77, -412) → merkez (29, -476)", "kaynak": "alan_tarama", "cikis": {"mod": "us", "S": [383.2, -452.0], "P": [77.3, -412.0], "M": [29.2, -475.9], "yol_m": 681.3, "donus": "sol", "donus_deg": 142.0, "D_m": 300.0, "ayrilma_yolu_plan_m": 609.9, "direk_m": 202.7, "us_yonu_deg": 133.9, "kamikaze_min_m": 199.3, "kamikaze_ok": true, "T_kestirim": [376.6, -391.7]}}
+{"t": 1798033755.017, "faz": "rapor_gonderildi", "aciklama": "LoRa raporu kamikazeye ulaştı: id 0, (47.4013630, 8.5409626), σ 1.66/1.59 m, n=4", "kaynak": "lora_relay"}
+{"t": 1798033757.297, "faz": "kamikaze_kalkis", "aciklama": "KALKIŞ KOMUTU: tespitten 2.1 sn sonra; hat yönü 68° (pist 90°, sapma +0°)", "kaynak": "lora_yaklasma"}
+{"t": 1798033767.297, "faz": "yaklasma", "aciklama": "KALKIŞ İRTİFASI geçildi: 24.0 m, üsten yatay 56 m, komuttan 9.9 sn, yer hızı 24.6 m/s, rota 97°", "kaynak": "lora_yaklasma"}
+{"t": 1798033789.797, "faz": "dalis", "aciklama": "HAT GİRİŞİ (A): yanal -0.4 m, irtifa 36.2 m (giriş 38.3), rota hatası +0.4°", "kaynak": "lora_yaklasma"}
+{"t": 1798033790.855, "faz": "kesif_cember_disi", "aciklama": "keşif çemberden ayrıldı: marker kestirimine 250 m", "kaynak": "alan_tarama", "konum": [134.7, -454.7], "marker_uzaklik_m": 250.0}
+{"t": 1798033806.465, "faz": "okuma", "aciklama": "kamikaze kamerası ARUCO-0 okudu: kenar 30.6 px", "kaynak": "aruco_geolocator_uav1"}
+{"t": 1798033809.797, "faz": "tirmanis", "aciklama": "DURDU: 3B 19.9 m, yatay 15.9 m, irtifa 12.1 m (neden durma-mesafesi (3b)); dalış {'olculen_aci_deg': 7.2, 'irtifa_kaybi_m': 20.2, 'sure_sn': 13.5, 'en_buyuk_yanal_m': 0.4}; tırmanış → 120 m", "kaynak": "lora_yaklasma"}
+{"t": 1798033827.402, "faz": "kesif_donus", "aciklama": "seyir halinde tırmanış 160 m → (-316, -124) (430 m, engel açıklığı 148 m) → iniş deseni, iniş yönü 35°", "kaynak": "kesif_inis"}
+{"t": 1798033842.797, "faz": "kamikaze_donus", "aciklama": "DÖNÜŞ bacağı 1/1: (376, 1043) → (-80, -400), yön 252°, 1514 m, irtifa 120 → 60 m (iniş deseni)", "kaynak": "lora_yaklasma"}
+{"t": 1798033928.297, "faz": "kamikaze_inis", "aciklama": "GÖREV DEVRİ: iniş orbitine 250 m; AUTO_MISSION isteniyor (LOITER_TO_ALT (-80, -400) R 80 → 25 m → LAND (-0, -50), iniş yönü 90°)", "kaynak": "lora_yaklasma"}
+{"t": 1798033975.87, "faz": "kesif_inis", "aciklama": "son yaklaşma: 26 m, Td'ye 308 m", "kaynak": "kesif_inis"}
+{"t": 1798034006.297, "faz": "kamikaze_disarm", "aciklama": "DISARM ✔ (yer algılamadan 2.2 sn sonra); son konum (0, -10), üsse 10 m", "kaynak": "lora_yaklasma"}
+{"t": 1798034050.752400026, "faz": "hata", "aciklama": "keşif İHA inişi başarısız (kod 4, kesif_inis.log)", "kaynak": "gorev_tam.sh"}

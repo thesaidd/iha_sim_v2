@@ -1,0 +1,9 @@
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 1)
+iyileştirme: keşif geolocator ek argümanları: --boresight-deg 0.845 0.396 0.000 --home-latlon 47.397971057728974 8.546163739800146 --sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0 --detector-preset gercekci
+iyileştirme: dalış yaklaşma düğümü ek argümanları: --home-latlon 47.399769274002956 8.533578766002973 --yanal-duzeltme 1 (YANAL=1)
+iyileştirme: dalış İHA'sı geolocator ek argümanları: --methods pnp
+16:47:17 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+16:47:17 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+16:48:07 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+16:54:10 [hata] keşif İHA inişi başarısız (kod 4, kesif_inis.log)
+16:54:26 bitti: KESIF INIS YOK

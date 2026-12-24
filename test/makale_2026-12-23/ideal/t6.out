@@ -1,0 +1,6 @@
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 6)
+00:50:43 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+00:50:43 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+00:51:49 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+00:58:27 [hata] dalış İHA görevi tamamlanmadı ("sonuc": "abort")
+00:58:52 bitti: DALIS IHA TAMAMLANMADI

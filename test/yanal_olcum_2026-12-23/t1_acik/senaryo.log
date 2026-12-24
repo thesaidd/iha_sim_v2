@@ -1,0 +1,5 @@
+görev: merkez (47.40120852, 8.54138054) = NED (360.0, -360.0), R 100 m; gz ENU merkez (-361.0587, 359.9473)
+gerçek (tohum 1): NED (380.0115, -388.4987), gz ENU (-389.6413, 379.9559, 0.05), yaw -85.0°, merkeze 34.8 m, id 0, 2 m
+denetim: orijin 509.1 m, üs 611.3 m, en yakın engel kule (kenardan 210.6 m), keşif rotası–direk {'direk_K': 99.0, 'direk_G': 140.0, 'direk_B': 99.0, 'direk_D': 140.0}, kamikaze rotası–engel ≥ 310.6 m, rotalar arası 119.8°, orijin–kamikaze rotası 509.1 m, koridorlar keşif 369.1 / kamikaze 108.4 m, keşif Hold 329.1 m
+ihlal yok
+yazıldı: /home/yusuf24/sim/iha_sim_v2/test/yanal_olcum_2026-12-23/t1_acik/senaryo.json
