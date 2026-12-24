@@ -6,6 +6,55 @@
 
 ---
 
+## 2026-12-24 (üçüncü oturum) — Makale uçuşlarının raporu (uçuş yok, kod değişmedi)
+
+`docs/sonuclar/makale/rapor.md` yazıldı: 10 ideal + 10 gerçekçi uçuş, Muhammet'in 16 Aralık setiyle (6 gerçekçi)
+karşılaştırmalı. Makaledeki 10 gerçekçi uçuşun tamamı bu bilgisayarın setidir; 16 Aralık uçuşları içinde değildir.
+- Aynı 6 tohumda: son rapor hatası 2,35 → 2,05 m, dalış geçişi 2,56 → 0,14 m, σ95 kapsaması %99,9 → %83,1
+  (10 tohumda %79,7; kayıp tohum 4 ve 7'den). ≥ %95 şartı sağlanmıyor → `KESIF_SIGMA` yeniden değerlendirilmeli.
+- İdeal kol 15 Aralık idealinden kötü (hata 0,48 → 0,75 m, geçiş 0,22 → 0,74 m); neden sınanmadı.
+- `~/bapp` zip kopyası, git bilgisi yok → 16 Aralık'taki sürümle aynı olduğu doğrulanamadı.
+
+## 2026-12-24 (ikinci oturum) — IEEE biçimli makale: PDF + Word, 14 şekil, 9 tablo (uçuş yok, görev kodu değişmedi)
+
+Taslak metinden yayına hazır iki sütunlu IEEE belgesi üretildi: `docs/makale/makale.docx` ve
+`docs/makale/makale.pdf` (15 sayfa, ~7450 kelime), `sekiller/` (14 PNG, 450 dpi), `uretim/`
+(betikler), `BENIOKU.md` (yeniden üretim adımları).
+
+**Yöntem.** Tüm sayılar `docs/sonuclar/makale/kosular.csv` ve 32 koşunun ham çıktılarından
+yeniden hesaplandı; tablolar `yap.py` içinde veriden üretiliyor, elle yazılmıyor. 22 kaynağın
+künyesi Crossref ile doğrulandı. Makinede pdflatex/pandoc/libreoffice yok → DOCX python-docx
+ile kuruldu, PDF Word COM ile alındı (çalışma dizini `/mnt/c/.../Temp/mkpdf`). PDF sayfaları
+görüntüye çevrilip gözle denetlendi; etiket çakışmaları, tablo taşmaları ve sütun kopmaları
+düzeltilip yeniden üretildi.
+
+**Analizde çıkan yeni bulgular (hepsi makaleye girdi).**
+- *Hata bütçesi (RMS, m, kare başına):* gerçekçi kolda sapma 1,72 / kamera+tespit 1,23 /
+  yunuslama 1,26 / yatış 1,10 / düşey konum 0,59 / **yatay konum 0,07**; ideal kolda yunuslama
+  1,10 / sapma 0,68 / yatış 0,57, kamera 0,07. İdeal benzetimde bile hata neredeyse tamamen
+  tutum kestiriminden geliyor.
+- *Geometrik model doğrulaması:* ölçülen kare başı hata vektörleri yalnız tutum+konum
+  hatalarından kurulan modelle R² = 0,998/0,985 (ideal) ve 0,889/0,939 (gerçekçi) uyuyor,
+  katsayılar birime yakın.
+- *Koşu düzeyindeki açıklama:* hata ≈ yanal açıklık × sapma hatası (ilinti 0,88). İşaret tarama
+  şeridinin kenarında görülünce açıklık büyüyor **ve** gözlem sayısı düşüyor (ilinti −0,73) →
+  σ95 kapsamasının bozulduğu iki koşu (gerçekçi tohum 4 ve 7) tam olarak bu durumda.
+- *σ95 kapsaması iki kolda aynı:* %79,9 (2318/2902) ve %79,7 (2237/2807); koşu bazında 8/10 ve
+  8/10. Önceki taslaktaki "%99,9" yanlıştı.
+- *Sapma geçicisi ideal kolda da var* (30–60 s'de −2…−7,6°) → eklenen gürültünün değil EKF
+  başlık yakınsamasının özelliği.
+- *Yanal düzeltmenin tek başarısızlığı* (gerçekçi tohum 4, 2,44 m): kalite kapısını geçen okuma
+  hiç oluşmadı, yani kayma uygulanmadı.
+- *Rapor düzeyinde ideal n = 10 kullanılabilir:* tohum 6'nın yalnız dalışı iptal oldu, keşif
+  raporu (292 rapor, 1,91 m) geçerli. Dalış ölçütlerinde ideal n = 9.
+
+**Makalede açıkça yazılan asimetri:** ideal kol `GERCEKCI=0` ile koştuğu için dört iyileştirme
+ve dalıştaki yanal düzeltme **kapalı**; iki kol yazılım olarak bire bir aynı değil. Kollar arası
+fark yalnız sensör hatasına atfedilemez (Bölüm V-A ve sınırlılık 11).
+
+**Açık:** `icerik.py` içindeki `YAZAR` / `KURUM` yer tutucu; doldurulup `yap.py` yeniden
+koşulmalı. Giriş bölümündeki iki `[TODO]` taslakta kalmıştı, makalede kapatıldı.
+
 ## 2026-12-24 — Makale taslağının 10 tohumlu sonuç paketine göre yeniden yazımı (uçuş yok, kod değişmedi)
 
 Bu oturumda simülasyon çalıştırılmadı; yalnız `docs/makale_taslak.md` güncellendi. Önceki taslak (2026-12-21)
