@@ -210,7 +210,36 @@ Tek komut `GPU=1 TOHUM=N bash test/gorev_tam_2026-12-15/gorev_tam.sh <çıktı>`
 ## İyileştirilmiş gerçekçi mod + makale/rapor (2026-12-16 / 12-21, dal `iyilestirme-gercekci`)
 `GERCEKCI=1 IYILESTIRME=1`, tohum 1–6 (`test/iyilestirme_2026-12-16/calistir.sh`): 6/6 TAMAM 19/19, ihlalsiz. Hold merkezi (0,300) → keşif engel payı 5,5–17,2 → 64,7–70,8 m; `--home-latlon` (`home_ref`) PX4 yatay hata 1,03 → 0,06 m; dedektör ön ayarı `gercekci` tespit %76,2 → %93,8; σ95 4,81 → 3,52 m (kapsama %99,9). **Düzelmeyen:** son rapor hatası medyan 1,96 → 2,35 m (fark anlamlı değil), dalış gerçek yatay geçiş 1,21 → 2,56 m (ideal 0,22 m; hata dalış eksenine dik). Boresight 0,845/0,396/0° (sim kamerasıyla ölçüldü). **Sim sınırı:** gz AirSpeed rüzgârı yansıtmıyor → PX4 rüzgâr kestirimi ~0, rüzgâra duyarlı keşif inişi simde sınanamadı (t2: 270° seçildi, 137 m uzak iniş; test için `kesif_inis.py --ruzgar 0 -4`). Tuzaklar: `MapProjection` küre, gz WGS84 → ENU'ya doğrudan uygulama ~%0,3 ölçek hatası (`senaryo.enu_latlon` kullan); koşan bash betiğini düzenleme. **Açık:** pitch hatası artışı (0,20 → 0,61°) nedeni, yaw'ın kalkış sonrası geçici sapması (EKF/sert demir hipotezi), dalış İHA'sı GNSS biası düzeltmesi, PX4 Offboard ivme işareti deneyi yapılmadı, gerçek donanım ölçümleri (boresight, RTK kalkış noktası, GS kamera dedektörü, pitot). Makale: `docs/makale_iskeleti.md`, `docs/makale_taslak.md` (sayılar `kosular.csv`'den yeniden hesaplandı, 2026-12-21). Ayrıntı `test/iyilestirme_2026-12-16/rapor/rapor.md`.
 
-## Nereden devam edilecek (2026-12-22)
+## Nereden devam edilecek (2026-12-23)
+**Çalışılan iş:** dalış İHA'sı (uav1) gerçekçi mod iyileştirmesi — önceki oturumun "sıradaki iş" listesindeki üç işin
+de bittiği oturum. uav1 dalışı test manevrasıdır (hedefin ~20 m üstünde durup yükselir, temas yok); uav0'a dokunulmadı.
+Her aşama ayrı commit; **push edilmedi (push kullanıcıda).**
+- **Aşama 2'nin kalanı — TAMAM** (commit 8353dfc; `docs/sonuclar/asama2b_dalis_yanal_duzeltme_2026-12-23.md`,
+  `docs/parametre_degisiklikleri.md`): dalışın son fazında uav1'in KENDİ burun kamerası okumasıyla yanal düzeltme
+  (`lora_yaklasma.py --yanal-duzeltme` + 5 param; kalite kapısı n_obs+σ, kaymanın üst sınırı, durma kararında
+  dondurma, kaymayla engel/uav0 ayrımı yeniden denetimi; uav1 geolocator PnP). Seçmeli, varsayılan eski davranış;
+  `gorev_tam.sh` yalnız IYILESTIRME=1 → YANAL=1 ile açar. **İdeal mod ve `launch_all.sh` varsayılanı değişmedi.**
+  Gerçek yatay geçiş medyanı kapalı 1,46 → açık 0,40 m (n=6 eşli); **≤ 1,0 m KARŞILANDI**, güvenlik korundu.
+- **Aşama 3 — TAMAM** (commit 9b0466e; `docs/sonuclar/asama3_tutum_takip_2026-12-23.md`,
+  `test/dalis_olcum_2026-12-22/analiz/tutum_takip.py`): .ulg'den setpoint−gerçek pitch/yaw takip + kestirim hatası
+  ilk kez ölçüldü (in-log `vehicle_attitude_groundtruth`). Kalkış sonrası −5…−6° yaw sapması = **EKF başlık yakınsama
+  geçicisi** (sert demir hipotezi desteklenmedi); uav0 artık kalıcı sapması belirsiz.
+- **Aşama 4 — TAMAM** (commit 99edea5; `docs/sonuclar/makale/`): ideal + iyileştirilmiş gerçekçi 10'ar tohum tam
+  görev; birleşik `kosular.csv`, K1-K3 tabloları, 300 dpi şekiller, `yontem.md` + `acik.md`. Betikler
+  `test/makale_2026-12-23/{calistir,paket}.sh`. **Ölçülen medyan:** dalış gerçek yatay geçiş ideal 0,74 m (n=9) /
+  gerçekçi 0,14 m (n=10); keşif tespit %95,0 / %93,0, sahte 0; durma 3B ~19,9 m, ihlalsiz; PX4 yatay hata 0,04/0,06 m.
+  İdeal tohum 6 geçici RTF düşüşüyle dalışta iptal → pakete alınmadı (ideal n=9; `ideal/t6_rtf_abort_haric`).
+**Ölçüm tuzağı (geçerli):** gz NavSat/mag gürültüsü TOHUM ile tohumlanmıyor → yalnız çok-tohumlu medyan anlamlı.
+**KOŞU TUZAĞI (2026-12-23 bulundu):** `calistir.sh`/`gorev_tam.sh` çağrılırken kabukta ROS'u ÖNDEN `source` ETME —
+`launch_all.sh` gz sunucusunu TEMİZ ortamda kendi başlatır (satır 364) ve ROS'u sonra kendi sourceler (satır 438).
+Önden source edilirse Jazzy'nin `gz`'si sistem Harmonic'i gölgeler → gz boş log'la ölür → PX4 "Timed out waiting for
+Gazebo world" → tüm koşular `BASLATMA BASARISIZ` (ilk 14 koşu böyle kayboldu). `paket.sh` ise ROS'u kendi sourceler
+(gz çalıştırmaz → sorun değil). Not düşülü: `launch_all.sh:101-103`.
+**Hâlâ açık / sıradaki:** gerçek donanım aşaması (boresight, RTK kalkış noktası, GS kamera dedektörü, pitot); rüzgâra
+duyarlı keşif inişi simde doğrulanamıyor (gz hava hızı rüzgârı yansıtmıyor); PX4 Offboard ivme işareti deneyi; uav0
+artık kalıcı yaw sapması. LoRa sayıları model çıktısı (gerçek radyo/menzil/girişim yok).
+
+### (eski başlık) Nereden devam edilecek (2026-12-22)
 **Çalışılan iş:** dalış İHA'sını (uav1) gerçekçi modda iyileştirme + makale sonuç paketi (Aşama 0–4). Başlangıç etiketi
 `pre-dalis-2026-12-21`. uav1 dalışı test manevrasıdır: hedefin 20 m üstünde durup yükselir, temas yok. uav0'a dokunulmaz.
 - **Aşama 0:** 8 kuru test sorunsuz tamamlandı (`docs/sonuclar/asama0_kuru_testler_2026-12-22.md`).

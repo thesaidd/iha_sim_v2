@@ -6,6 +6,52 @@
 
 ---
 
+## 2026-12-23 — Dalış İHA'sı (uav1) iyileştirme: Aşama 2b–4 (yanal düzeltme + tutum teşhisi + makale paketi)
+
+Önceki oturumun "sıradaki iş" listesindeki üç iş de tamamlandı; her biri ayrı commit. uav1 dalışı test
+manevrasıdır (hedefin ~20 m üstünde durup yükselir, temas yok); uav0'a dokunulmadı. Push edilmedi.
+
+**Aşama 2'nin kalanı — dalışta uav1'in KENDİ kamerasıyla yanal düzeltme (commit 8353dfc).** `lora_yaklasma.py`'ye
+`--yanal-duzeltme` + 5 parametre ve `yanal_duzeltme_degerlendir()`: dalışın son fazında uav1'in burun kamerası
+okuması (kendi pozundan türetildiği için GNSS biasından bağımsız) ile yanal kayma hesaplanır; kalite kapısı
+(min n_obs + σ eşiği), kaymanın üst sınırı, durma kararında dondurma, kaymayla engel + uav0 ayrımının yeniden
+denetimi; uav1 geolocator PnP tercih eder (`--methods pnp`). Özellik seçmeli (varsayılan eski davranış);
+`gorev_tam.sh` yalnız IYILESTIRME=1 iken YANAL=1 ile açar — ideal mod ve `launch_all.sh` varsayılanı değişmedi.
+Gerçek yatay geçiş medyanı (gz ENU) kapalı 1,46 → açık 0,40 m (n=6 eşli); **≤ 1,0 m hedefi KARŞILANDI**; tüm açık
+koşular ≤ 1,28 m, güvenlik korundu (durma 3B 19,8–20,0 m, dip > 11 m, uav0 ayrımı, clamp hiç dolmadı, kapalı mod
+bayt-bayt aynı). Kuru test `gorev_cember_dalis_test.py` 49 ✔. Dok:
+`docs/sonuclar/asama2b_dalis_yanal_duzeltme_2026-12-23.md`, `docs/parametre_degisiklikleri.md`.
+
+**Aşama 3 — setpoint−gerçek tutum takip/kestirim hatası + kalkış sonrası yaw teşhisi (commit 9b0466e).**
+`test/dalis_olcum_2026-12-22/analiz/tutum_takip.py` (.ulg; in-log `vehicle_attitude_groundtruth` = SITL gerçeği,
+PX4 saatinde → gz↔PX4 saat hizalaması gerekmez): dalış İHA pitch TAKİP ort 0,36°, KESTİRİM 0,25–0,42°; keşif tarama
+pitch TAKİP 1,8° (p95 ~4,6°), KESTİRİM 0,62–0,88° (projenin 0,20→0,61° gözlemini kapsıyor); yaw TAKİP yapısal
+olarak ≡ 0. **Kalkış sonrası −5…−6° yaw sapması = EKF başlık yakınsama geçicisi** (sert demir HİPOTEZİ
+DESTEKLENMEDİ: mag bias küçük); keşif uav0'un artık kalıcı sapması belirsiz. Dok:
+`docs/sonuclar/asama3_tutum_takip_2026-12-23.md`.
+
+**Aşama 4 — ideal + iyileştirilmiş gerçekçi 10'ar tohum makale paketi (commit 99edea5).**
+`test/makale_2026-12-23/{calistir,paket}.sh` ile tam görev koşuldu (batch 12-23 16:38 → 12-24 02:13). Üretilen
+`docs/sonuclar/makale/`: birleşik `kosular.csv` (mod sütunlu), K1-K3 karşılaştırma tabloları, 300 dpi şekiller
+(png+pdf), `yontem.md` + `acik.md`. **Ölçülen medyan:** dalış gerçek yatay geçiş ideal 0,74 m [0,14–1,72] (n=9) /
+gerçekçi 0,14 m [0,03–2,44] (n=10); keşif tespit ideal %95,0 (226/238) / gerçekçi %93,0 (214/230), sahte tespit 0;
+dalış durma 3B ~19,9 m; PX4 yatay konum hatası 0,04 / 0,06 m; carpma/ihlal yok. `rapor_analiz.py` pnp-only dalış
+değerlendirmesi için `rc_hata` eksikliğine dayanıklı hale getirildi (`.get`). **Tamamlanma:** gerçekçi 10/10 dalış
+geçerli (8 TAMAM, 1 `KESIF INIS YOK`, 1 dalış son inişi tamamlanmadı — üçünde de dalış/tespit/konum geçerli); ideal
+9/10 (tohum 6 dalış girişinde geçici RTF düşüşüyle [RTF 5s 0,439 < 0,5] iptal → pakete alınmadı,
+`ideal/t6_rtf_abort_haric`).
+
+**Koşu tuzağı (bu oturumda bulundu).** `calistir.sh`/`gorev_tam.sh` çağrılırken kabukta ROS ÖNDEN `source`
+EDİLMEMELİ — `launch_all.sh` gz sunucusunu temiz ortamda kendi başlatır (satır 364) ve ROS'u sonra kendi sourceler;
+önden source edilirse Jazzy'nin `gz`'si sistem Harmonic'i gölgeler, gz boş log'la ölür, PX4 "Timed out waiting for
+Gazebo world" → tüm koşular `BASLATMA BASARISIZ` (ilk 14 koşu böyle kayboldu, ROS'suz yeniden koşuldu). `paket.sh`
+ROS'u kendi sourceler (gz çalıştırmaz → sorun değil). `launch_all.sh:101-103` bu tuzağı zaten not etmiş.
+
+**Veri/commit'ler:** 8353dfc (Aşama 2b), 9b0466e (Aşama 3), 99edea5 (Aşama 4) + bu günlük/CLAUDE.md commit'i; hepsi
+push edilmedi. **Açık:** gerçek donanım ölçümleri (boresight, RTK kalkış noktası, GS kamera dedektörü, pitot);
+rüzgâra duyarlı iniş simde doğrulanamıyor; PX4 Offboard ivme işareti deneyi; uav0 artık kalıcı yaw sapması; LoRa
+yalnızca istatistiksel model.
+
 ## 2026-12-22 — Dalış İHA'sı (uav1) iyileştirme: Aşama 0–2
 
 **Aşama 0 — toparlama.** 8 ROS'lu kuru test koşuldu; 4'ü önce `bap_geo` yokluğundan düştü → `~/bapp` sembolik bağı
