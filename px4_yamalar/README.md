@@ -17,3 +17,58 @@ Yeni PX4'e: `cd Tools/simulation/gz && git apply <depo>/px4_yamalar/gz_advanced_
   `cd ~/PX4-Autopilot && git apply ~/iha_sim_v2/px4_yamalar/4030_airframes_CMakeLists.patch`
 - Sonra `make px4_sitl_default`. Model dosyaları `gz_models_tulpar/` altında (`PX4_GZ_MODELS=<…>/<varyant>`).
 - Airframe içindeki `FD_ESCS_EN 0` yalnız simülasyon önlemidir (gz_bridge ESC bayrağı), gerçek uçağa taşınmaz.
+
+## gz_bridge_GUNCEL_TUM.patch (2026-12-28)
+
+`src/modules/simulation/gz_bridge/` için **çalışma ağacının tamamı** — yani
+`gz_bridge_magnetometre.patch`'teki değişiklik **artı** yeni GNSS gezinme terimi.
+Temiz bir PX4 v1.17.0 üstüne tek başına uygulanır; ikisini üst üste uygulamayın.
+
+### Neden GNSS gezinme terimi eklendi
+
+SDF'teki navsat gürültü bloğunun **dinamik bias (Gauss–Markov) dalı gz-sensors'te hiç çalışmıyor**:
+`NavSatSensor::Update`, `Noise::Apply`'ı tek argümanla çağırdığı için `_dt = 0` oluyor ve
+`GaussianNoiseModel`'in dinamik bias dalı `_dt > 0` koşuluna bağlı. Yani "gerçekçi" sensör
+modelinin GNSS gezinmesi benzetimde **hiç uygulanmıyordu**. İki bağımsız kanıt:
+
+- **Kod:** `/usr/include/gz/sensors8/gz/sensors/Noise.hh:95` → `double Apply(double _in, double _dt = 0.0);`
+- **Ölçüm (2026-12-28):** 20 s hareketli ortalamayla yumuşatılmış yatay artığın σ'sı **0,014 m**
+  (gerçekçi kol). Gezinme uygulansaydı metre mertebesinde olurdu. Beyaz gürültü ise tam isabetle
+  uygulanıyor: kuzey σ = 0,303 m, istenen 0,300 m.
+
+PX4'ün gz_bridge içindeki **kendi** konum gürültüsü de gezinme değildir: etkin kutup 0,93, durağan
+σ yalnız **2,2 cm**, 30 Hz navsat'ta τ = **0,46 s**. (O model de `dt` kullanmadığından zaman sabiti
+sessizce mesaj hızına bağlıdır — bu da ayrı bir kusurdur, dokunulmadı.)
+
+### Eklenen model
+
+Ornstein–Uhlenbeck, **tam ayrıklaştırma ve ÖLÇÜLEN dt ile**:
+
+    phi = exp(-dt/tau);   b <- phi*b + sigma*sqrt(1 - phi^2)*wgn
+
+Böylece durağan standart sapma mesaj hızından **bağımsız olarak tam `sigma`** olur. İlk çağrıda `b`
+durağan dağılımdan çekilir (ısınma geçicisi yok). Düşey σ, yatayın 1,5 katıdır.
+
+Gerçek poz (`vehicle_global_position_groundtruth`) gezinme eklenmeden **önce** yayımlanır, yani
+gerçek poz temiz kalır ve değerlendirme etkilenmez.
+
+### Kullanım ve geriye uyumluluk
+
+**Varsayılan KAPALI.** Çevre değişkeni verilmedikçe davranış birebir eskisi gibidir; bu yüzden
+2026-12-23 ve 2026-12-28 veri paketleri geçerli kalır.
+
+    PX4_GPS_DRIFT_SIGMA_M=0.7 PX4_GPS_DRIFT_TAU_S=300   # gerçekçi kolda açmak için
+
+Not: SDF'teki `dynamic_bias_stddev` değeri zaten etkisizdir; yanlış izlenim vermemek için
+gerçekçi model üreticisinde sıfırlanmalı ya da yorumla işaretlenmelidir.
+
+**Parametre değerleri VARSAYIMDIR.** Uçuş öncesi, yerde sabit noktada 30 dakikalık GNSS kaydıyla
+gerçek gezinme genliği ve zaman sabiti ölçülmeli, bu değerler onunla değiştirilmelidir.
+Ayrıca amaçlanan 0,7 m için SDF'e yazılması gereken değer 0,057 idi (`sigma = dyn_std·sqrt(tau/2)`),
+yazılan 0,7 ise ~12 kat büyüktü — yani dal çalışsaydı bile parametre yanlıştı.
+
+### Doğrulama
+
+`bash px4_yamalar/gnss_gezinme_dogrula.sh` — derler, gezinme kapalı ve açık birer kısa koşu yapar,
+`analiz/gnss_gezinme.py` ile ölçer. **Derleme, 2×2 deneyi koşarken yapılmamalıdır** (çalışan
+`px4` ikili dosyası değişir).

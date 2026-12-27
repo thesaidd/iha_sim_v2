@@ -1,0 +1,199 @@
+diff --git a/src/modules/simulation/gz_bridge/GZBridge.cpp b/src/modules/simulation/gz_bridge/GZBridge.cpp
+index 3ef65e1..8bd4cfa 100644
+--- a/src/modules/simulation/gz_bridge/GZBridge.cpp
++++ b/src/modules/simulation/gz_bridge/GZBridge.cpp
+@@ -40,6 +40,8 @@
+ 
+ #include <px4_platform_common/getopt.h>
+ 
++#include <cmath>
++#include <cstdlib>
+ #include <iostream>
+ #include <string>
+ 
+@@ -399,9 +401,34 @@ void GZBridge::magnetometerCallback(const gz::msgs::Magnetometer &msg)
+ 	// FIMEX: once we're on jetty or later
+ 	// The magnetometer plugin publishes in units of gauss and in a weird left handed coordinate system
+ 	// https://github.com/gazebosim/gz-sim/pull/2460
+-	report.x = -msg.field_tesla().y();
+-	report.y = -msg.field_tesla().x();
+-	report.z = msg.field_tesla().z();
++	//
++	// BAP (2026-11-20, gz-sim 8.15): ölçüm gerçekte TUTARLI döndürülmüş bir vektör: m_gz = R_enu_flu^T · b, ama b'nin
++	// bileşenleri NED sırasında (N, E, D) — uçuşta 258° yön boyunca R_enu_flu · m_gz sabit (std 1e-4 G), b ≈ (0,216,
++	// 0,010, 0,429) G @ Zürih. Aşağıdaki sabit yansıtma (x=-y, y=-x) bunu yalnız bazı yönlerde doğru çeviriyordu →
++	// yöne bağlı ±10° yaw ve ±4° tilt hatası. Gerçek poz varsa b dünyaya döndürülüp FRD'ye doğru indirilir.
++	bool q_valid;
++	gz::math::Quaterniond q_gr;
++	{
++		std::lock_guard<std::mutex> lock(_q_gr_mag_mutex);
++		q_valid = _q_gr_mag_valid;
++		q_gr = _q_gr_mag;
++	}
++
++	if (q_valid) {
++		const gz::math::Vector3d m_gz(msg.field_tesla().x(), msg.field_tesla().y(), msg.field_tesla().z());
++		const gz::math::Vector3d b_ned = q_gr.RotateVector(m_gz);       // (N, E, D)
++		gz::math::Quaterniond q_nb;                                     // FRD → NED
++		GZBridge::rotateQuaternion(q_nb, q_gr);
++		const gz::math::Vector3d m_frd = q_nb.Inverse().RotateVector(b_ned);
++		report.x = m_frd.X();
++		report.y = m_frd.Y();
++		report.z = m_frd.Z();
++
++	} else {
++		report.x = -msg.field_tesla().y();
++		report.y = -msg.field_tesla().x();
++		report.z = msg.field_tesla().z();
++	}
+ 
+ 	_sensor_mag_pub.publish(report);
+ }
+@@ -519,6 +546,12 @@ void GZBridge::poseInfoCallback(const gz::msgs::Pose_V &msg)
+ 			gz::math::Quaterniond q_nb;
+ 			GZBridge::rotateQuaternion(q_nb, q_gr);
+ 
++			{
++				std::lock_guard<std::mutex> lock(_q_gr_mag_mutex);   // BAP: magnetometerCallback düzeltmesi
++				_q_gr_mag = q_gr;
++				_q_gr_mag_valid = true;
++			}
++
+ 			// publish attitude groundtruth
+ 			vehicle_attitude_s vehicle_attitude_groundtruth{};
+ 			vehicle_attitude_groundtruth.timestamp_sample = timestamp;
+@@ -710,6 +743,55 @@ void GZBridge::addGpsNoise(double &latitude, double &longitude, double &altitude
+ 	vel_down += _gps_vel_noise_d;
+ }
+ 
++void GZBridge::addGpsDrift(double &latitude, double &longitude, double &altitude, uint64_t timestamp_us)
++{
++	if (_gps_drift_sigma_m < 0.0f) {                       // ilk çağrıda çevreden oku
++		const char *s = getenv("PX4_GPS_DRIFT_SIGMA_M");
++		const char *t = getenv("PX4_GPS_DRIFT_TAU_S");
++		_gps_drift_sigma_m = (s != nullptr) ? fmaxf(0.0f, (float)atof(s)) : 0.0f;
++
++		if (t != nullptr) {
++			const float tau = (float)atof(t);
++			_gps_drift_tau_s = (tau > 0.0f) ? tau : 300.0f;
++		}
++
++		if (_gps_drift_sigma_m > 0.0f) {
++			PX4_INFO("GNSS gezinmesi ACIK: sigma %.3f m (dusey %.3f m), tau %.1f s",
++				 (double)_gps_drift_sigma_m, (double)(1.5f * _gps_drift_sigma_m), (double)_gps_drift_tau_s);
++		}
++	}
++
++	if (_gps_drift_sigma_m <= 0.0f) {
++		return;                                        // kapalı: davranış birebir eskisi gibi
++	}
++
++	const double sg = (double)_gps_drift_sigma_m;
++
++	if (!_gps_drift_init) {                                // durağan dağılımdan başlat (ısınma yok)
++		_gps_drift_n = sg * (double)generate_wgn();
++		_gps_drift_e = sg * (double)generate_wgn();
++		_gps_drift_d = 1.5 * sg * (double)generate_wgn();
++		_gps_drift_last_us = timestamp_us;
++		_gps_drift_init = true;
++
++	} else {
++		const double dt = (double)(timestamp_us - _gps_drift_last_us) * 1e-6;
++		_gps_drift_last_us = timestamp_us;
++
++		if (dt > 0.0) {                                // ÖLÇÜLEN dt — gz-sensors'teki kusuru tekrarlama
++			const double phi = exp(-dt / (double)_gps_drift_tau_s);
++			const double q = sqrt(fmax(0.0, 1.0 - phi * phi));
++			_gps_drift_n = phi * _gps_drift_n + sg * q * (double)generate_wgn();
++			_gps_drift_e = phi * _gps_drift_e + sg * q * (double)generate_wgn();
++			_gps_drift_d = phi * _gps_drift_d + 1.5 * sg * q * (double)generate_wgn();
++		}
++	}
++
++	latitude += math::degrees(_gps_drift_n / CONSTANTS_RADIUS_OF_EARTH);
++	longitude += math::degrees(_gps_drift_e / CONSTANTS_RADIUS_OF_EARTH);
++	altitude += _gps_drift_d;
++}
++
+ void GZBridge::navSatCallback(const gz::msgs::NavSat &msg)
+ {
+ 	const uint64_t timestamp = hrt_absolute_time();
+@@ -741,6 +823,9 @@ void GZBridge::navSatCallback(const gz::msgs::NavSat &msg)
+ 	// Apply noise model (based on ublox F9P)
+ 	addGpsNoise(latitude, longitude, altitude, vel_north, vel_east, vel_down);
+ 
++	// BAP: yavaş gezinme (gerçek poz YUKARIDA yayımlandı, bu yüzden gerçek poz temiz kalır)
++	addGpsDrift(latitude, longitude, altitude, timestamp);
++
+ 	// Device ID
+ 	device::Device::DeviceId id{};
+ 	id.devid_s.bus_type = device::Device::DeviceBusType::DeviceBusType_SIMULATION;
+diff --git a/src/modules/simulation/gz_bridge/GZBridge.hpp b/src/modules/simulation/gz_bridge/GZBridge.hpp
+index 9f90f4d..8ee2b8c 100644
+--- a/src/modules/simulation/gz_bridge/GZBridge.hpp
++++ b/src/modules/simulation/gz_bridge/GZBridge.hpp
+@@ -33,6 +33,8 @@
+ 
+ #pragma once
+ 
++#include <mutex>
++
+ #include "GZMixingInterfaceESC.hpp"
+ #include "GZMixingInterfaceServo.hpp"
+ #include "GZMixingInterfaceWheel.hpp"
+@@ -136,6 +138,7 @@ private:
+ 
+ 	static float generate_wgn();
+ 
++	void addGpsDrift(double &latitude, double &longitude, double &altitude, uint64_t timestamp_us);
+ 	void addGpsNoise(double &latitude, double &longitude, double &altitude,
+ 			 float &vel_north, float &vel_east, float &vel_down);
+ 
+@@ -164,6 +167,11 @@ private:
+ 	GZGimbal _gimbal{_node};
+ 
+ 	MapProjection _pos_ref{};
++
++	// BAP (2026-11-20): magnetometre düzeltmesi için son gerçek poz (FLU gövde → ENU dünya)
++	gz::math::Quaterniond _q_gr_mag{};
++	bool _q_gr_mag_valid{false};
++	std::mutex _q_gr_mag_mutex;   // gz-transport geri çağrıları ayrı iş parçacıklarında
+ 	double _alt_ref{};
+ 
+ 	matrix::Vector3d _position_prev{};
+@@ -193,6 +201,35 @@ private:
+ 	const float _vel_noise_density = 0.2f;      // Velocity noise process density
+ 	const float _vel_markov_time = 0.85f;       // Velocity Markov process coefficient
+ 
++	// BAP (2026-12-28): GNSS gezinmesi (yavaş kayan konum biası), Ornstein-Uhlenbeck.
++	//
++	// NEDEN GEREKLİ. SDF'teki navsat gürültü bloğunun dinamik bias (Gauss-Markov) dalı gz-sensors'te
++	// HİÇ ÇALIŞMAZ: NavSatSensor::Update, Noise::Apply'ı tek argümanla çağırdığı için _dt = 0 olur ve
++	// GaussianNoiseModel'in dinamik bias dalı `_dt > 0` koşuluna bağlıdır. Ölçümle doğrulandı
++	// (2026-12-28): 20 s yumuşatılmış yatay artık sigma'sı 0,014 m — gezinme olsaydı metre mertebesinde
++	// olurdu. Statik bias ve beyaz gürültü ise uygulanıyor (kuzey sigma 0,303 m, istenen 0,300 m).
++	// Yukarıdaki PX4 kendi konum gürültüsü de gezinme DEĞİLDİR: etkin kutup 0,93, durağan sigma yalnız
++	// 2,2 cm ve 30 Hz navsat'ta tau = 0,46 s. (Ayrıca o model de dt kullanmadığı için zaman sabiti
++	// sessizce navsat hızına bağlıdır.)
++	//
++	// MODEL. Tam ayrıklaştırma, ÖLÇÜLEN dt ile: b <- phi*b + sigma*sqrt(1 - phi^2)*wgn, phi = exp(-dt/tau).
++	// Böylece durağan standart sapma dt'den ve mesaj hızından BAĞIMSIZ olarak tam `sigma` olur.
++	// İlk çağrıda b durağan dağılımdan çekilir (ısınma geçicisi yok).
++	//
++	// VARSAYILAN KAPALI (sigma = 0): çevre değişkeni verilmedikçe davranış birebir eskisi gibidir,
++	// dolayısıyla mevcut sonuçlar geçerli kalır. Gerçekçi kolda açmak için:
++	//   PX4_GPS_DRIFT_SIGMA_M (yatay durağan sigma, m) ve PX4_GPS_DRIFT_TAU_S (zaman sabiti, s).
++	// Düşey sigma yataya göre 1,5 katıdır (yukarıdaki gürültü modelinin ve gerçekçi sensör modelinin
++	// düşey/yatay oranıyla tutarlı). Parametre değerleri VARSAYIMDIR ve uçuş öncesi yerde sabit
++	// noktada 30 dk GNSS kaydıyla ölçülmelidir.
++	double _gps_drift_n{0.0};
++	double _gps_drift_e{0.0};
++	double _gps_drift_d{0.0};
++	uint64_t _gps_drift_last_us{0};
++	bool _gps_drift_init{false};
++	float _gps_drift_sigma_m{-1.0f};            // < 0 = çevre değişkeni henüz okunmadı
++	float _gps_drift_tau_s{300.0f};
++
+ 	DEFINE_PARAMETERS(
+ 		(ParamInt<px4::params::SIM_GPS_USED>) _sim_gps_used,
+ 		(ParamInt<px4::params::SIM_GZ_EN_LIDAR>) _sim_gz_en_lidar,
