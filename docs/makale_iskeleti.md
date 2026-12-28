@@ -13,7 +13,6 @@
 > | Bu dosyada | Doğrusu | Nerede |
 > |---|---|---|
 > | LoRa gecikmesi 49,9 ms, kayıp %2,8 | Görevde `--mod paket`, 28 B için **ToA 66,8 ms**; 49,9 ms JSON kipi tezgâhındandır | v3 III-D |
-> | Rüzgâr "doğudan 4 m/s" | **ENU (−4, 0) m/s** | v3 Tablo III |
 > | Kuru test 26 → 49 | **26 → 37 → 49** | v3 V-D |
 > | Kamera + tespit katkısı 1,23 m | **0,69 m** + ayrı kalem **zemin düzlemi 0,63 m** | v3 Tablo VI |
 > | R² = 0,89–0,94 | Kol/bileşen başına 0,834 / 0,975 / 0,896 / 0,950 | v3 VI-C |
