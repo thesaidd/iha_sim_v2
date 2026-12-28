@@ -17,6 +17,8 @@ import subprocess
 import sys
 import time
 
+import ortam
+
 # --- Tulpar fiziksel sabitleri (uret_model.py: KUTLE, CG z) ---
 KUTLE = 2.3           # kg
 CG_Z = 0.0265         # m, CG'nin base_link orijininden yukarı ofseti (nocam, kam)
@@ -99,6 +101,7 @@ class Darbe:
         return self.varyant
 
     def hazirla(self):
+        ortam.yalniz_sim("Gazebo el fırlatma darbesi")
         from gz.transport13 import Node
         from gz.msgs10.clock_pb2 import Clock
         from gz.msgs10.entity_pb2 import Entity

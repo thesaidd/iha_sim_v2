@@ -49,12 +49,17 @@ from px4_msgs.msg import (AirspeedValidated, OffboardControlMode, TrajectorySetp
                           VehicleCommandAck, VehicleControlMode, VehicleLandDetected, VehicleLocalPosition)
 
 import ayrim as ayrim_mod
+import ortam
 from nav_izleyici import AUTO_LOITER, NavIzleyici
 from v2_orbit_mission import (NAN3, PX4_QOS, SENSOR_QOS, control_mode_name, make_vehicle_command,
                               ne_to_latlon)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PYLONS = {"K": (140.0, 0.0), "G": (-140.0, 0.0), "B": (0.0, -140.0), "D": (70.0, 121.2)}   # (N, E), 140 m boy
+_SIM_PYLONS = {"K": (140.0, 0.0), "G": (-140.0, 0.0), "B": (0.0, -140.0), "D": (70.0, 121.2)}   # (N, E), 140 m boy
+# Benzetimde arena direkleri (birebir eski değer); gerçek kipte saha engel dosyasındaki TÜM engeller (yüksekliğinden
+# bağımsız, temkinli) yatay kaçınma noktası olarak kullanılır (ortam.py, BAP_ENGEL_DOSYASI).
+PYLONS = (_SIM_PYLONS if not ortam.gercek() else
+          {ad: (n, e) for ad, n, e, _yuk, _r in ortam.engeller(())})
 LOITER_R = 80.0          # NAV_LOITER_RAD (PX4 varsayılanı)
 LOOP_HZ = 20
 

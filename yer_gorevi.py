@@ -26,6 +26,7 @@ import math
 import time
 
 import ayrim as ayrim_mod
+import ortam
 
 NAV_AUTO_MISSION, NAV_AUTO_LOITER, NAV_OFFBOARD, NAV_AUTO_TAKEOFF, NAV_AUTO_LAND = 3, 4, 14, 17, 18
 MAV_CMD_NAV_LAND, MAV_CMD_NAV_LOITER_TO_ALT, MAV_CMD_COMPONENT_ARM_DISARM = 21, 31, 400
@@ -336,7 +337,16 @@ def yer_plani(T, geo, engeller, pist_yonu_deg, kalkis_mesafe=120.0, kalkis_irtif
 # ---- MAVLink yardımcıları (mavlink_takeoff.Vehicle üzerinden) ------------------------------------------
 
 def parametreleri_yaz(arac, uav_id=1, log=print):
-    """uav1'e SIM_ONLY_PARAMS + UCUS_DINAMIGI_PARAMS (ayar) + INIS_PARAMS yazar. Dönüş: başarı."""
+    """uav1'e SIM_ONLY_PARAMS + UCUS_DINAMIGI_PARAMS (ayar) + INIS_PARAMS yazar. Dönüş: başarı.
+    Gerçek kipte hiçbirini yazmaz; yalnız arm öncesi ön kontrolü (ortam.GERCEK_ON_KONTROL) yapar."""
+    if ortam.gercek():
+        log("gerçek kip: benzetim, uçuş dinamiği ve iniş parametreleri yazılmadı (uçağın kendi ayarları)")
+        try:
+            arac.on_kontrol()
+        except ortam.OrtamHatasi as e:
+            log(f"HATA: {e}")
+            return False
+        return True
     import mavlink_takeoff as mt
     tum = {k: v[0] for k, v in mt.SIM_ONLY_PARAMS.items()}
     tum.update({k: v[0] for k, v in mt.UCUS_DINAMIGI_PARAMS.get(uav_id, {}).items()})

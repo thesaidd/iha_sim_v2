@@ -37,6 +37,7 @@ import sys
 import time
 
 import lora_yaklasma as ly
+import ortam
 import yer_gorevi as yg
 
 MAV_CMD_DO_SET_MODE, MAV_CMD_DO_REPOSITION = 176, 192
@@ -271,9 +272,12 @@ def ucus(args, desen, res, arac=None):
     if not arac.armed or -lp.z < 30.0:
         log(f"HATA: uav0 havada değil (arm={arac.armed}, irtifa {-lp.z:.1f} m)"); return 1
     res["baslangic"] = {"konum": [round(lp.x, 1), round(lp.y, 1), round(-lp.z, 1)], "mod": arac.mode}
-    for ad, (deger, _geri) in yg.INIS_PARAMS.items():
-        if not arac.ensure_param(ad, deger):
-            log(f"HATA: {ad} yazılamadı"); return 1
+    if ortam.gercek():
+        log("gerçek kip: benzetime özgü iniş parametreleri (" + ", ".join(yg.INIS_PARAMS) + ") yazılmadı")
+    else:
+        for ad, (deger, _geri) in yg.INIS_PARAMS.items():
+            if not arac.ensure_param(ad, deger):
+                log(f"HATA: {ad} yazılamadı"); return 1
 
     def abort():
         return os.path.exists(args.abort_file)
@@ -510,6 +514,12 @@ def main(argv=None):
     ap.add_argument("--sonuc", default=None, help="sonuç JSON")
     ap.add_argument("--kuru", action="store_true", help="yalnız planı yazdır")
     args = ap.parse_args(argv)
+    log(ortam.kip_satiri())
+    if ortam.gercek() and args.ruzgar is None and not args.ruzgar_yok:
+        # PX4 rüzgâr kestirimine dayanan iniş yönü seçimi benzetimde hiç sınanmadı (gz hava hızı sensörü rüzgârı
+        # görmüyor). Gerçek kipte kapalı; ölçülmüş rüzgâr --ruzgar N E ile elle verilebilir.
+        args.ruzgar_yok = True
+        log("gerçek kip: rüzgâra duyarlı iniş seçimi kapalı (benzetimde doğrulanmadı); elle vermek için --ruzgar N E")
     adaylar = [args.inis_yonu] if args.inis_yonu is not None else [float(a) for a in range(0, 360, 5)]
     hedef = tuple(args.hedef) if args.hedef is not None else _tespit_kestirimi(args.tarama_sonuc)
     bas = tuple(args.hold_merkez) if args.hold_merkez else _hold_merkezi(args.tarama_sonuc)

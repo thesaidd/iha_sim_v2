@@ -26,6 +26,10 @@ Bağlantı: PX4 instance i'nin onboard MAVLink bağlantısı (PX4 → udp 14540+
 
 Not: Airframe 4008'de NAV_DLL_ACT=2 (veri bağlantısı kaybında Return). Simülasyonda
 SIM_ONLY_PARAMS bunu 0'a çeker; yine de kalp atışı süreci uçuş boyunca durdurulmamalı.
+
+Ortam (ortam.py): BAP_ORTAM=gercek iken hiçbir benzetim / uçuş dinamiği parametresi yazılmaz (yalnız
+MIS_TAKEOFF_ALT), bağlantı BAP_MAVLINK'ten kurulur, arm'dan önce ön kontrol yapılır ve el fırlatmada Gazebo
+darbesi uygulanmaz. Benzetim kipinde parametre yazmadan önce otopilotun SITL olduğu doğrulanır.
 """
 
 import argparse
@@ -40,6 +44,7 @@ from pymavlink import mavutil
 
 import arac_modelleri
 import el_firlatma
+import ortam
 
 # YALNIZCA SİMÜLASYON — gerçek donanıma taşınmayacak.
 # isim: (simülasyon değeri, --revert-sim-params ile yazılacak PX4 varsayılanı)
@@ -107,6 +112,10 @@ def el_firlat(v: "Vehicle", alt: float, circle_alt: float, hiz: float, gecikme: 
     if v.armed and v.alt > 5.0:
         v.log(f"Zaten havada, el fırlatma atlandı — {v.status_line()}")
         return True
+    if ortam.gercek():
+        v.log("gerçek kip: Gazebo darbesi yok — Takeoff modunda arm ediliyor; fırlatmayı ekip yapacak "
+              "(PX4 fırlatma algılama motoru açar)")
+        return take_off(v, alt, circle_alt)
     darbe = el_firlatma.Darbe(model=arac_modelleri.gz_ad(v.uav_id), v_atis=hiz)
     darbe.hazirla()
     if not take_off(v, alt, circle_alt):
@@ -121,13 +130,17 @@ def el_firlat(v: "Vehicle", alt: float, circle_alt: float, hiz: float, gecikme: 
 
 def hold_merkezi_acikligi(n: float, e: float, yaricap: float = 80.0, irtifa: float = 100.0) -> tuple:
     """Hold diskinin (merkez n, e; yarıçap) dikeyde çakışan arena engellerine en küçük yatay açıklığı [m] ve engel adı.
-    Engel listesi senaryo.engeller (yük + 15 m dikey pay); içe aktarılamazsa (inf, None)."""
-    try:
+    Engel listesi senaryo.engeller (yük + 15 m dikey pay); gerçek kipte saha engel dosyası (ortam.engeller);
+    benzetimde senaryo içe aktarılamazsa (inf, None)."""
+    def _arena():
         import senaryo
+        return senaryo.engeller()
+    try:
+        liste = ortam.engeller(_arena)
     except ImportError:
         return math.inf, None
     en = (math.inf, None)
-    for ad, en_n, en_e, yuk, r in senaryo.engeller():
+    for ad, en_n, en_e, yuk, r in liste:
         if irtifa < yuk + 15.0:
             en = min(en, (math.hypot(n - en_n, e - en_e) - yaricap - r, ad))
     return en
@@ -191,9 +204,12 @@ class Vehicle:
     def __init__(self, uav_id: int):
         self.uav_id = uav_id
         self.name = f"uav{uav_id}"
-        self.sysid = uav_id + 1
-        self.url = f"udpin:0.0.0.0:{ONBOARD_PORT_BASE + uav_id}"
-        self.m = mavutil.mavlink_connection(self.url, source_system=255, source_component=190)
+        # Benzetimde SITL adresi ve sysid uav_id+1 (eski davranış); gerçek kipte BAP_MAVLINK / BAP_SYSID / BAP_BAUD.
+        self.url, self.sysid, baud = ortam.mavlink_baglantisi(uav_id, f"udpin:0.0.0.0:{ONBOARD_PORT_BASE + uav_id}")
+        kw = {"baud": baud} if baud else {}
+        self.m = mavutil.mavlink_connection(self.url, source_system=255, source_component=190, **kw)
+        self._sitl = None                 # otopilot SITL mi (ilk parametre yazımında ölçülür)
+        self._on_kontrol_gecti = False    # gerçek kip: arm öncesi ön kontrol bir kez
         self.send_lock = threading.Lock()
         self.stop = threading.Event()
 
@@ -257,8 +273,29 @@ class Vehicle:
             self.m.mav.param_request_read_send(self.sysid, 1, name.encode(), -1)
         return self._wait(lambda: self.params.get(name), timeout)
 
+    def sitl_mi(self) -> bool:
+        """Bağlanılan otopilot SITL mi: yalnız SITL derlemesinde bulunan SIM_GZ_EN okunabiliyor mu (önbellekli)."""
+        if self._sitl is None:
+            r = self.get_param(ortam.SITL_PARAMETRESI) or self.get_param(ortam.SITL_PARAMETRESI)
+            self._sitl = r is not None
+            self.log(f"otopilot: {'SITL' if self._sitl else 'gerçek donanım'} "
+                     f"({ortam.SITL_PARAMETRESI} {'okundu' if self._sitl else 'yok'})")
+        return self._sitl
+
+    def on_kontrol(self) -> None:
+        """Gerçek kip: arm öncesi denetim (ortam.GERCEK_ON_KONTROL). Sorun varsa OrtamHatasi; arm gönderilmez."""
+        sorunlar = ortam.on_kontrol(lambda ad: (self.get_param(ad) or (None,))[0])
+        if sorunlar:
+            for s in sorunlar:
+                self.log(f"ÖN KONTROL BAŞARISIZ: {s}")
+            raise ortam.OrtamHatasi("gerçek uçak ön kontrolü geçmedi, arm gönderilmedi: " + "; ".join(sorunlar))
+        self._on_kontrol_gecti = True
+        self.log("ön kontrol geçti: " + ", ".join(ad for ad, _, _ in ortam.GERCEK_ON_KONTROL) + " güvenli değerde")
+
     def set_param(self, name: str, value: float, param_type: int, timeout: float = 5.0):
-        """Parametreyi PX4'ün bildirdiği tiple yazar, okunan (değer, tip)'i döndürür."""
+        """Parametreyi PX4'ün bildirdiği tiple yazar, okunan (değer, tip)'i döndürür. Yazımdan önce ortam
+        denetimi: gerçek kipte yalnız izinli parametreler, benzetim kipinde yalnız SITL'e (ortam.py)."""
+        ortam.param_yazimi_denetle(name, self.sitl_mi)
         wire = value
         if param_type == mavutil.mavlink.MAV_PARAM_TYPE_INT32:
             wire = struct.unpack("<f", struct.pack("<i", int(value)))[0]
@@ -281,7 +318,11 @@ class Vehicle:
         return ok
 
     def command(self, cmd: int, *params: float, timeout: float = 5.0):
-        """COMMAND_LONG gönderir, COMMAND_ACK sonucunu döndürür (zaman aşımında None)."""
+        """COMMAND_LONG gönderir, COMMAND_ACK sonucunu döndürür (zaman aşımında None). Gerçek kipte ilk arm
+        komutundan önce ön kontrol yapılır (on_kontrol); geçmezse komut gönderilmez."""
+        if (cmd == mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM and params and params[0] == 1
+                and ortam.gercek() and not self._on_kontrol_gecti):
+            self.on_kontrol()
         p = list(params) + [0.0] * (7 - len(params))
         self.acks.pop(cmd, None)
         with self.send_lock:
@@ -371,6 +412,10 @@ def main():
     mode.add_argument("--params-only", action="store_true", help="Yalnızca SIM_ONLY_PARAMS yaz ve çık")
     mode.add_argument("--revert-sim-params", action="store_true", help="SIM_ONLY_PARAMS'ı varsayılana döndür ve çık")
     args = ap.parse_args()
+    log(ortam.kip_satiri())
+    if ortam.gercek() and (args.params_only or args.revert_sim_params or args.ucus_dinamigi):
+        ap.error("gerçek kipte --params-only / --revert-sim-params / --ucus-dinamigi kullanılmaz: uçağın "
+                 "parametreleri QGroundControl ile yönetilir")
 
     if args.alt is None:
         alts = [100.0 + 20.0 * u for u in args.uav]
@@ -400,8 +445,12 @@ def main():
         v.log(f"PX4 kalp atışı alındı — {v.status_line()}")
         vehicles.append(v)
 
+    if ortam.gercek():
+        for v in vehicles:
+            v.log("gerçek kip: benzetim, fırlatma ve uçuş dinamiği parametreleri yazılmadı (uçağın kendi ayarları)")
+            v.on_kontrol()
     # Simülasyona özel parametreler (tek yer: SIM_ONLY_PARAMS)
-    for v in vehicles:
+    for v in vehicles if not ortam.gercek() else []:
         for name, (sim_value, revert_value) in sim_params_for(v.uav_id).items():
             target = revert_value if args.revert_sim_params else sim_value
             if not v.ensure_param(name, target):
@@ -410,8 +459,8 @@ def main():
             for name, value in ucus_params_for(v.uav_id).items():
                 if not v.ensure_param(name, value):
                     return 1
-    # Uçuş dinamiği ayarları (SIM_ONLY_PARAMS'tan ayrı; yalnızca listelenen araç)
-    for uav_id, v in zip(args.uav, vehicles):
+    # Uçuş dinamiği ayarları (SIM_ONLY_PARAMS'tan ayrı; yalnızca listelenen araç; gerçek kipte yazılmaz)
+    for uav_id, v in zip(args.uav, vehicles) if not ortam.gercek() else []:
         for name, (tuned_value, revert_value) in UCUS_DINAMIGI_PARAMS.get(uav_id, {}).items():
             target = tuned_value if args.ucus_dinamigi and not args.revert_sim_params else revert_value
             if not v.ensure_param(name, target):
@@ -474,3 +523,6 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except KeyboardInterrupt:
         log("Durduruldu — kalp atışı kesildi")
+    except ortam.OrtamHatasi as e:
+        log(f"DURDURULDU (ortam): {e}")
+        raise SystemExit(1)
