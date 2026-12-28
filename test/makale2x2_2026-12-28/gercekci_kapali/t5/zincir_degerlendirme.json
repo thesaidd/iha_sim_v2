@@ -1,0 +1,84 @@
+{
+ "en_yakin_3b_m": 11.61,
+ "o_anda_yatay_m": 4.87,
+ "o_anda_irtifa_m": 10.54,
+ "t_sim": 256.54,
+ "en_yakin_yatay_m": 4.87,
+ "yatay_en_yakinda_irtifa_m": 10.54,
+ "sonuc": "indi",
+ "durma_nedeni": "durma-mesafesi (3b)",
+ "durma": {
+  "3b_m": 19.92,
+  "yatay_m": 15.71,
+  "irtifa_m": 12.25,
+  "s_m": -15.7,
+  "x_m": 0.31,
+  "t_sim": 255.544,
+  "px4_ned": [
+   146.51,
+   501.676,
+   12.247
+  ],
+  "hedef_ned": [
+   152.321,
+   516.268
+  ],
+  "ref_latlon_alt": [
+   47.39977954818371,
+   8.533581134165372,
+   -1.7667558193206787
+  ]
+ },
+ "kullanilan_rapor": {
+  "marker_id": 0,
+  "n_obs": 27,
+  "sigma_n": 1.97,
+  "sigma_e": 1.96,
+  "sayac": 2
+ },
+ "rapor_hedef_hatasi_m": {
+  "kuzey": -2.72,
+  "dogu": 4.13,
+  "yatay": 4.95
+ },
+ "plan_hedefi_hatasi_m": 4.99,
+ "kamikaze_okuma_ozet": {
+  "n": 18,
+  "ilk": {
+   "t_sim": 252.3,
+   "mesafe_3b_m": 59.6,
+   "irtifa_m": 17.9,
+   "kenar_px": 39.98,
+   "id": "ARUCO-0",
+   "kestirim_hedef_farki_m": 5.89,
+   "n_obs": 1
+  },
+  "son": {
+   "t_sim": 255.10000000000002,
+   "mesafe_3b_m": 24.6,
+   "irtifa_m": 13.0,
+   "kenar_px": 115.77,
+   "id": "ARUCO-0",
+   "kestirim_hedef_farki_m": 5.46,
+   "n_obs": 18
+  },
+  "kenar_max_px": 115.77
+ },
+ "kamikaze_okuma": {
+  "tespitli_kare": 18,
+  "ilk_okuma_gercek_3b_m": 58.5,
+  "son_okuma_gercek_3b_m": 23.5,
+  "kenar_px_aralik": [
+   38.2,
+   115.8
+  ],
+  "id": [
+   0
+  ],
+  "kamikaze_kestirim_hatasi_m": 2.35
+ },
+ "senaryo": {
+  "dosya": "/home/bap/sim/iha_sim_v2/test/makale2x2_2026-12-28/gercekci_kapali/t5/senaryo.json",
+  "tohum": 5
+ }
+}

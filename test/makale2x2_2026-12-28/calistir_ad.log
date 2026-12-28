@@ -1,0 +1,18 @@
+=== 2x2 A+D (bu makinede) başladı Mon Dec 28 03:59:10 +03 2026 | tohumlar: 1 4 5 7 ===
+03:59:10 [A ideal_kapali] tohum 1 başladı
+04:07:06 [A ideal_kapali] tohum 1 -> TAMAM
+04:07:06 [D gercekci_acik] tohum 1 başladı
+04:15:08 [D gercekci_acik] tohum 1 -> TAMAM
+04:15:08 [A ideal_kapali] tohum 4 başladı
+04:23:05 [A ideal_kapali] tohum 4 -> TAMAM
+04:23:05 [D gercekci_acik] tohum 4 başladı
+04:30:50 [D gercekci_acik] tohum 4 -> TAMAM
+04:30:50 [A ideal_kapali] tohum 5 başladı
+04:40:01 [A ideal_kapali] tohum 5 -> KESIF INIS YOK
+04:40:01 [D gercekci_acik] tohum 5 başladı
+04:50:39 [D gercekci_acik] tohum 5 -> TAMAM
+04:50:39 [A ideal_kapali] tohum 7 başladı
+04:58:34 [A ideal_kapali] tohum 7 -> TAMAM
+04:58:34 [D gercekci_acik] tohum 7 başladı
+05:06:48 [D gercekci_acik] tohum 7 -> TAMAM
+=== A+D BİTTİ Mon Dec 28 05:06:48 +03 2026 ===

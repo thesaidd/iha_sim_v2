@@ -16,6 +16,23 @@ mkdir -p "$OUT"
 # Yalnız değerlendirmesi olan koşu dizinleri (t<N>), tohum sırasında
 secdir() { find "$1" -maxdepth 1 -type d -regex '.*/t[0-9]+$' 2>/dev/null \
     | while read d; do [ -f "$d/tam_degerlendirme.json" ] && echo "$d"; done | sort -V; }
+# UYARI (2026-12-28): secdir regexi t<N> ile BITMEYEN dizinleri sessizce atlar. Bir kosuyu
+# "t6 -> t6_rtf_abort_haric" gibi yeniden adlandirarak dislamak, onu DALIS istatistiginden degil
+# TUM istatistiklerden (kapsama, tespit, kosular.csv) dusurur. Ideal t6'da tam bu olmus:
+# kapsama 2318/2902 = %79,9 yerine 2317/2610 = %88,8, tespit 255/267 yerine 226/238 uretilmisti.
+# Bir kosuyu tek bir olcutten cikarmak gerekiyorsa dizin adini DEGISTIRMEYIN; analizde olcut
+# bazinda dislayin. Asagidaki kontrol, atlanan boyle bir dizin varsa yuksek sesle uyarir.
+atlanan() { find "$1" -maxdepth 1 -type d -regex '.*/t[0-9]+_.*' 2>/dev/null \
+    | while read d; do [ -f "$d/tam_degerlendirme.json" ] && echo "$d"; done | sort -V; }
+for kol in ideal gercekci; do
+    A=$(atlanan "$R/$kol")
+    if [ -n "$A" ]; then
+        echo "UYARI: $kol kolunda degerlendirmesi OLAN ama adi t<N> ile bitmedigi icin ATLANAN dizin(ler):"
+        echo "$A" | sed 's/^/    /'
+        echo "    -> Bu kosular TUM istatistiklerden dusuyor. Kasitli degilse dizini t<N> yapin."
+    fi
+done
+
 IDEAL=$(secdir "$R/ideal")
 GERC=$(secdir "$R/gercekci")
 echo "ideal koşular:"; echo "$IDEAL" | sed 's/^/  /'

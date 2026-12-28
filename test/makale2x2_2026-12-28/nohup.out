@@ -1,0 +1,42 @@
+=== 2x2 EKSİK HÜCRELER başladı Mon Dec 28 01:01:33 +03 2026 | tohumlar: 1 2 3 4 5 6 7 8 9 10 ===
+01:01:33 [B gercekci_kapali] tohum 1 başladı
+01:09:36 [B gercekci_kapali] tohum 1 -> TAMAM
+01:09:36 [C ideal_acik] tohum 1 başladı
+01:17:21 [C ideal_acik] tohum 1 -> TAMAM
+01:17:21 [B gercekci_kapali] tohum 2 başladı
+01:26:21 [B gercekci_kapali] tohum 2 -> TAMAM
+01:26:21 [C ideal_acik] tohum 2 başladı
+01:35:54 [C ideal_acik] tohum 2 -> TAMAM
+01:35:54 [B gercekci_kapali] tohum 3 başladı
+01:46:45 [B gercekci_kapali] tohum 3 -> TAMAM
+01:46:45 [C ideal_acik] tohum 3 başladı
+01:56:43 [C ideal_acik] tohum 3 -> TAMAM
+01:56:43 [B gercekci_kapali] tohum 4 başladı
+02:05:02 [B gercekci_kapali] tohum 4 -> TAMAM
+02:05:02 [C ideal_acik] tohum 4 başladı
+02:12:56 [C ideal_acik] tohum 4 -> TAMAM
+02:12:56 [B gercekci_kapali] tohum 5 başladı
+02:21:53 [B gercekci_kapali] tohum 5 -> TAMAM
+02:21:53 [C ideal_acik] tohum 5 başladı
+02:31:32 [C ideal_acik] tohum 5 -> TAMAM
+02:31:32 [B gercekci_kapali] tohum 6 başladı
+02:39:52 [B gercekci_kapali] tohum 6 -> TAMAM
+02:39:52 [C ideal_acik] tohum 6 başladı
+02:48:18 [C ideal_acik] tohum 6 -> TAMAM
+02:48:18 [B gercekci_kapali] tohum 7 başladı
+02:56:04 [B gercekci_kapali] tohum 7 -> TAMAM
+02:56:04 [C ideal_acik] tohum 7 başladı
+03:04:04 [C ideal_acik] tohum 7 -> TAMAM
+03:04:04 [B gercekci_kapali] tohum 8 başladı
+03:11:59 [B gercekci_kapali] tohum 8 -> TAMAM
+03:11:59 [C ideal_acik] tohum 8 başladı
+03:20:47 [C ideal_acik] tohum 8 -> TAMAM
+03:20:47 [B gercekci_kapali] tohum 9 başladı
+03:29:12 [B gercekci_kapali] tohum 9 -> TAMAM
+03:29:12 [C ideal_acik] tohum 9 başladı
+03:37:39 [C ideal_acik] tohum 9 -> TAMAM
+03:37:39 [B gercekci_kapali] tohum 10 başladı
+03:48:10 [B gercekci_kapali] tohum 10 -> TAMAM
+03:48:10 [C ideal_acik] tohum 10 başladı
+03:58:19 [C ideal_acik] tohum 10 -> TAMAM
+=== HEPSİ BİTTİ Mon Dec 28 03:58:19 +03 2026 ===

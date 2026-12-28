@@ -1,0 +1,43 @@
+{
+ "etiket": "kapali",
+ "kayitlar": [
+  {
+   "dosya": "uav0.ulg",
+   "sure_s": 377.59999999999997,
+   "n": 11329,
+   "gps_hz": 30.002648305084747,
+   "pencere_s": 20.0,
+   "pencere_ornek": 600,
+   "kuzey": {
+    "ortalama_m": 0.0024700226339293735,
+    "std_m": 0.3071457244700296,
+    "yumusatilmis_std_m": 0.015376322110122851,
+    "yumusatilmis_tepe_m": 0.04593918428251065,
+    "ac1": 0.13919293254101742
+   },
+   "dogu": {
+    "ortalama_m": 0.0017223872925175212,
+    "std_m": 0.20740432182006593,
+    "yumusatilmis_std_m": 0.012700558846901263,
+    "yumusatilmis_tepe_m": 0.03530561846808357,
+    "ac1": 0.14353195125808968
+   },
+   "dusey": {
+    "ortalama_m": 0.0011114881089562705,
+    "std_m": 0.458351526334662,
+    "yumusatilmis_std_m": 0.025024127719018276,
+    "yumusatilmis_tepe_m": 0.06831876039155867,
+    "ac1": 0.1361329343910806
+   },
+   "yatay_bias_m": 0.003011250537160473,
+   "yatay_yumusatilmis_std_m": 0.008137676645676807,
+   "ekf": {
+    "yatay_medyan_m": 0.8109917372425669,
+    "yatay_ortalama_m": 0.9598482990162087,
+    "kuzey_ortalama_m": 0.06697822936141787,
+    "dogu_ortalama_m": 0.8518977150866078,
+    "n": 47181
+   }
+  }
+ ]
+}

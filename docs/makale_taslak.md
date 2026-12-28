@@ -1,5 +1,29 @@
 # İşbirlikçi Sabit Kanat İHA'larla Keşif ve Dalış Görevinin Gerçekçi Hata Modeliyle Simülasyon Doğrulaması
 
+> # ⚠️ BU SÜRÜM GEÇERSİZDİR (2026-12-28)
+>
+> Bu dosya makalenin **v2 taslağıdır** ve içinde ölçümle **yanlışlandığı saptanmış** değerler
+> vardır. Okumayın, alıntılamayın; tarihsel kayıt olarak duruyor.
+>
+> **Güncel makale:** `bapp` deposu, `docs/makale_v3_tam.md` (dal: `makale-dogrulama`).
+> **BAP sonuç raporu:** `bapp` deposu, `docs/bap_sonuc_raporu.md`.
+>
+> Bu dosyadaki başlıca yanlışlar ve doğruları:
+>
+> | Bu dosyada | Doğrusu | Nerede |
+> |---|---|---|
+> | LoRa gecikmesi 49,9 ms, kayıp %2,8 | Görevde `--mod paket`, 28 B için **ToA 66,8 ms**; 49,9 ms JSON kipi tezgâhındandır | v3 III-D |
+> | Kuru test 26 → 49 | **26 → 37 → 49** | v3 V-D |
+> | Kamera + tespit katkısı 1,23 m | **0,69 m** + ayrı kalem **zemin düzlemi 0,63 m** | v3 Tablo VI |
+> | R² = 0,89–0,94 | Kol/bileşen başına 0,834 / 0,975 / 0,896 / 0,950 | v3 VI-C |
+> | İdeal kolda yaw 0,2° | **1,12°** (0,21–1,77°) | v3 IV-A |
+> | σ95 kapsaması %80 | Havuzlanmış 40 koşuda **%90**, %95 GA [%77–%96] | v3 VI-L |
+> | GNSS gezinmesi uygulanıyor | Benzetimde **uygulanmıyordu** (gz-sensors `_dt = 0`); yama `px4_yamalar/` | v3 IV-B |
+> | ArUco/QR tavan oranı "en az 5,3" | **5,4 kat** (ölçüldü: %95 geçişi ≈161 m, tam kayıp 260 m) | v3 VI-F |
+> | İdeal kolda σ95 kapsaması "2317/2610 = %88,8" | **2318/2902 = %79,9** — t6 paydadan çıkarılmış (292 rapor), oysa t6 yalnız **dalış** istatistiğinden (RTF iptali) çıkarılmalıydı; konum raporları geçerlidir | v3 VI-B |
+
+
+
 *Taslak sürüm 2, 2026-12-24. Sayılar `docs/sonuclar/makale/kosular.csv` dosyasından yeniden hesaplandı (ideal n = 9, gerçekçi n = 10 tohum); tablo K1–K3 ve şekiller aynı pakettendir. `[TODO]` = veri veya karar eksik; uydurulmadı. Önceki sürüm (2026-12-21, n = 6, 16 Aralık koşuları) `git show 5631954:docs/makale_taslak.md` ile görülebilir.*
 
 ## Özet

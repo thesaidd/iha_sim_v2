@@ -1,0 +1,43 @@
+{
+ "etiket": "ideal",
+ "kayitlar": [
+  {
+   "dosya": "22_09_50.ulg",
+   "sure_s": 374.4,
+   "n": 11233,
+   "gps_hz": 30.00267094017094,
+   "pencere_s": 20.0,
+   "pencere_ornek": 600,
+   "kuzey": {
+    "ortalama_m": 8.484993863102546e-05,
+    "std_m": 0.02151883468272447,
+    "yumusatilmis_std_m": 0.004516865129401432,
+    "yumusatilmis_tepe_m": 0.012244685127163119,
+    "ac1": 0.9238553747867257
+   },
+   "dogu": {
+    "ortalama_m": -0.0004652117523950536,
+    "std_m": 0.015166617468743603,
+    "yumusatilmis_std_m": 0.0029923251172250436,
+    "yumusatilmis_tepe_m": 0.00856630126126974,
+    "ac1": 0.9266385646991857
+   },
+   "dusey": {
+    "ortalama_m": 0.0020882820673099396,
+    "std_m": 0.03334054047161859,
+    "yumusatilmis_std_m": 0.006677813556170146,
+    "yumusatilmis_tepe_m": 0.01749381593120357,
+    "ac1": 0.8701140219223101
+   },
+   "yatay_bias_m": 0.00047288633586958865,
+   "yatay_yumusatilmis_std_m": 0.002482893149737177,
+   "ekf": {
+    "yatay_medyan_m": 0.5887230868543636,
+    "yatay_ortalama_m": 0.7056534925039388,
+    "kuzey_ortalama_m": -0.017235790101225057,
+    "dogu_ortalama_m": 0.43739535260440504,
+    "n": 46774
+   }
+  }
+ ]
+}

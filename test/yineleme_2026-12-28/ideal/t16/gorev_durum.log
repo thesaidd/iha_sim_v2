@@ -1,0 +1,37 @@
+[INFO] [1798429502.147966967] [gorev_durum]: [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+[INFO] [1798429502.148393779] [gorev_durum]: [kesif_kalkis] keşif İHA el fırlatma → 100 m
+[INFO] [1798429559.637411568] [gorev_durum]: [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+[INFO] [1798429761.248507989] [gorev_durum]: [tespit] keşif kamerası ARUCO-0 buldu: kenar 32.6 px, ilk kestirim N 302.4 E -353.2 m
+[INFO] [1798429761.344036491] [gorev_durum]: [kesif_cikis] tespit sonrası üsse yönlü çıkış: Hold (2, -356) → merkez (-50, -417)
+[INFO] [1798429761.344308865] [gorev_durum]: [rapor_gonderildi] LoRa raporu kamikazeye ulaştı: id 0, (47.4006907, 8.5414709), σ 1.59/1.59 m, n=1
+[INFO] [1798429762.137547899] [gorev_durum]: [kamikaze_kalkis] KALKIŞ KOMUTU: tespitten 0.5 sn sonra; hat yönü 78° (pist 90°, sapma +0°)
+[INFO] [1798429772.637521897] [gorev_durum]: [yaklasma] KALKIŞ İRTİFASI geçildi: 24.4 m, üsten yatay 65 m, komuttan 10.7 sn, yer hızı 26.2 m/s, rota 90°
+[INFO] [1798429795.136965099] [gorev_durum]: [dalis] HAT GİRİŞİ (A): yanal +0.2 m, irtifa 38.0 m (giriş 38.3), rota hatası -0.3°
+[INFO] [1798429799.137421823] [gorev_durum]: [kesif_cember_disi] keşif çemberden ayrıldı: marker kestirimine 250 m
+[INFO] [1798429810.123814696] [gorev_durum]: [okuma] kamikaze kamerası ARUCO-0 okudu: kenar 19.7 px
+[INFO] [1798429814.636986579] [gorev_durum]: [tirmanis] DURDU: 3B 19.9 m, yatay 13.2 m, irtifa 15.0 m (neden durma-mesafesi (3b)); dalış {'olculen_aci_deg': 6.7, 'irtifa_kaybi_m': 19.2, 'sure_sn': 13.1, 'en_buyuk_yanal_m': 0.4}; tırmanış → 120 m
+[INFO] [1798429838.137047562] [gorev_durum]: [kesif_donus] seyir halinde tırmanış 160 m → (-316, -124) (321 m, engel açıklığı 149 m) → iniş deseni, iniş yönü 35°
+[INFO] [1798429850.137174329] [gorev_durum]: [kamikaze_donus] DÖNÜŞ bacağı 1/1: (214, 1108) → (-80, -400), yön 259°, 1536 m, irtifa 120 → 60 m (iniş deseni)
+[INFO] [1798429955.136988328] [gorev_durum]: [kamikaze_inis] GÖREV DEVRİ: iniş orbitine 250 m; AUTO_MISSION isteniyor (LOITER_TO_ALT (-80, -400) R 80 → 25 m → LAND (-0, -50), iniş yönü 90°)
+[INFO] [1798429988.137116793] [gorev_durum]: [kesif_inis] son yaklaşma: 26 m, Td'ye 308 m
+[INFO] [1798430037.637205883] [gorev_durum]: [kesif_disarm] keşif İHA indi ve disarm: kalkış noktasına 10.9 m
+[INFO] [1798430044.137028713] [gorev_durum]: [kamikaze_disarm] DISARM ✔ (yer algılamadan 2.2 sn sonra); son konum (0, 9), üsse 10 m
+[INFO] [1798430047.637712649] [gorev_durum]: [tamam] görev çizelgesi eksiksiz tamamlandı: iki İHA da görevini bitirip kalktığı yere indi ve disarm oldu (dalış okuması: 25 kare)
+Traceback (most recent call last):
+  File "/home/bap/sim/iha_sim_v2/gorev_durum.py", line 218, in <module>
+    main()
+  File "/home/bap/sim/iha_sim_v2/gorev_durum.py", line 208, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 793, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException
