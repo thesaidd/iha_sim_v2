@@ -64,6 +64,7 @@ import sys
 import time
 
 import ayrim as ayrim_mod          # saf yardımcı (ROS'suz): öteki aracın Hold çemberi kestirimi
+import ortam                       # benzetim / gerçek uçak ayrımı (BAP_ORTAM)
 
 # ---- Saf geometri/karar (ROS'suz; lora_yaklasma_test.py bunları içe aktarır) ----------------------
 
@@ -113,12 +114,14 @@ def yaklasma_plani(start, tN, tE, yaklasma_irtifa, durma_mesafesi, guvenli_irtif
 
 # Arena engelleri, uav0 yerel NED: (ad, N, E, yükseklik, yarıçap). Kaynak gz_worlds/make_iha_arena.py
 # (Gazebo ENU: x = Doğu, y = Kuzey); direkler qr_pass.PYLONS ile aynı. Bina yarıçapı = yarı köşegen.
-ARENA_ENGELLER_UAV0 = (
+_SIM_ARENA_ENGELLER = (
     ("direk_K", 140.0, 0.0, 140.0, 1.5), ("direk_G", -140.0, 0.0, 140.0, 1.5),
     ("direk_B", 0.0, -140.0, 140.0, 1.5), ("direk_D", 70.0, 121.2, 140.0, 1.5),
     ("ev", 60.0, -200.0, 8.0, 8.6), ("depo", -100.0, -190.0, 10.0, 17.0), ("kule", 210.0, -80.0, 24.0, 7.1),
     ("atolye", -230.0, 60.0, 9.0, 10.8), ("silo", -220.0, -250.0, 16.0, 8.5), ("hangar", 220.0, 200.0, 12.0, 14.1),
 )
+# Benzetimde arena engelleri (birebir eski değer); gerçek kipte saha engel dosyası (BAP_ENGEL_DOSYASI, ortam.py).
+ARENA_ENGELLER_UAV0 = ortam.engeller(_SIM_ARENA_ENGELLER)
 
 
 def yon_birim(yon_deg):
@@ -1131,11 +1134,13 @@ def _run_flight(args):
                                   ne_to_latlon)
     from nav_izleyici import AUTO_LOITER, AUTO_RTL, OFFBOARD, NavIzleyici
     from std_msgs.msg import String
-    try:
-        from gz.transport13 import Node as GzNode
-        from gz.msgs10.world_stats_pb2 import WorldStatistics
-    except ImportError:
-        GzNode = None
+    GzNode = None                  # gerçek kipte gerçek zaman çarpanı (RTF) denetimi yok: rtf_ort() None döner
+    if not ortam.gercek():
+        try:
+            from gz.transport13 import Node as GzNode
+            from gz.msgs10.world_stats_pb2 import WorldStatistics
+        except ImportError:
+            GzNode = None
 
     pre = get_fmu_prefix(args.uav)
     LOOP_HZ = 20
@@ -1681,7 +1686,7 @@ def build_parser():
     ap.add_argument("--kaynak-fark-n", type=float, default=15.0, help="uav1 kaynağı − uav0 kaynağı, Kuzey [m]")
     ap.add_argument("--kaynak-fark-e", type=float, default=-15.0, help="uav1 kaynağı − uav0 kaynağı, Doğu [m]")
     ap.add_argument("--esik-mesaj", type=int, default=1, help="yaklaşmaya başlamadan önce ardışık geçerli mesaj")
-    ap.add_argument("--girdi", choices=("json", "paket"), default="json",
+    ap.add_argument("--girdi", choices=("json", "paket"), default="paket" if ortam.gercek() else "json",
                     help="json: /hedef_konum_role (uav0 NED + kaynak farkı, eski); paket: bapp TargetReport "
                          "(enlem/boylam → uav1 kendi EKF origin'i; kaynak farkı hedefte kullanılmaz)")
     ap.add_argument("--paket-konu", default="/bap/hedef_rapor_role")
@@ -1752,7 +1757,7 @@ def build_parser():
     ap.add_argument("--tirmanma-tol", type=float, default=5.0, help="[dalis] güvenli irtifa toleransı [m]")
     ap.add_argument("--direk-pay", type=float, default=40.0, help="[dalis] arena engellerine yatay pay [m]")
     ap.add_argument("--ayrim-min", type=float, default=40.0, help="[dalis] uav0 ile en küçük ayrım [m]")
-    ap.add_argument("--uav0-kaynak", choices=("canli", "sabit", "aninda"), default="canli",
+    ap.add_argument("--uav0-kaynak", choices=("canli", "sabit", "aninda"), default="sabit" if ortam.gercek() else "canli",
                     help="[dalis] uav0 Hold çemberi: canli = uav0'ın ölçülen kararlı Hold'u beklenir (her şerit/yön/çıkış); "
                          "sabit = hedef + gecis_bitis·gecis_yonu ön-hesabı (qr_pass 210° testleri); "
                          "aninda = ilk LoRa paketinde yerde beklemeden kalkış + havada canlı 4B trafik ayrımı ve rapor iyileştirme")
@@ -1776,7 +1781,7 @@ def build_parser():
                     help="[dalis] yer: uav1 üste, yerde, disarmed bekler; ilk role mesajıyla kalkar, doğrudan hatta "
                          "katılır, dalıştan sonra üsse döner ve iner (yer_gorevi.py). hava: eski davranış — uav1 havada "
                          "Hold'da bekler, hizalanma çemberi, sonunda Hold")
-    ap.add_argument("--yaw-denetimi", type=int, default=1,
+    ap.add_argument("--yaw-denetimi", type=int, default=0 if ortam.gercek() else 1,
                     help="[yer] 1: pist yönü simülatörün çalıştığı 90° (gz yaw 0) değilse başlama (2026-11-16 kısıtı)")
     ap.add_argument("--pist-yonu", type=float, default=90.0, help="[yer] pist / kalkış yönü, NED kerterizi [°] (UAV1_POSE yaw ile uyumlu)")
     ap.add_argument("--kalkis-irtifa", type=float, default=25.0, help="[yer] MIS_TAKEOFF_ALT; geçilince OFFBOARD devralınır [m]")
@@ -1824,8 +1829,30 @@ def build_parser():
     return ap
 
 
+def gercek_kip_denetimi(args):
+    """Gerçek kipte benzetime bağlı seçenekleri reddeder. Dönüş: hata metni ya da None."""
+    if not ortam.gercek():
+        return None
+    if args.uav0_kaynak != "sabit":
+        return (f"gerçek kipte --uav0-kaynak {args.uav0_kaynak} kullanılmaz: keşif aracının anlık konumu benzetimde "
+                f"aynı ROS ağından okunuyor, gerçekte iki uçak ayrı bilgisayarlarda ve aralarında yalnız LoRa hedef "
+                f"raporu var (--uav0-kaynak sabit)")
+    if args.girdi != "paket":
+        return ("gerçek kipte --girdi json kullanılmaz: bu yol benzetimdeki röle konusunu ve sabit kaynak farkını "
+                "varsayar (--girdi paket: lora_rx_node'un /bap/hedef_rapor_role'ü)")
+    return None
+
+
 def main():
     args = build_parser().parse_args()
+    _log(ortam.kip_satiri())
+    hata = gercek_kip_denetimi(args)
+    if hata:
+        _log(f"HATA: {hata}")
+        return 1
+    if ortam.gercek() and args.home_latlon is None:
+        _log("UYARI: --home-latlon verilmedi; hedef, dalış aracının ham EKF orijinine göre çevrilecek (GNSS biası "
+             "hedefe geçer). Gerçek uçuşta kalkış noktası RTK/jeodezik ölçümle verilmeli")
     if args.profil == "duz" and args.mesafe_turu == "3b" and args.yaklasma_irtifa >= args.durma_mesafesi:
         _log(f"UYARI: --mesafe-turu 3b iken yaklasma-irtifa ({args.yaklasma_irtifa}) ≥ durma-mesafesi "
              f"({args.durma_mesafesi}); 3B durma tetiklenmez, yalnızca irtifa tabanı ({args.min_irtifa}) ile durur")

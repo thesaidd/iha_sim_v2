@@ -1,5 +1,10 @@
 #!/bin/bash
 # Tüm süreçleri arka planda başlatır, logları /tmp/ altına yazar
+# YALNIZ BENZETİM: gerçek uçakta (BAP_ORTAM=gercek) çalışmaz — Gazebo + PX4 SITL başlatır (ortam.py).
+if [ "${BAP_ORTAM:-sim}" = "gercek" ]; then
+  echo "launch_all.sh yalnız benzetim içindir (BAP_ORTAM=gercek). Gerçek uçakta görev betiklerini tek tek başlatın." >&2
+  exit 1
+fi
 #
 # Kullanım:
 #   ./launch_all.sh          → kamerasız model ($SIM_DIR/gz_models_nocam), varsayılan
