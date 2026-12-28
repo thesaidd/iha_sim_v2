@@ -14,8 +14,11 @@ SIGMA_M=${SIGMA_M:-0.7}
 TAU_S=${TAU_S:-60}
 PY=~/bapp/.venv-ros/bin/python
 
-if pgrep -f "[c]alistir.sh" > /dev/null || pgrep -f "[c]alistir_ad.sh" > /dev/null; then
-    echo "HATA: bir deney koşusu sürüyor. Bitmesini bekleyin."
+# DİKKAT: "calistir.sh" örüntüsü, o betiği BEKLEYEN zincir süreçlerinin komut satırına da uyar
+# (2026-12-28'de tam bu yüzden yanlış alarm verdi ve doğrulama atlandı). Bu yüzden betik adı değil,
+# gerçekten koşan PX4/Gazebo süreçleri aranır.
+if pgrep -x "px4" > /dev/null || pgrep -f "[g]z sim" > /dev/null || pgrep -f "[r]uby.*gz" > /dev/null; then
+    echo "HATA: PX4/Gazebo koşuyor. Derleme çalışan ikiliyi değiştirir; bitmesini bekleyin."
     exit 1
 fi
 
