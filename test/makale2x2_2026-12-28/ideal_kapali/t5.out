@@ -1,0 +1,6 @@
+görev: arama çemberi merkezi (47.401208516, 8.5413805414), R=100.0 m (tohum 5)
+04:31:30 [hazirlik] simülasyon hazır: keşif (Tulpar, uav0) orijinde, dalış İHA (uav1) üste (N 200, E −950); çember R 100.0 m (47.401208516, 8.5413805414)
+04:31:30 [kesif_kalkis] keşif İHA el fırlatma → 100 m
+04:32:27 [tarama] çembere transit + şeritli tarama, 100 m (R 100.0 m)
+04:39:42 [hata] keşif İHA inişi başarısız (kod 4, kesif_inis.log)
+04:40:01 bitti: KESIF INIS YOK

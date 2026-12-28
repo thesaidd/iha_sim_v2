@@ -1,0 +1,13 @@
+yazıldı: /home/bap/sim/iha_sim_v2/gz_worlds/.senaryo_senaryo.sdf (zemin: dokulu)
+  arena_halka       60 görsel
+  arena_merkez       1 görsel
+  arena_direkler    32 görsel
+  arena_izgara      25 görsel
+  arena_binalar      6 görsel
+  arena_aruco_hedef   1 görsel
+toplam: 6 model + 6 link + 125 görsel + 11 ek zemin karosu = 148 varlık (sınır 150)
+senaryo: halka merkezi ENU (-361.0587, 359.9473) R 100 m; marker (tohum 5) ENU (-436.157, 356.0804, 0.05), yaw_gz 1.2868 rad; zemin/ızgara kutusu ENU (-1050.0, 350.0, -350.0, 700.0)
+  direk K: (   +0.0,  +140.0)
+  direk G: (   +0.0,  -140.0)
+  direk B: ( -140.0,    +0.0)
+  direk D: ( +121.2,   +70.0)
