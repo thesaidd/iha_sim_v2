@@ -70,5 +70,28 @@ yazılan 0,7 ise ~12 kat büyüktü — yani dal çalışsaydı bile parametre y
 ### Doğrulama
 
 `bash px4_yamalar/gnss_gezinme_dogrula.sh` — derler, gezinme kapalı ve açık birer kısa koşu yapar,
-`analiz/gnss_gezinme.py` ile ölçer. **Derleme, 2×2 deneyi koşarken yapılmamalıdır** (çalışan
-`px4` ikili dosyası değişir).
+`analiz/gnss_gezinme.py` ile ölçer. **Derleme, bir deney koşarken yapılmamalıdır** (çalışan
+`px4` ikili dosyası değişir). Koşu çıktıları depoya alınmaz (yeniden üretilebilir); sonuç aşağıda.
+
+### Doğrulama sonucu (2026-12-28, koşuldu)
+
+Her iki koşu da `DURUM=TAMAM`. Açık koşuda gz_bridge günlüğü yamayı teyit ediyor:
+`GNSS gezinmesi ACIK: sigma 0.700 m (dusey 1.050 m), tau 60.0 s`
+
+| | kapalı | açık (σ = 0,7 m, τ = 60 s) |
+|---|---|---|
+| yumuşatılmış yatay σ [m] | **0,008** | **0,221** |
+| yumuşatılmış tepe K / D [m] | 0,046 / 0,035 | **1,046 / 0,578** |
+| ham kuzey σ [m] | 0,31 | 0,57 |
+| ham doğu σ [m] | 0,21 | 0,39 |
+
+**Okuma.** Kapalı kolda yumuşatılmış σ 0,008 m, yani yama **öncesiyle aynı** (önceki ölçüm
+0,014 m; ikisi de gürültü tabanı) → **geriye uyumluluk doğrulandı**, varsayılan gerçekten kapalı.
+Açık kolda yumuşatılmış σ **28 kat**, tepe değer **23 kat** büyüyor; kuzey tepesi 1,05 m,
+σ = 0,7 m için beklenen mertebede (≈1,5σ).
+
+**Dürüst kayıt.** Yumuşatılmış σ (0,221 m), yalnız gezinmeden beklenecek kaba değerden (~0,6 m)
+küçüktür. Nedeni ölçüm yöntemidir: ölçüt serinin **tüm koşu boyunca** ortalamasını çıkarır;
+τ = 60 s'lik gezinme 378 s'lik kayıtta ~6 zaman sabiti ettiğinden ortalama, gezinmenin alçak
+frekanslı içeriğinin önemli bölümünü soğurur. Ayırt edici olan **oran** (28 kat) ve **tepe
+değer** (1,05 m), mutlak σ değil. Üretimde τ = 300 s kullanılacağından gezinme daha yavaş olur.
