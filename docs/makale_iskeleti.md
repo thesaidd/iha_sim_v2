@@ -21,6 +21,7 @@
 > | σ95 kapsaması %80 | Havuzlanmış 40 koşuda **%90**, %95 GA [%77–%96] | v3 VI-L |
 > | GNSS gezinmesi uygulanıyor | Benzetimde **uygulanmıyordu** (gz-sensors `_dt = 0`); yama `px4_yamalar/` | v3 IV-B |
 > | ArUco/QR tavan oranı "en az 5,3" | **5,4 kat** (ölçüldü: %95 geçişi ≈161 m, tam kayıp 260 m) | v3 VI-F |
+> | İdeal kolda σ95 kapsaması "2317/2610 = %88,8" | **2318/2902 = %79,9** — t6 paydadan çıkarılmış (292 rapor), oysa t6 yalnız **dalış** istatistiğinden (RTF iptali) çıkarılmalıydı; konum raporları geçerlidir | v3 VI-B |
 
 
 
