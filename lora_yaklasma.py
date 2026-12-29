@@ -1160,7 +1160,7 @@ def _run_flight(args):
                                      self.on_pos, SENSOR_QOS)
             self.create_subscription(VehicleLandDetected, f"{pre}/out/vehicle_land_detected",
                                      lambda m: setattr(self, "landed", m.landed), SENSOR_QOS)
-            self.create_subscription(VehicleCommandAck, f"{pre}/out/vehicle_command_ack",
+            self.create_subscription(VehicleCommandAck, f"{pre}/out/vehicle_command_ack_v1",
                                      lambda m: self.ack.__setitem__(m.command, m.result), SENSOR_QOS)
             # Hedef uav0 NED'de; kendi ad alanından dinle (/hedef_konum_role küresel)
             self.hedef = None            # (tN_uav1, tE_uav1)

@@ -46,7 +46,9 @@ BORESIGHT=${BORESIGHT:-0.845 0.396 0.000}
 KESIF_SIGMA=${KESIF_SIGMA:---sigma-gnss-bias-m 1.0 --sigma-att-bias-deg 0.45 --sigma-yaw-bias-deg 1.5 --sigma-hag-bias-m 1.0}
 GOR=${GOR:-0}; GPU=${GPU:-1}; KAPAT=${KAPAT:-$([[ $GOR == 1 ]] && echo 0 || echo 1)}; PANEL=${PANEL:-1}
 TOHUM=${TOHUM:-1}
-ROS="source /opt/ros/jazzy/setup.bash && source $HOME/ros2_ws/install/setup.bash"
+RD=${ROS_DISTRO:-$([ -d /opt/ros/jazzy ] && echo jazzy || echo humble)}  # bu makine (Humble) icin yerel uyarlama
+export PX4_DURUM_HAM=${PX4_DURUM_HAM:-1}  # yerel: ros2_ws px4_msgs PX4 ile uyusmuyor (vehicle_status 87!=88) -> ham CDR nav_state okuyucu
+ROS="source /opt/ros/$RD/setup.bash && source $HOME/ros2_ws/install/setup.bash"
 PY=$HOME/bapp/.venv-ros/bin/python
 export UAV0=tulpar UAV0_MODEL=tulpar
 export UAV1_POSE="-950,200,0.5,0,0,0"          # Gazebo ENU, yaw 0 → NED 90° (advanced_plane pist kısıtı)
@@ -158,7 +160,7 @@ fi
 
 setsid bash -c "$ROS && cd $SIM && exec python3 -u gorev_durum.py --olay-dosya $OLAY --durum-dosya $D/durum.json" \
     > gorev_durum.log 2>&1 < /dev/null &
-setsid bash -c "source /opt/ros/jazzy/setup.bash; cd $SIM && exec python3 -u gz_gercek_poz.py --out /tmp/aruco_log/gercek_poz.csv" \
+setsid bash -c "source /opt/ros/$RD/setup.bash; cd $SIM && exec python3 -u gz_gercek_poz.py --out /tmp/aruco_log/gercek_poz.csv" \
     > gercek.log 2>&1 < /dev/null &
 setsid bash -c "export GZ_CONFIG_PATH=/usr/share/gz; exec python3 -u $SIM/test/gorev_demo_2026-11-24/rtf_kayit.py $D/rtf.txt 5" \
     > rtf.log 2>&1 < /dev/null &
@@ -197,7 +199,7 @@ setsid bash -c "$ROS && cd $SIM && exec python3 -u alan_tarama.py --alt 100 --se
     --kamikaze-us 200 -950 --olay-dosya $OLAY \
     --iz $D/tarama_iz.csv --done-file $D/tarama.done --abort-file $D/tarama.abort --result $D/tarama_sonuc.jsonl" \
     > tarama.log 2>&1 < /dev/null &
-for i in $(seq 1 240); do [ -f tarama.done ] && break; [ -f tarama.abort ] && break; sleep 3; done
+for i in $(seq 1 ${TARAMA_TIMEOUT_IT:-240}); do [ -f tarama.done ] && break; [ -f tarama.abort ] && break; sleep 3; done
 [ -f tarama.done ] || { faz hata "tarama bitmedi"; bitir "TARAMA YOK"; }
 if ! grep -q "tespit" tarama.done; then
     faz hata "tarama tespitsiz bitti ($(cat tarama.done))"

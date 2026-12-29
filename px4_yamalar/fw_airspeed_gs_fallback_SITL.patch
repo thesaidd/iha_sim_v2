@@ -1,0 +1,26 @@
+diff --git a/src/modules/fw_mode_manager/FixedWingModeManager.cpp b/src/modules/fw_mode_manager/FixedWingModeManager.cpp
+index 509a4dd8c2..19c45eee8b 100644
+--- a/src/modules/fw_mode_manager/FixedWingModeManager.cpp
++++ b/src/modules/fw_mode_manager/FixedWingModeManager.cpp
+@@ -177,6 +177,21 @@ FixedWingModeManager::airspeed_poll()
+ 	// no airspeed updates for one second --> declare invalid
+ 	// this flag is used for some logic like: exiting takeoff, flaps retraction
+ 	_airspeed_valid = hrt_elapsed_time(&_time_airspeed_last_valid) < 1_s;
++
++	// LOCAL SITL PATCH (2026-12-29, iha_sim_v2): the gz AirSpeed plugin does not provide a valid
++	// calibrated airspeed on this setup (0 K temperature -> CAS NaN), and with FW_USE_AIRSPD=0 the
++	// selector only yields SYNTHETIC airspeed, which is rejected above. As a result _airspeed_eas
++	// stays 0, so runway takeoff never meets its rotation condition (calibrated_airspeed > threshold)
++	// and the aircraft rolls without rotating. In the (wind-free) simulator EAS ~= ground speed, so
++	// feed ground speed as the airspeed estimate when no usable airspeed is available. This also
++	// restores a sensible speed for FW control. NOT FOR REAL HARDWARE (a real airspeed sensor is used).
++	if (!_param_fw_use_airspd.get() || !_airspeed_valid) {
++		const float ground_speed_eas = sqrtf(_local_pos.vx * _local_pos.vx + _local_pos.vy * _local_pos.vy);
++
++		if (PX4_ISFINITE(ground_speed_eas)) {
++			_airspeed_eas = ground_speed_eas;
++		}
++	}
+ }
+ 
+ void

@@ -53,6 +53,15 @@ SIM_ONLY_PARAMS = {
     # gz AirSpeed eklentisi sıcaklık göndermiyor (0 K) → TAS %14 düşük → yanlış "sensor failure".
     # Gerçek düzeltme: PX4 src/modules/simulation/gz_plugins/airspeed + gz_bridge (açık iş).
     "ASPD_DO_CHECKS": (0, 7),
+    # YEREL (bu makine, 2026-12-28): pist kalkışı (NAV_TAKEOFF) "Preflight Fail: Airspeed invalid" ile arming'i
+    # reddediyor. Kaynak (airspeedCheck.cpp): kontrol ASPD_DO_CHECKS'e DEĞİL SYS_HAS_NUM_ASPD>0'a bağlı; gz
+    # airspeed 0 K → CAS NaN → "invalid". 0 = sistemde airspeed sensörü yok → kontrol atlanır, non-airspeed modda
+    # armlanır. Gerçek donanımda sensör sayısı gerçek değer olmalı (TAŞINMAZ).
+    "SYS_HAS_NUM_ASPD": (0, 1),
+    # YEREL (2026-12-28): airspeed geçersizken (gz 0 K) pist kalkışı rotasyon yapmıyor — RWTO rotasyon koşulu
+    # "airspeed > eşik" NaN hava hızıyla hiç sağlanmıyor, uçak 48 m/s'ye kadar kayıp kalkamıyor. 0 = FW kontrolü
+    # hava hızını kullanmaz, yer hızı tabanlı sentetikle uçar (rotasyon sentetikle tetiklenir). TAŞINMAZ.
+    "FW_USE_AIRSPD": (0, 1),
     # Aynı sıcaklık hatası yüzünden rüzgar kestiricisi ~1,185 ölçek öğreniyor; 2 (varsayılan)
     # bunu uçuşta CAS'a uyguluyor ve uçak trim hızının ~%12 altında uçuyor (2026-10-29).
     "ASPD_SCALE_APPLY": (0, 2),
@@ -304,9 +313,12 @@ class Vehicle:
             self.m.mav.param_set_send(self.sysid, 1, name.encode(), wire, param_type)
         return self._wait(lambda: self.params.get(name), timeout)
 
-    def ensure_param(self, name: str, value: float) -> bool:
+    def ensure_param(self, name: str, value: float, optional: bool = False) -> bool:
         current = self.get_param(name)
         if current is None:
+            if optional:
+                self.log(f"{name} bu PX4 derlemesinde yok, atlanıyor (opsiyonel)")
+                return True
             self.log(f"HATA: {name} okunamadı")
             return False
         if current[0] == value:
@@ -367,8 +379,11 @@ def take_off(v: Vehicle, alt: float, circle_alt: float) -> bool:
     time.sleep(2.0)
 
     # PX4 GCS sağlık kontrolü kalp atışımızı görmek için birkaç sn ister; arm reddedilirse yeniden dene.
+    # YEREL (2026-12-29): bu makinede uav0 EKF başlık kestirimi (heading estimate) bazı koşularda arm anında
+    # henüz yakınsamamış oluyor → ARM TEMPORARILY_REJECTED; eski 5×2s=10 sn pencere yetmiyordu (kohortta
+    # 4/16 "KALKIS YOK"). TEMPORARILY_REJECTED "sonra tekrar dene" demek; pencere ~60 sn'ye çıkarıldı.
     takeoff = arm = None
-    for attempt in range(1, 6):
+    for attempt in range(1, 31):
         # Önce Takeoff modu (param7 NaN → MIS_TAKEOFF_ALT), sonra arm.
         takeoff = v.command(mavutil.mavlink.MAV_CMD_NAV_TAKEOFF, 0, 0, 0, math.nan, math.nan, math.nan, math.nan)
         arm = v.command(mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM, 1)
@@ -453,7 +468,7 @@ def main():
     for v in vehicles if not ortam.gercek() else []:
         for name, (sim_value, revert_value) in sim_params_for(v.uav_id).items():
             target = revert_value if args.revert_sim_params else sim_value
-            if not v.ensure_param(name, target):
+            if not v.ensure_param(name, target, optional=True):
                 return 1
         if not args.revert_sim_params:   # modele özgü fırlatma/uçuş ayarları (advanced_plane: boş → davranış aynı)
             for name, value in ucus_params_for(v.uav_id).items():
